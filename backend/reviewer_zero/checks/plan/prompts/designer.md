@@ -24,7 +24,8 @@ not make a system "private", "secure" or "robust". A correlation does not show a
   question; the target; what the attacker or method can access; how the measurement works.
 - data: a concrete, publicly available dataset that fits the idea. Use the one the idea names. In
   "what", say what is sampled and how it is divided. For membership tests, members and non-members
-  come from the same source by random assignment.
+  come from the same source by random assignment, and neither is in the data the base model was
+  pre-trained on (The Pile for Pythia, for example), unless pre-training is what the idea studies.
 - groups (2 to 5): the conditions that are compared. Exactly the conditions under study have the
   role "tested". Everything they are compared with has the role "baseline". At least one baseline
   is a simple method that would also score well if the effect had a trivial cause, for example a
@@ -34,7 +35,8 @@ not make a system "private", "secure" or "robust". A correlation does not show a
 - seeds: 5 unless the idea needs more. Never below 5.
 - sample_size: n is the number of units in EACH group. For a rate measured at a false positive rate
   f, n must be at least 10 / f: 1,000 at 1% FPR, 10,000 at 0.1% FPR. Otherwise at least 200, and
-  more if the data allows it.
+  more if the data allows it. For membership tests, n members and n non-members are scored.
+  "unit" only says what is counted ("texts per group"), without a further number.
 - expected_outcome (at most 450 characters): a hedged expectation ("we expect", "if ... then")
   that names the metric and a baseline. No invented numbers. Never state a result as a fact.
 - falsified_if (at most 450 characters): one concrete, checkable condition that would prove the

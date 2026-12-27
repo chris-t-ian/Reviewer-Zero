@@ -382,6 +382,20 @@ def test_total_instead_of_per_group():
     assert flagged(p) == {"Sample size": "warning"}
 
 
+@pytest.mark.parametrize(
+    ("unit", "status"),
+    [
+        ("texts per group (500 members + 500 non-members)", "warning"),
+        ("texts per group (1,000 members, 1,000 non-members)", None),
+        ("texts per group, 128 tokens each", None),
+        ("prompts per group, 3 per topic", None),
+    ],
+)
+def test_sample_size_that_contradicts_itself(unit, status):
+    p = plan(sample_size={"n": 1000, "unit": unit})
+    assert flagged(p).get("Sample size") == status
+
+
 def test_card_counts_all_checks():
     p = plan()
     card = plan_card(CheckedPlan(p, run_checks(p)))

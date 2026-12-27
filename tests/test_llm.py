@@ -73,7 +73,7 @@ def test_request_names_retention_free_providers_and_books_the_real_cost(tmp_path
     main = CONFIG.models["main"]
     assert fake.bodies[0]["model"] == main.id
     assert fake.bodies[0]["provider"] == {
-        "only": main.providers, "zdr": True, "data_collection": "deny",
+        "only": main.providers, "order": main.providers, "zdr": True, "data_collection": "deny",
     }  # fmt: skip
     assert budget.usd == 0.001 and fake.store.spent() == 1000
 
@@ -200,12 +200,42 @@ def test_lost_answers_count_with_their_worst_case(tmp_path):
     assert budget.usd > 0 and fake.store.spent() == budget.spent
 
 
-def test_invalid_answer_is_sent_back_once(tmp_path):
-    fake = Fake(tmp_path, ok('{"n": "many"}'), ok())
+def test_invalid_answer_is_sent_back_with_the_field_named(tmp_path):
+    fake = Fake(tmp_path, ok('{"n": "x"}'), ok())
     assert fake.ask().n == 3
-    assert "n: Input should be a valid integer" in fake.bodies[1]["messages"][-1]["content"]
+    assert [m["role"] for m in fake.bodies[1]["messages"]] == [
+        "system",
+        "user",
+        "assistant",
+        "user",
+    ]
+    assert "n:" in fake.bodies[1]["messages"][-1]["content"]
+    fake = Fake(tmp_path, *[ok('{"n": "x"}')] * 3)
     with pytest.raises(LLMError, match="no valid Answer"):
-        Fake(tmp_path, ok("no"), ok("no")).ask()
+        fake.ask()
+
+
+def test_broken_off_answer_is_asked_for_again_without_showing_it(tmp_path):
+    fake = Fake(tmp_path, ok('{"n": '), ok(""), ok())
+    assert fake.ask().n == 3
+    assert fake.bodies[0]["messages"] == fake.bodies[1]["messages"] == fake.bodies[2]["messages"]
+
+
+def test_nested_object_sent_as_a_string_is_unwrapped(tmp_path):
+    class Outer(BaseModel):
+        inner: Answer
+        many: list[Answer]
+        text: str
+
+    def ask(arguments):
+        fake = Fake(tmp_path, *[ok(json.dumps(arguments))] * 3)
+        return fake.client.structured("main", Outer, "s", "u", RunBudget(1), 100)
+
+    got = ask({"inner": '{"n": 1}', "many": '[{"n": 2}]', "text": '{"n": 1}'})
+    assert (got.inner.n, got.many[0].n, got.text) == (1, 2, '{"n": 1}')
+    for bad in ('{"n": ', "no", '{"n": "x"}'):
+        with pytest.raises(LLMError, match="no valid Outer"):
+            ask({"inner": bad, "many": [], "text": "t"})
 
 
 def test_prompts_and_answers_are_never_logged_or_stored(tmp_path, caplog, capsys):

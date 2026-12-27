@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 Role = Literal["main", "judge", "critic"]
 MAX_ATTEMPTS = 3  # connection errors, rate limits, server errors
+MAX_ANSWERS = 3
 RETRY_STATUS = {408, 429, 500, 502, 503, 504, 524, 529}
 
 
@@ -146,17 +147,26 @@ class LLMClient:
         budget: RunBudget,
         max_tokens: int = 4000,
     ) -> T:
-        """One validated answer. An invalid one is sent back once with the failing fields named."""
-        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-        for last in (False, True):
+        """One validated answer. An invalid one is sent back with the failing fields named, and a
+        broken-off one is asked for again. Three tries in total."""
+        first = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        messages = first
+        for _ in range(MAX_ANSWERS):
             arguments = self._call(role, schema, messages, budget, max_tokens)
             try:
                 return schema.model_validate_json(arguments)
             except ValidationError as exc:
+                if fixed := _unwrapped(arguments, exc):
+                    try:
+                        return schema.model_validate(fixed)
+                    except ValidationError as inner:
+                        exc = inner
                 problem = _problems(exc)
-            if not last:
+                broken = exc.errors()[0]["type"] == "json_invalid"
+            messages = first
+            if not broken:
                 messages = [
-                    *messages,
+                    *first,
                     {"role": "assistant", "content": arguments or "(no answer)"},
                     {
                         "role": "user",
@@ -193,7 +203,12 @@ class LLMClient:
             "tool_choice": {"type": "function", "function": {"name": "answer"}},
             "reasoning": {"enabled": False},
             "usage": {"include": True},
-            "provider": {"only": providers, "zdr": True, "data_collection": "deny"},
+            "provider": {
+                "only": providers,
+                "order": providers,
+                "zdr": True,
+                "data_collection": "deny",
+            },
         }
         if model.temperature is not None:
             body["temperature"] = model.temperature
@@ -242,6 +257,21 @@ class LLMClient:
 
     def close(self) -> None:
         self._http.close()
+
+
+def _unwrapped(arguments: str, exc: ValidationError) -> dict[str, Any] | None:
+    """Some providers send a nested object as a string of JSON. None if that is not the problem."""
+    wrong = {
+        e["loc"][0] for e in exc.errors() if e["type"] in {"model_type", "list_type"} and e["loc"]
+    }
+    if not wrong:
+        return None
+    try:
+        answer = json.loads(arguments)
+        inner = {k: json.loads(answer[k]) for k in wrong if isinstance(answer.get(k), str)}
+    except (ValueError, AttributeError):
+        return None
+    return answer | inner
 
 
 def _problems(exc: ValidationError) -> str:

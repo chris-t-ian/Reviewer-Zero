@@ -22,12 +22,13 @@ split:
 # retention". The app checks this against OpenRouter's public list and drops providers that fail.
 llm:
   base_url: "https://openrouter.ai/api/v1"
-  timeout_s: 90
+  timeout_s: 60
   daily_cap_usd: 1.00    # whole app, per UTC day
   models:
     main:
       id: "deepseek/deepseek-v4-flash-20260423"
-      providers: ["deepinfra", "parasail", "cohere"]
+      # In this order. Cohere also keeps nothing, but took 100 s per plan and cut answers off.
+      providers: ["deepinfra", "parasail"]
       usd_per_1m_in: 0.14    # the most expensive listed provider, for reservations
       usd_per_1m_out: 0.28
       temperature: 0.0

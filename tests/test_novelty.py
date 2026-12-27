@@ -102,7 +102,6 @@ def test_records_are_joined_through_a_third_one_and_by_title():
 
 def test_query_words():
     assert terms("The LiRA attack (on) AND all:models") == ["lira", "attack", "all", "models"]
-    assert terms("attack against SAE models", common=False) == ["sae"]
 
 
 def test_arxiv_gets_one_request_every_three_seconds():

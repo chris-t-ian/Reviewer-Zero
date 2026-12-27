@@ -17,39 +17,39 @@ class _Strict(BaseModel):
 
 class DataSet(_Strict):
     name: str = Field(max_length=120, description="The dataset, short")
-    what: str = Field(max_length=300, description="What is taken from it, and how it is divided")
+    what: str = Field(max_length=500, description="What is taken from it, and how it is divided")
 
 
 class Group(_Strict):
     name: str = Field(max_length=80, description="Short name of this condition")
     role: Literal["tested", "baseline"]
     what: str = Field(
-        max_length=300,
+        max_length=500,
         description="What happens in it. For a baseline also: which explanation it rules out",
     )
 
 
 class Metric(_Strict):
-    name: str = Field(max_length=100, description="The one primary metric")
+    name: str = Field(max_length=200, description="The one primary metric")
     better: Literal["higher", "lower"]
 
 
 class SampleSize(_Strict):
     n: int | None = Field(ge=0, le=10_000_000, description="Number of units in each group")
-    unit: str = Field(max_length=100, description='What is counted, e.g. "texts per group"')
+    unit: str = Field(max_length=200, description='What is counted, e.g. "texts per group"')
 
 
 class Plan(_Strict):
-    question: str = Field(max_length=250, description="The idea as one testable question")
-    rationale: str = Field(max_length=1500)
+    question: str = Field(max_length=400, description="The idea as one testable question")
+    rationale: str = Field(max_length=2500)
     data: DataSet
     groups: list[Group] = Field(max_length=6)
     metric: Metric
     seeds: int | None = Field(ge=0, le=1000)
     sample_size: SampleSize
-    expected_outcome: str = Field(max_length=600)
-    falsified_if: str = Field(max_length=600)
-    threats_to_validity: list[Annotated[str, StringConstraints(max_length=300)]] = Field(
+    expected_outcome: str = Field(max_length=1000)
+    falsified_if: str = Field(max_length=1000)
+    threats_to_validity: list[Annotated[str, StringConstraints(max_length=500)]] = Field(
         max_length=6
     )
 

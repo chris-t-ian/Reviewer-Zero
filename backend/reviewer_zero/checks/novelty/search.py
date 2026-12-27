@@ -27,9 +27,6 @@ _ARXIV_DOI = re.compile(r"10\.48550/arxiv\.(.+)$", re.I)
 # Words with a meaning in arXiv's query syntax, and words that only narrow an AND query.
 _DROP = {"and", "or", "andnot", "not", "to", "the", "a", "an", "of", "for", "in", "on", "with",
          "by", "from"}  # fmt: skip
-# Also dropped when any word may match: they are in nearly every paper of this field.
-_COMMON = {"via", "against", "using", "use", "based", "model", "models", "data", "attack",
-           "attacks", "method", "approach", "study"}  # fmt: skip
 MAX_TERMS = 8
 
 
@@ -98,19 +95,22 @@ def get(http: httpx.Client, url: str, params: dict[str, Any] | None, max_bytes: 
         raise SearchError(type(exc).__name__) from None
 
 
-def terms(query: str, *, common: bool = True) -> list[str]:
-    drop = _DROP if common else _DROP | _COMMON
+def terms(query: str) -> list[str]:
     words = (w.lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", query))
-    return list(dict.fromkeys(w for w in words if w not in drop))[:MAX_TERMS]
+    return list(dict.fromkeys(w for w in words if w not in _DROP))[:MAX_TERMS]
 
 
 class Arxiv:
     def __init__(self, http: httpx.Client, pace: ArxivPace, base_url: str, n: int) -> None:
         self._http, self.pace, self._url, self._n = http, pace, base_url, n
 
-    def _ask(self, words: list[str], join: str) -> list[Paper]:
+    def search(self, query: str) -> list[Paper]:
+        """Papers with all words. Asking for any word ranked the right papers lower in all
+        measurements (evals/try_search.py), and OpenAlex already matches loosely."""
+        if not (words := terms(query)):
+            return []
         params = {
-            "search_query": f" {join} ".join(f"all:{w}" for w in words),
+            "search_query": " AND ".join(f"all:{w}" for w in words),
             "max_results": self._n,
             "sortBy": "relevance",
             "sortOrder": "descending",
@@ -124,15 +124,6 @@ class Arxiv:
                 if last:
                     raise
         raise AssertionError
-
-    def search(self, query: str) -> list[Paper]:
-        """Papers with all words. If there are none, papers with any word, best match first."""
-        if not (words := terms(query)):
-            return []
-        found = self._ask(words, "AND")
-        if not found and len(loose := terms(query, common=False)) > 1:
-            found = self._ask(loose, "OR")
-        return found
 
 
 class OpenAlex:

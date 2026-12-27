@@ -128,6 +128,10 @@ _PLACEHOLDER = re.compile(
     r"(?: is| are)?(?: used| needed| given)?)"
 )
 _TOTAL = re.compile(r"\b(?:in\s+total|total|altogether|overall|combined|across\s+both)\b", re.I)
+# "500 members + 500 non-members" next to a sample size of 1,000
+_PART = re.compile(
+    r"\b(\d+)\b(?!\s*(?:%|tokens?|words?|characters?|sentences?|seeds?|-|\.\d))", re.I
+)
 _STOP = {"the", "and", "for", "with", "from", "rate", "score", "mean", "attack", "model", "based",
          "baseline", "group", "without", "true", "false", "positive", "data", "test"}  # fmt: skip
 
@@ -256,6 +260,10 @@ def check_sample_size(plan: Plan) -> PlanCheck:
         return _check(name, "warning", "The plan does not say at which false positive rate.")
     if _TOTAL.search(plan.sample_size.unit):
         return _check(name, "warning", f"{n:,} looks like a total. Say how many each group has.")
+    parts = [int(m) for m in _PART.findall(_plain(plan.sample_size.unit))]
+    if smaller := [m for m in parts if 10 <= m < n]:
+        message = f"The plan says {n:,}, but also {min(smaller):,}. Say how many each group has."
+        return _check(name, "warning", message)
     if n < GOOD_SAMPLE:
         return _check(name, "warning", f"{n:,} samples per group only show large differences.")
     return _check(name, "ok", f"{n:,} {plan.sample_size.unit or 'per group'}.")
