@@ -5,6 +5,7 @@ goes through the same parser, classifier (200 own shuffles) and card as an uploa
 flagged (target 5 %).
 
 Usage: uv run python evals/random_splits.py <Blind-MIA checkout> [processes]
+With "--repeated" it only re-runs the splits that contain a repeated text, and replaces them.
 Slow (hours of CPU time). Each finished split is appended to docs/results/random_splits.jsonl, and
 a restart continues there.
 """
@@ -47,10 +48,13 @@ def load(root: Path, name: str) -> list[str]:
     return texts
 
 
-def one(root: str, name: str, i: int) -> dict:
+def one(root: str, name: str, i: int, only_changed: bool = False) -> dict | None:
     texts = load(Path(root), name)
     size = min(SIZES[i % len(SIZES)], len(texts) // 2)
     pick = np.random.default_rng([i, SETS.index(name)]).permutation(len(texts))[: 2 * size]
+    chosen = [texts[k][: get_config().split.max_chars] for k in pick]
+    if only_changed and len(set(chosen)) == len(chosen):
+        return None  # no repeated text: the parser change of 27 December cannot matter
     out = io.StringIO(newline="")
     writer = csv.writer(out)
     writer.writerow(["text", "member"])
@@ -77,12 +81,19 @@ def summary(rows: list[dict]) -> str:
 
 if __name__ == "__main__":
     os.environ["OPENBLAS_NUM_THREADS"] = os.environ["OMP_NUM_THREADS"] = "1"
+    again = "--repeated" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--repeated"]
     rows = [json.loads(line) for line in OUT.read_text().splitlines()] if OUT.exists() else []
-    have = {(r["set"], r["i"]) for r in rows}
-    todo = [(s, i) for i in range(100) for s in SETS if (s, i) not in have]
-    with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 3) as pool:
-        for job in as_completed([pool.submit(one, sys.argv[1], s, i) for s, i in todo]):
-            rows.append(job.result())
-            with OUT.open("a") as f:
-                f.write(json.dumps(rows[-1]) + "\n")
-    print(summary(rows))
+    have = {(r["set"], r["i"]): r for r in rows}
+    todo = [(s, i) for i in range(100) for s in SETS if again or (s, i) not in have]
+    changed = 0
+    with ProcessPoolExecutor(int(args[1]) if len(args) > 1 else 3) as pool:
+        for job in as_completed([pool.submit(one, args[0], s, i, again) for s, i in todo]):
+            if (row := job.result()) is None:
+                continue
+            changed += again
+            have[row["set"], row["i"]] = row
+            OUT.write_text("".join(json.dumps(r) + "\n" for r in have.values()))
+    if again:
+        print(f"{changed} splits with repeated texts were run again")
+    print(summary(list(have.values())))
