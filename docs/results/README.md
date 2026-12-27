@@ -65,7 +65,7 @@ more general queries, OpenAlex's search by meaning.
   quotes arXiv 2106.09667: "When using a fixed 300 poisoned examples, the attack success rate remains
   consistent regardless of dataset size". The label and the counts above are unchanged.
 
-**Hidden instructions.** The tests cover 60 ways to hide text in LaTeX, 9 of them through the whole
+**Hidden instructions.** The tests cover 62 ways to hide text in LaTeX, 9 of them through the whole
 search. A review found several that the filter missed, which are fixed. It cannot know all ways.
 
 **Cost and limits.** About $0.004 per run in the 54 live runs. A single run took 45 seconds, mostly

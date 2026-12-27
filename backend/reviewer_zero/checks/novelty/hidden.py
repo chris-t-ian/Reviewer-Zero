@@ -77,7 +77,7 @@ _GOBBLE = {
 _NOT_A_CONDITIONAL = {"iff", *_GOBBLE}
 # Drawings hold labels, not sentences, and too many ways to hide text.
 _HIDDEN_ENVS = {"comment", "lrbox", "tikzpicture", "pgfpicture", "picture", "filecontents",
-                "filecontents*"}  # fmt: skip
+                "filecontents*", "verbatimwrite"}  # fmt: skip
 _BOX_START_RE = re.compile(
     r"\\(?:setbox|sbox|savebox|iffalse|comment|[hv]?phantom)(?![a-zA-Z])|\\begin\s*\{(?:"
     + "|".join(map(re.escape, _HIDDEN_ENVS))
@@ -612,6 +612,7 @@ def visible(latex: str, keep: set[str] = frozenset()) -> str:
     """The source with spaces instead of comments, definitions and hidden text, and with short
     macros written out, except those in `keep`."""
     text, paper = mask_comments(latex), Paper()
+    text = re.sub(r"\\csname\s*([a-zA-Z@]+)\s*\\endcsname", r"\\\1 ", text)
     flags = _flags(text)
     spans = _collect_macros(text, paper)
     for variants in paper.macros.values():

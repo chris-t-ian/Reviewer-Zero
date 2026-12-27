@@ -124,6 +124,8 @@ TRICKS = {
     "let iffalse": (r"\let\z\iffalse", r"\z %s \fi"),
     "macro with argument starts iffalse": (r"\newcommand{\z}[1]{\iffalse}", r"{\z{a} %s \fi}"),
     "short caption": ("", r"\begin{figure}\caption[%s]{A plot}\end{figure}"),
+    "csname": ("", r"{\csname color\endcsname{white}%s}"),
+    "written to a file": ("", r"\begin{verbatimwrite}{f}%s\end{verbatimwrite}"),
     "tooltip": ("", r"\pdftooltip{x}{%s}"),
     "colour as environment": ("", r"\begin{color}{white}%s\end{color}"),
     "macro as environment": (r"\newcommand{\w}{\color{white}}", r"\begin{w}%s\end{w}"),
