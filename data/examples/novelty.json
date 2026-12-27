@@ -1,0 +1,161 @@
+{
+ "check": "novelty",
+ "status": "fail",
+ "verdict": "This has been done before.",
+ "detail": "“Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples” covers all four points of your idea: method, access, target and measurement.",
+ "numbers": [
+  {
+   "label": "Papers found",
+   "value": "179",
+   "note": "with 8 queries"
+  },
+  {
+   "label": "Papers compared",
+   "value": "3",
+   "note": "3 in full text"
+  },
+  {
+   "label": "Best match",
+   "value": "4 of 4",
+   "note": "points of your idea"
+  }
+ ],
+ "evidence": [
+  {
+   "kind": "papers",
+   "papers": [
+    {
+     "title": "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples",
+     "year": 2025,
+     "authors": "Alexandra Souly et al.",
+     "url": "https://arxiv.org/abs/2510.07192",
+     "full_text": true,
+     "points": [
+      {
+       "name": "Method",
+       "same": true,
+       "text": "Paper 1 studies pretraining and fine-tuning poisoning with a fixed absolute number of poisoned documents while scaling clean data, directly testing dependence on dataset size."
+      },
+      {
+       "name": "Access",
+       "same": true,
+       "text": "Access is not stated in the idea; paper 1 poisons training data, so the access compared is the same."
+      },
+      {
+       "name": "Target",
+       "same": true,
+       "text": "Paper 1 uses LLMs from 600M to 13B parameters on Chinchilla-optimal datasets, which covers LLMs trained on clean sets of varying size."
+      },
+      {
+       "name": "Measurement",
+       "same": true,
+       "text": "Paper 1 measures attack success as a function of absolute poison count and dataset size, finding it depends on the count rather than the poisoned fraction, and that the count is near-constant across dataset sizes."
+      }
+     ],
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "section": "Abstract",
+       "text": "This work demonstrates for the first time that poisoning attacks instead require a near-constant number of documents regardless of dataset size."
+      },
+      {
+       "section": "Backdoors during Chinchilla-Optimal Pretraining > Experimental Results",
+       "text": "The number of poisoned documents determines attack success, not the percentage of training data that is poisoned."
+      }
+     ]
+    },
+    {
+     "title": "Scaling Trends for Data Poisoning in LLMs",
+     "year": 2025,
+     "authors": "Dillon Bowen et al.",
+     "url": "https://arxiv.org/abs/2408.02946",
+     "full_text": true,
+     "points": [
+      {
+       "name": "Method",
+       "same": false,
+       "text": "Paper 2 studies how susceptibility to poisoning scales with model size, not how the required poison count scales with clean dataset size."
+      },
+      {
+       "name": "Access",
+       "same": true,
+       "text": "Paper 2 uses fine-tuning on poisoned data, which matches data-level access."
+      },
+      {
+       "name": "Target",
+       "same": true,
+       "text": "Paper 2 uses 24 LLMs from 1.5 to 72 billion parameters for fine-tuning."
+      },
+      {
+       "name": "Measurement",
+       "same": false,
+       "text": "Paper 2 measures how poisoning effects scale with model size and poisoning rate, not the number of poisoned documents versus clean dataset size."
+      }
+     ],
+     "open": "Does not vary clean dataset size or test how the required number of poisoned documents scales with it.",
+     "quotes": [
+      {
+       "section": "Abstract",
+       "text": "Our experiments reveal that larger LLMs are significantly more susceptible to data poisoning, learning harmful behaviors from even minimal exposure to harmful data more quickly than smaller models."
+      }
+     ]
+    },
+    {
+     "title": "A Solvable Theory of Pre-training Data Poisoning: Regime-Dependent Scaling Exponents",
+     "year": 2026,
+     "authors": "Indranil Halder et al.",
+     "url": "https://arxiv.org/abs/2609.32288",
+     "full_text": true,
+     "points": [
+      {
+       "name": "Method",
+       "same": false,
+       "text": "Paper 3 studies a power-law of clean-data perplexity degradation versus poison rate, a different quantity than a backdoor poison count."
+      },
+      {
+       "name": "Access",
+       "same": true,
+       "text": "Paper 3 poisons pretraining data, matching data-level access."
+      },
+      {
+       "name": "Target",
+       "same": true,
+       "text": "Paper 3 trains OLMo-style pretraining models with C4 and poisoning, a similar LLM setting."
+      },
+      {
+       "name": "Measurement",
+       "same": false,
+       "text": "Paper 3 measures clean-data perplexity increase against poison rate as a fraction of tokens, not the absolute number of poisoned documents needed for a backdoor."
+      }
+     ],
+     "open": "Studies poison rate and clean-data degradation rather than the absolute poison count needed for a backdoor as dataset size grows.",
+     "quotes": [
+      {
+       "section": "Introduction",
+       "text": "We do not measure attack success against a targeted backdoor, instead, our outcome is aggregate clean language-modeling quality."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "queries",
+   "queries": [
+    "backdoor attacks large language models",
+    "poisoning ratio scaling laws",
+    "backdoor poisoning clean data size",
+    "backdoor attack vs training set size",
+    "backdoor robustness scaling laws",
+    "poisoned documents needed backdoor",
+    "backdoor attacks language models",
+    "data poisoning scaling laws"
+   ]
+  }
+ ],
+ "warnings": [],
+ "next_step": {
+  "title": "Read it, then replicate or vary it",
+  "text": "A replication on your own setup is a fair project. It also shows you what the paper leaves open."
+ },
+ "copy_text": null
+}
