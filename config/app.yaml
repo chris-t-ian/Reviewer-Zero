@@ -1,0 +1,17 @@
+# Name and headline of the app: change them here only (used by the backend and the page build).
+name: "Reviewer Zero"
+subtitle: "ML Security & Privacy"
+headline: "Find the weak spot before your reviewers do"
+
+split:
+  shuffles: 200
+  alpha: 0.05            # a split is flagged when p <= alpha
+  strong_auc: 0.60       # proposal: below this a significant shift counts as small
+  min_per_group: 100
+  small_per_group: 300   # below this the card carries a small-sample warning
+  max_per_group: 1000    # larger groups are sampled down
+  max_chars: 4000        # of each text, as in the benchmark runs
+  max_upload_mb: 20
+  upload_timeout_s: 120
+  per_hour: 10           # per visitor
+  waiting: 5             # queued checks; one runs at a time

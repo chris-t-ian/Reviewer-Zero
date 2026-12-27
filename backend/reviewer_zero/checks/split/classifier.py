@@ -1,0 +1,160 @@
+"""Can text alone tell members from non-members?
+
+Same method as label-check/code/null.py: TF-IDF and a ridge classifier, 5-fold cross-validated
+AUC, judged against the AUCs of the same texts with shuffled labels. No LLM is involved.
+"""
+
+from __future__ import annotations
+
+import os
+import resource
+import threading
+from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
+from contextlib import suppress
+from dataclasses import dataclass, field
+from multiprocessing import get_context
+
+import numpy as np
+from scipy.sparse import csr_matrix
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import RidgeClassifier
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+
+from reviewer_zero.core.events import EventSink, NullSink
+
+CHUNK = 10
+
+
+class CheckCancelled(Exception):
+    """The visitor went away; the remaining shuffles are not run."""
+
+
+class NoWordsError(ValueError):
+    """The texts share no words, so there is nothing to compare."""
+
+
+@dataclass(frozen=True)
+class SplitResult:
+    auc: float
+    p: float
+    shuffled: list[float] = field(repr=False)
+    n_members: int
+    n_nonmembers: int
+
+
+def cv_auc(x: csr_matrix, y: np.ndarray, seed: int) -> float:
+    folds = StratifiedKFold(5, shuffle=True, random_state=seed)
+    scores = cross_val_predict(
+        RidgeClassifier(alpha=1.0), x, y, cv=folds, method="decision_function"
+    )
+    return float(roc_auc_score(y, scores))
+
+
+def shuffled_aucs(x: csr_matrix, labels: list[np.ndarray], seeds: list[int]) -> list[float]:
+    return [cv_auc(x, y, k) for y, k in zip(labels, seeds, strict=True)]
+
+
+def _init_worker() -> None:
+    with suppress(ValueError, OSError):
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))  # no memory dumps on disk
+
+
+def _ready() -> bool:
+    return True
+
+
+class ShufflePool:
+    """Long-lived worker processes. They receive the numeric matrix only, through pipes."""
+
+    def __init__(self, workers: int) -> None:
+        self.workers = workers
+        self._lock = threading.Lock()
+        self._pool = self._new()
+
+    def _new(self) -> ProcessPoolExecutor:
+        # One BLAS thread per worker, or the workers fight for the same cores.
+        for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
+            os.environ[name] = "1"
+        return ProcessPoolExecutor(
+            self.workers, mp_context=get_context("spawn"), initializer=_init_worker
+        )
+
+    def warm_up(self) -> None:
+        for f in [self._pool.submit(_ready) for _ in range(self.workers)]:
+            f.result()
+
+    def run(
+        self,
+        x: csr_matrix,
+        labels: list[np.ndarray],
+        sink: EventSink,
+        cancelled: threading.Event,
+    ) -> np.ndarray:
+        out = np.empty(len(labels))
+        jobs: dict[Future[list[float]], list[int]] = {}
+        done = 0
+        try:
+            for start in range(0, len(labels), CHUNK):
+                seeds = list(range(start, min(start + CHUNK, len(labels))))
+                future = self._pool.submit(shuffled_aucs, x, [labels[k] for k in seeds], seeds)
+                jobs[future] = seeds
+            pending = set(jobs)
+            while pending:
+                finished, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
+                for future in finished:
+                    out[jobs[future]] = future.result()
+                    done += len(jobs[future])
+                if finished:
+                    sink.step_progress("shuffles", done, len(labels))
+                if cancelled.is_set():
+                    raise CheckCancelled
+        except BrokenProcessPool:
+            with self._lock:
+                self._pool.shutdown(wait=False, cancel_futures=True)
+                self._pool = self._new()
+            raise
+        finally:
+            for future in jobs:
+                future.cancel()
+        return out
+
+    def close(self) -> None:
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
+
+def check_split(
+    members: list[str],
+    nonmembers: list[str],
+    pool: ShufflePool,
+    shuffles: int = 200,
+    sink: EventSink | None = None,
+    cancelled: threading.Event | None = None,
+) -> SplitResult:
+    sink = sink or NullSink()
+    cancelled = cancelled or threading.Event()
+    sink.step_started("classifier", "Train a text classifier on your split")
+    y = np.r_[np.ones(len(members)), np.zeros(len(nonmembers))]
+    vectorizer = TfidfVectorizer(sublinear_tf=True, min_df=2, max_features=20000)
+    try:
+        x = vectorizer.fit_transform(members + nonmembers)
+    except ValueError:  # empty vocabulary; the original message is not needed
+        raise NoWordsError from None
+    real = cv_auc(x, y, 0)
+    sink.step_finished("classifier")
+    if cancelled.is_set():
+        raise CheckCancelled
+
+    sink.step_started("shuffles", f"Repeat it with {shuffles} shuffled labellings")
+    rng = np.random.default_rng(0)
+    shuffled = pool.run(x, [rng.permutation(y) for _ in range(shuffles)], sink, cancelled)
+    sink.step_finished("shuffles")
+    p = float((1 + (shuffled >= real).sum()) / (shuffles + 1))
+    return SplitResult(
+        auc=real,
+        p=p,
+        shuffled=[float(v) for v in shuffled],
+        n_members=len(members),
+        n_nonmembers=len(nonmembers),
+    )

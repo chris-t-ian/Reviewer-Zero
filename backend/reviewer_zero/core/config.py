@@ -1,0 +1,63 @@
+"""App configuration from config/app.yaml plus a few environment variables."""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict
+
+ROOT = Path(os.environ.get("APP_ROOT") or Path(__file__).resolve().parents[3])
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class SplitConfig(_Strict):
+    shuffles: int
+    alpha: float
+    strong_auc: float
+    min_per_group: int
+    small_per_group: int
+    max_per_group: int
+    max_chars: int
+    max_upload_mb: float
+    upload_timeout_s: float
+    per_hour: int
+    waiting: int
+
+
+class AppConfig(_Strict):
+    name: str
+    subtitle: str
+    headline: str
+    split: SplitConfig
+
+
+@lru_cache
+def get_config() -> AppConfig:
+    return AppConfig.model_validate(yaml.safe_load((ROOT / "config/app.yaml").read_text("utf-8")))
+
+
+def data_dir() -> Path:
+    """Persistent directory: the Railway volume in production, var/ locally."""
+    path = Path(os.environ.get("DATA_DIR") or ROOT / "var")
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def cpu_workers(limit: int = 4) -> int:
+    """Worker processes: SPLIT_WORKERS, else the container's CPU quota, else the CPU count."""
+    if env := os.environ.get("SPLIT_WORKERS"):
+        return max(1, int(env))
+    cpus = os.cpu_count() or 1
+    try:
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        if quota != "max":
+            cpus = max(1, round(int(quota) / int(period)))
+    except (OSError, ValueError):
+        pass
+    return max(1, min(limit, cpus))

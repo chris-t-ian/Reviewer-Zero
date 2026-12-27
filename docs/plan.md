@@ -1,0 +1,17 @@
+# Approved plan (Chris, 27 December 2026)
+
+- **Host:** Railway, one container, Amsterdam, volume at `/data`. Free trial first (2 shared cores,
+  1 GB RAM, 0.5 GB disk), Hobby before the demo.
+- **Models:** main `deepseek/deepseek-v4-flash-20260423`; judge and critic
+  `anthropic/claude-haiku-5.5-20261007`. The planner's Gemini models only have Safety Retention
+  endpoints, which are not strict zero data retention.
+- **Zero retention:** `zdr: true` still allows Safety Retention endpoints on self-serve accounts, so
+  requests also name an explicit provider list, checked against OpenRouter's public list.
+- **Money:** live app at most $1 per UTC day. Own test runs at most $7 in total, then ask.
+- **Per run:** plan $0.03, novelty $0.10, chat message $0.01.
+- **Visitor limits:** split 10 per hour, 1 at a time, 20 MB per file; labels 60 per minute;
+  plans 10, novelty 5, chat 30 per day. One split and one novelty run at a time, 5 waiting each.
+- **Split verdict:** p > 0.05 no shift found; else AUC < 0.60 small shift (words hidden); else fail.
+  0.60 is a proposal, not a measured value.
+- **Benchmark texts:** no licence in the source repository, so only the Gutenberg excerpts are bundled.
+- **Git:** small commits directly on `master`.

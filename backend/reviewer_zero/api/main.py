@@ -1,0 +1,110 @@
+"""FastAPI app: the API and the built page from one process."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from reviewer_zero.api import split
+from reviewer_zero.api.gate import Gate
+from reviewer_zero.api.visitors import SlidingWindow, Visitors
+from reviewer_zero.checks.split.classifier import ShufflePool
+from reviewer_zero.core.config import ROOT, cpu_workers, data_dir, get_config
+from reviewer_zero.core.logs import configure_logging
+from reviewer_zero.core.store import Store
+
+logger = logging.getLogger("reviewer_zero")
+
+_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    ),
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+class HeadersAndLog:
+    """Security headers and a log line with method, route, status and time. No IP, no query."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        start, status = time.monotonic(), 0
+
+        async def send_with_headers(message: Message) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                headers = MutableHeaders(scope=message)
+                for name, value in _HEADERS.items():
+                    headers.setdefault(name, value)
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_with_headers)
+        finally:
+            route = scope.get("route")
+            if path := getattr(route, "path", None):  # the pattern, never what the visitor typed
+                ms = round((time.monotonic() - start) * 1000)
+                logger.info("%s %s %s %sms", scope["method"], path, status, ms)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    configure_logging()
+    config = get_config()
+    state = app.state
+    state.config = config
+    state.store = Store(data_dir() / "reviewer_zero.sqlite3")
+    state.visitors = Visitors()
+    state.split_window = SlidingWindow(config.split.per_hour, 3600)
+    state.split_gate = Gate(config.split.waiting)
+    state.parse_lock = asyncio.Lock()
+    state.pool = ShufflePool(cpu_workers())
+    await asyncio.to_thread(state.pool.warm_up)
+    logger.info("ready with %s workers", state.pool.workers)
+    yield
+    state.pool.close()
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(HeadersAndLog)
+    app.include_router(split.router)
+
+    @app.get("/api/health")
+    def health(request: Request) -> dict[str, object]:
+        return {"ok": True, "checks_run": request.app.state.store.totals()}
+
+    @app.exception_handler(Exception)
+    async def failed(request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse({"detail": "Something went wrong on our side."}, status_code=500)
+
+    dist = ROOT / "frontend/dist"
+    if dist.is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+        app.mount("/examples", StaticFiles(directory=ROOT / "data/examples"), name="examples")
+
+        @app.get("/")
+        def page() -> FileResponse:
+            return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})
+
+    return app
+
+
+app = create_app()

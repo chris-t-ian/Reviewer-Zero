@@ -1,0 +1,42 @@
+[project]
+name = "reviewer-zero"
+version = "0.1.0"
+description = "Finds weak spots in ML security ideas, plans and test sets"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "numpy>=2",
+    "pydantic>=2.10",
+    "pyyaml>=6",
+    "scikit-learn>=1.6",
+    "uvicorn>=0.34",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "reviewer_zero"
+module-root = "backend"
+
+[dependency-groups]
+dev = ["httpx>=0.28", "pytest>=8", "pytest-xdist>=3", "ruff>=0.8"]
+
+[tool.uv]
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-n 2"  # each check starts its own workers; more processes are slower on 4 cores
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["reference", "label-check", ".tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]

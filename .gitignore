@@ -2,3 +2,11 @@
 reference/
 .venv/
 node_modules/
+.tools/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+frontend/dist/
+/var/
+.railway/
+.DS_Store
