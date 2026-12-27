@@ -4,7 +4,16 @@ from __future__ import annotations
 
 from reviewer_zero.checks.split.classifier import SplitResult
 from reviewer_zero.checks.split.parse import Split
-from reviewer_zero.core.cards import NextStep, Number, ResultCard, ShuffleEvidence, Status
+from reviewer_zero.core.cards import (
+    Evidence,
+    NextStep,
+    Number,
+    ResultCard,
+    ShuffleEvidence,
+    Status,
+    TellingWord,
+    WordEvidence,
+)
 from reviewer_zero.core.config import SplitConfig
 
 
@@ -62,6 +71,42 @@ _TEXT = {
 }
 
 
+_CONCLUSION = {
+    "fail": "Text alone therefore separates the two groups, and an attack on this split has to be "
+    "compared with this AUC rather than with 0.50.",
+    "warning": "The two groups therefore differ slightly in their text, and an attack on this "
+    "split has to be compared with this AUC rather than with 0.50.",
+    "ok": "We therefore found no clear difference in word use between the two groups, which does "
+    "not rule out small or other differences.",
+}
+
+
+def methods_paragraph(result: SplitResult, split: Split, cfg: SplitConfig, status: Status) -> str:
+    """Ready to paste into a paper. Uses the same formatted numbers as the card, and no words."""
+    size = f"{result.n_members} members and {result.n_nonmembers} non-members"
+    if (split.n_members_total, split.n_nonmembers_total) != (result.n_members, result.n_nonmembers):
+        size += f" (sampled at random from {split.n_members_total} and {split.n_nonmembers_total})"
+    copies = f" We left out {_n(split.n_repeated, 'repeated text')}." if split.n_repeated else ""
+    n = len(result.shuffled)
+    return (
+        "We tested whether members and non-members can be told apart from their text alone, "
+        f"without access to the target model. On {size}, we trained a ridge classifier on TF-IDF "
+        "word features (at most 20,000 words that occur in at least two texts, first "
+        f"{cfg.max_chars} characters of each text) and measured its AUC with 5-fold "
+        f"cross-validation.{copies} It reached an AUC of {result.auc:.2f}. We repeated this with "
+        f"{n} random shuffles of the membership labels, of which {result.as_high} reached at least "
+        f"this AUC (p {_with_sign(format_p(result.p, n))}). {_CONCLUSION[status]}"
+    )
+
+
+def _n(count: int, noun: str) -> str:
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+
+
+def _with_sign(p: str) -> str:
+    return p if p.startswith("≤") else f"= {p}"
+
+
 def split_card(result: SplitResult, split: Split, cfg: SplitConfig) -> ResultCard:
     status = split_status(result, cfg)
     verdict, detail, next_step = _TEXT[status]
@@ -79,17 +124,38 @@ def split_card(result: SplitResult, split: Split, cfg: SplitConfig) -> ResultCar
         )
     if split.n_repeated:
         text = (
-            f"Only the first copy of each text was used; {split.n_repeated} copies were left out."
+            "Only the first copy of each text was used. "
+            f"Left out: {_n(split.n_repeated, 'repeated text')}."
         )
         if split.n_in_both:
-            text += f" {split.n_in_both} texts are both a member and a non-member in your file."
+            text += f" Found among members and non-members: {_n(split.n_in_both, 'text')}."
         warnings.append(text)
     if split.n_cut:
         warnings.append(
-            f"{split.n_cut} long texts were cut to their first {cfg.max_chars} characters."
+            f"Cut to the first {cfg.max_chars} characters: {_n(split.n_cut, 'long text')}."
         )
     if split.n_empty:
-        warnings.append(f"{split.n_empty} rows without text were skipped.")
+        warnings.append(f"Skipped: {_n(split.n_empty, 'row')} without text.")
+    evidence: list[Evidence] = [
+        ShuffleEvidence(
+            real=round(result.auc, 3),
+            as_high=result.as_high,
+            shuffled=[round(v, 3) for v in result.shuffled],
+        )
+    ]
+    if status == "fail" and result.words:  # on weaker results the words are noise
+        evidence.append(
+            WordEvidence(
+                words=[
+                    TellingWord(
+                        word=w.text,
+                        members=round(100 * w.members),
+                        nonmembers=round(100 * w.nonmembers),
+                    )
+                    for w in result.words
+                ]
+            )
+        )
     return ResultCard(
         check="split",
         status=status,
@@ -108,13 +174,8 @@ def split_card(result: SplitResult, split: Split, cfg: SplitConfig) -> ResultCar
                 note="members + non-members",
             ),
         ],
-        evidence=[
-            ShuffleEvidence(
-                real=round(result.auc, 3),
-                as_high=result.as_high,
-                shuffled=[round(v, 3) for v in result.shuffled],
-            )
-        ],
+        evidence=evidence,
         warnings=warnings,
         next_step=next_step,
+        copy_text=methods_paragraph(result, split, cfg, status),
     )

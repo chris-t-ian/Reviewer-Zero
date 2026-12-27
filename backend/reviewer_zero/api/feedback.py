@@ -1,0 +1,48 @@
+"""“Was this useful?”: one answer per click, then one optional comment."""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+from reviewer_zero.api.visitors import refuse_if_over
+from reviewer_zero.core.cards import CheckName
+from reviewer_zero.core.config import get_config
+
+router = APIRouter()
+
+
+class Answer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    check: CheckName
+    useful: bool
+
+
+class Comment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    comment: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=1,
+            max_length=get_config().feedback.max_comment_chars,
+        ),
+    ]
+
+
+@router.post("/api/feedback")
+async def answer(body: Answer, request: Request) -> dict[str, str]:
+    state = request.app.state
+    visitor = state.visitors.key(request)
+    refuse_if_over(state.feedback_window, visitor, "Thank you, that is a lot of feedback.")
+    state.feedback_window.hit(visitor)
+    return {"id": state.store.add_feedback(body.check, body.useful)}
+
+
+@router.post("/api/feedback/{key}/comment")
+def comment(key: str, body: Comment, request: Request) -> dict[str, bool]:
+    if not request.app.state.store.add_comment(key, body.comment):
+        raise HTTPException(409, "This answer already has a comment.")
+    return {"ok": True}

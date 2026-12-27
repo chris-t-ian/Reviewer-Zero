@@ -17,3 +17,10 @@ split:
   waiting: 5             # queued checks; one runs at a time
   uploads: 3             # files being uploaded at once (memory)
   uploads_per_hour: 40   # per visitor, including files that are rejected
+
+label:
+  per_minute: 60         # per visitor
+
+feedback:
+  per_hour: 20           # per visitor
+  max_comment_chars: 1000

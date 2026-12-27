@@ -7,7 +7,6 @@ over 1 MB to a temporary file on disk.
 from __future__ import annotations
 
 import asyncio
-import logging
 import threading
 from urllib.parse import unquote
 
@@ -16,13 +15,13 @@ from starlette.requests import ClientDisconnect
 
 from reviewer_zero.api.gate import AlreadyRunning, Busy
 from reviewer_zero.api.streaming import TicketedStream
+from reviewer_zero.api.visitors import refuse_if_over
 from reviewer_zero.checks.split.card import split_card
 from reviewer_zero.checks.split.classifier import NoWordsError, check_split
 from reviewer_zero.checks.split.parse import UploadError, parse_split
 from reviewer_zero.core.cards import ResultCard
 from reviewer_zero.core.events import EventSink
 
-logger = logging.getLogger(__name__)
 router = APIRouter()
 
 _FULL = "Too many checks are waiting. Try again in a minute."
@@ -58,16 +57,9 @@ async def split(request: Request) -> TicketedStream:
     state = request.app.state
     cfg = state.config.split
     visitor = state.visitors.key(request)
-    for window, used in (
-        (state.split_window, f"You have used your {cfg.per_hour} checks for this hour."),
-        (state.upload_window, "You have uploaded too many files this hour."),
-    ):
-        if wait_s := window.retry_after(visitor):
-            raise HTTPException(
-                429,
-                f"{used} Try again in about {max(1, round(wait_s / 60))} min.",
-                headers={"Retry-After": str(wait_s)},
-            )
+    used = f"You have used your {cfg.per_hour} checks for this hour."
+    refuse_if_over(state.split_window, visitor, used)
+    refuse_if_over(state.upload_window, visitor, "You have uploaded too many files this hour.")
     try:
         ticket = state.split_gate.enter(visitor)
     except AlreadyRunning:
@@ -103,10 +95,7 @@ async def split(request: Request) -> TicketedStream:
             parsed.members, parsed.nonmembers, state.pool, cfg.shuffles, sink, cancelled
         )
         card = split_card(result, parsed, cfg)
-        try:
-            state.store.count("split")
-        except Exception as exc:  # a full disk must not cost the visitor the result
-            logger.error("count not stored", exc_info=exc)
+        state.count("split")
         return card
 
     return TicketedStream(ticket, run, _explain)

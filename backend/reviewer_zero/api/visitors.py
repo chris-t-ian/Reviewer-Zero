@@ -12,6 +12,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 
+from fastapi import HTTPException
 from starlette.requests import Request
 
 from reviewer_zero.core.store import today
@@ -53,3 +54,12 @@ class SlidingWindow:
 
     def hit(self, key: str) -> None:
         self._hits.setdefault(key, deque()).append(self._clock())
+
+
+def refuse_if_over(window: SlidingWindow, visitor: str, message: str) -> None:
+    """429 with a waiting time in words if the visitor has used up this window."""
+    if wait_s := window.retry_after(visitor):
+        wait = f"{wait_s} seconds" if wait_s < 90 else f"about {round(wait_s / 60)} minutes"
+        raise HTTPException(
+            429, f"{message} Try again in {wait}.", headers={"Retry-After": str(wait_s)}
+        )

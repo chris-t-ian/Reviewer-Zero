@@ -1,8 +1,12 @@
 import { CircleCheck, CircleHelp, CircleX, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { CopyButton } from '@/components/CopyButton'
+import { Feedback } from '@/components/Feedback'
 import { ShufflePlot } from '@/components/ShufflePlot'
+import { Snippets } from '@/components/Snippets'
+import { TellingWords } from '@/components/TellingWords'
 import { Card } from '@/components/ui/card'
-import type { ResultCardData, Status } from '@/lib/api'
+import type { Evidence, ResultCardData, Status } from '@/lib/api'
 
 const LOOK: Record<Status, { icon: typeof CircleX; label: string; tone: string }> = {
   ok: { icon: CircleCheck, label: 'Passed', tone: 'bg-ok-soft text-ok' },
@@ -11,11 +15,25 @@ const LOOK: Record<Status, { icon: typeof CircleX; label: string; tone: string }
   unsure: { icon: CircleHelp, label: 'Not sure', tone: 'bg-muted text-muted-foreground' },
 }
 
+function EvidenceBlock({ item }: { item: Evidence }) {
+  switch (item.kind) {
+    case 'shuffles':
+      return <ShufflePlot real={item.real} asHigh={item.as_high} shuffled={item.shuffled} />
+    case 'words':
+      return <TellingWords words={item.words} />
+    case 'snippets':
+      return <Snippets word={item.word} snippets={item.snippets} />
+  }
+}
+
 /** One layout for every check: verdict, numbers, evidence, next step. */
-export function ResultCard({ card }: { card: ResultCardData }) {
+export function ResultCard({ card, takeFocus }: { card: ResultCardData; takeFocus?: boolean }) {
   const { icon: Icon, label, tone } = LOOK[card.status]
   const heading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => heading.current?.focus(), [card])
+  // After a long check, bring the visitor to the result.
+  useEffect(() => {
+    if (takeFocus) heading.current?.focus()
+  }, [card, takeFocus])
 
   return (
     <Card className="gap-0 overflow-hidden rounded-lg py-0">
@@ -45,13 +63,13 @@ export function ResultCard({ card }: { card: ResultCardData }) {
       </dl>
 
       {card.evidence.map((item) => (
-        <div key={item.kind} className="p-5 sm:p-7">
-          <ShufflePlot real={item.real} asHigh={item.as_high} shuffled={item.shuffled} />
+        <div key={item.kind} className="border-b p-5 last:border-b-0 sm:p-7">
+          <EvidenceBlock item={item} />
         </div>
       ))}
 
       {card.warnings.length > 0 && (
-        <ul className="m-0 list-none space-y-2 px-5 pb-5 text-sm sm:px-7 sm:pb-7">
+        <ul className="m-0 list-none space-y-2 p-5 text-sm sm:p-7">
           {card.warnings.map((warning) => (
             <li key={warning} className="flex gap-2">
               <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
@@ -65,6 +83,15 @@ export function ResultCard({ card }: { card: ResultCardData }) {
         <h3 className="font-semibold">Next step: {card.next_step.title}</h3>
         <p className="mt-1 max-w-prose">{card.next_step.text}</p>
       </div>
+
+      {card.copy_text && (
+        <div className="border-t p-5 sm:p-7">
+          <h3 className="font-semibold">Methods paragraph for your paper</h3>
+          <p className="mt-2 max-w-prose">{card.copy_text}</p>
+          <CopyButton text={card.copy_text} label="Copy paragraph" />
+        </div>
+      )}
+      <Feedback check={card.check} />
     </Card>
   )
 }

@@ -29,7 +29,34 @@ class ShuffleEvidence(_Strict):
     shuffled: list[float]
 
 
-Evidence = Annotated[ShuffleEvidence, Field(discriminator="kind")]
+class TellingWord(_Strict):
+    word: str
+    members: int  # percent of member texts that contain it
+    nonmembers: int
+
+
+class WordEvidence(_Strict):
+    """Words from the uploaded texts. Only for the visitor's browser: never log or store."""
+
+    kind: Literal["words"] = "words"
+    words: list[TellingWord]
+
+
+class Snippet(_Strict):
+    strength: int  # percent of the feature's maximum activation
+    before: str
+    token: str
+    after: str
+    hit: bool
+
+
+class SnippetEvidence(_Strict):
+    kind: Literal["snippets"] = "snippets"
+    word: str
+    snippets: list[Snippet]
+
+
+Evidence = Annotated[ShuffleEvidence | WordEvidence | SnippetEvidence, Field(discriminator="kind")]
 
 
 class NextStep(_Strict):

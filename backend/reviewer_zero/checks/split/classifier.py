@@ -24,6 +24,8 @@ from reviewer_zero.core.events import EventSink, NullSink
 from reviewer_zero.core.logs import no_core_dumps
 
 CHUNK = 10
+MAX_WORDS = 8
+MIN_SHARE_GAP = 0.05  # a listed word is at least 5 points more common on one side
 
 
 class CheckCancelled(Exception):
@@ -35,6 +37,13 @@ class NoWordsError(ValueError):
 
 
 @dataclass(frozen=True)
+class Word:
+    text: str
+    members: float  # share of member texts that contain it
+    nonmembers: float
+
+
+@dataclass(frozen=True)
 class SplitResult:
     auc: float
     p: float
@@ -42,6 +51,7 @@ class SplitResult:
     shuffled: list[float] = field(repr=False)
     n_members: int
     n_nonmembers: int
+    words: list[Word] = field(repr=False)
 
 
 def cv_auc(x: csr_matrix, y: np.ndarray, seed: int) -> float:
@@ -50,6 +60,23 @@ def cv_auc(x: csr_matrix, y: np.ndarray, seed: int) -> float:
         RidgeClassifier(alpha=1.0), x, y, cv=folds, method="decision_function"
     )
     return float(roc_auc_score(y, scores))
+
+
+def telling_words(x: csr_matrix, y: np.ndarray, names: np.ndarray) -> list[Word]:
+    """The words that add most to the gap between the mean scores of the two groups.
+
+    The classifier's score is a weighted sum over words, so this gap splits exactly into one part
+    per word: its weight times the difference of its mean TF-IDF value.
+    """
+    weights = RidgeClassifier(alpha=1.0).fit(x, y).coef_.ravel()
+    member = y == 1
+    groups = x[member], x[~member]
+    means = [np.asarray(g.mean(axis=0)).ravel() for g in groups]
+    shares = [np.asarray((g > 0).mean(axis=0)).ravel() for g in groups]
+    part = weights * (means[0] - means[1])
+    visible = np.abs(shares[0] - shares[1]) >= MIN_SHARE_GAP
+    best = [i for i in np.argsort(-part) if visible[i] and part[i] > 0][:MAX_WORDS]
+    return [Word(str(names[i]), float(shares[0][i]), float(shares[1][i])) for i in best]
 
 
 def shuffled_aucs(x: csr_matrix, labels: list[np.ndarray], seeds: list[int]) -> list[float]:
@@ -151,6 +178,7 @@ def check_split(
     except ValueError:  # empty vocabulary; the original message is not needed
         raise NoWordsError from None
     real = cv_auc(x, y, 0)
+    words = telling_words(x, y, vectorizer.get_feature_names_out())
     sink.step_finished("classifier")
     if cancelled.is_set():
         raise CheckCancelled
@@ -167,4 +195,5 @@ def check_split(
         shuffled=[float(v) for v in shuffled],
         n_members=len(members),
         n_nonmembers=len(nonmembers),
+        words=words,
     )

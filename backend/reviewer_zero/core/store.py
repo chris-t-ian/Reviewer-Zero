@@ -1,4 +1,4 @@
-"""SQLite on the persistent volume. Holds anonymous counts only (feedback follows in milestone 2).
+"""SQLite on the persistent volume. Holds counts per check and "Was this useful?" answers.
 
 Never store ideas, queries, uploaded texts, telling words or IP addresses here.
 """
@@ -10,11 +10,16 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from secrets import token_hex
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS counts (
     day TEXT NOT NULL, check_name TEXT NOT NULL, n INTEGER NOT NULL,
     PRIMARY KEY (day, check_name)
+);
+CREATE TABLE IF NOT EXISTS feedback (
+    id TEXT PRIMARY KEY, day TEXT NOT NULL, check_name TEXT NOT NULL,
+    useful INTEGER NOT NULL, comment TEXT
 );
 """
 
@@ -50,3 +55,24 @@ class Store:
         with self._connect() as db:
             rows = db.execute("SELECT check_name, SUM(n) FROM counts GROUP BY check_name")
             return dict(rows.fetchall())
+
+    def add_feedback(self, check: str, useful: bool) -> str:
+        key = token_hex(16)
+        with self._connect() as db:
+            db.execute(
+                "INSERT INTO feedback VALUES (?, ?, ?, ?, NULL)", (key, today(), check, useful)
+            )
+        return key
+
+    def add_comment(self, key: str, comment: str) -> bool:
+        """Adds the one optional comment. False if the key is unknown or already has one."""
+        with self._connect() as db:
+            done = db.execute(
+                "UPDATE feedback SET comment = ? WHERE id = ? AND comment IS NULL", (comment, key)
+            )
+            return done.rowcount == 1
+
+    def feedback(self) -> list[tuple[str, str, bool, str | None]]:
+        with self._connect() as db:
+            rows = db.execute("SELECT day, check_name, useful, comment FROM feedback ORDER BY day")
+            return [(day, check, bool(useful), comment) for day, check, useful, comment in rows]

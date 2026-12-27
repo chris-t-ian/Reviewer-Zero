@@ -32,11 +32,22 @@ class SplitConfig(_Strict):
     uploads_per_hour: int
 
 
+class LabelConfig(_Strict):
+    per_minute: int
+
+
+class FeedbackConfig(_Strict):
+    per_hour: int
+    max_comment_chars: int
+
+
 class AppConfig(_Strict):
     name: str
     subtitle: str
     headline: str
     split: SplitConfig
+    label: LabelConfig
+    feedback: FeedbackConfig
 
 
 @lru_cache

@@ -8,6 +8,7 @@ from reviewer_zero.checks.split.classifier import (
     NoWordsError,
     ShufflePool,
     SplitResult,
+    Word,
     check_split,
 )
 from reviewer_zero.checks.split.parse import parse_split
@@ -15,6 +16,7 @@ from reviewer_zero.core.config import ROOT, get_config
 from splits import texts, to_csv
 
 CFG = get_config().split
+WORDS = [Word("archive", 0.118, 0.512)]
 
 
 @pytest.fixture(scope="module")
@@ -47,6 +49,32 @@ def test_gutenberg_example_matches_the_benchmark_run(pool):
     assert card.status == "fail"
     assert result.auc == pytest.approx(0.970, abs=0.01)
     assert [n.label for n in card.numbers[:2]] == ["AUC", "p-value"]
+    words = {w.word: w for w in card.evidence[1].words}
+    assert "archive" in words
+    assert (words["archive"].members, words["archive"].nonmembers) == (12, 51)
+
+
+def test_words_are_shown_on_clear_failures_only():
+    split = parse_split(to_csv(texts(150, 1), texts(150, 2)), CFG)
+    for auc, p, shown in [(0.97, 0.005, True), (0.53, 0.025, False), (0.7, 0.2, False)]:
+        card = split_card(SplitResult(auc, p, 0, [0.5] * 200, 150, 150, WORDS), split, CFG)
+        assert ("words" in [e.kind for e in card.evidence]) is shown
+        assert "archive" not in card.copy_text
+
+
+def test_methods_paragraph_repeats_the_numbers_on_the_card():
+    raw = to_csv([*texts(1200, 1), texts(1, 1)[0]], texts(150, 2))
+    split = parse_split(raw, CFG)
+    for auc, p, as_high in [(0.973, 1 / 201, 0), (0.55, 5 / 201, 4), (0.51, 0.4, 79)]:
+        result = SplitResult(auc, p, as_high, [0.5] * 200, 1000, 150, [])
+        card = split_card(result, split, CFG)
+        text, value = card.copy_text, {n.label: n.value for n in card.numbers}
+        assert f"AUC of {value['AUC']}." in text
+        shown_p = value["p-value"]
+        assert (f"(p {shown_p})" if "≤" in shown_p else f"(p = {shown_p})") in text
+        assert f"of which {as_high} reached" in text
+        assert "On 1000 members and 150 non-members" in text
+        assert "from 1200 and 150" in text and "left out 1 repeated text." in text
 
 
 def test_p_value_and_count_match_a_hand_count():
@@ -97,4 +125,7 @@ def test_cancel_stops_the_shuffles(pool):
 )
 def test_verdict_rules(auc, p, status):
     split = parse_split(to_csv(texts(150, 1), texts(150, 2)), CFG)
-    assert split_card(SplitResult(auc, p, 0, [0.5] * 200, 150, 150), split, CFG).status == status
+    assert (
+        split_card(SplitResult(auc, p, 0, [0.5] * 200, 150, 150, WORDS), split, CFG).status
+        == status
+    )

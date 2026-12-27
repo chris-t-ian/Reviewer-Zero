@@ -3,6 +3,7 @@ interface AppInfo {
   name: string
   subtitle: string
   headline: string
+  feedback: { max_comment_chars: number }
   split: { shuffles: number; min_per_group: number; max_upload_mb: number }
 }
 

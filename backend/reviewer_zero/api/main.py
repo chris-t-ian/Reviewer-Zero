@@ -7,6 +7,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import partial
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -14,9 +15,10 @@ from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from reviewer_zero.api import split
+from reviewer_zero.api import feedback, label, split
 from reviewer_zero.api.gate import Gate
 from reviewer_zero.api.visitors import SlidingWindow, Visitors
+from reviewer_zero.checks.label.lookup import load_labels
 from reviewer_zero.checks.split.classifier import ShufflePool
 from reviewer_zero.core.config import ROOT, cpu_workers, data_dir, get_config
 from reviewer_zero.core.logs import configure_logging, loop_exception_handler, no_core_dumps
@@ -68,6 +70,13 @@ class HeadersAndLog:
                 logger.info("%s %s %s %sms", method, path, status, ms)
 
 
+def _count(store: Store, check: str) -> None:
+    try:
+        store.count(check)
+    except Exception as exc:  # a full disk must not cost the visitor the result
+        logger.error("count not stored", exc_info=exc)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     no_core_dumps()
@@ -77,9 +86,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     state = app.state
     state.config = config
     state.store = Store(data_dir() / "reviewer_zero.sqlite3")
+    state.count = partial(_count, state.store)
     state.visitors = Visitors()
     state.split_window = SlidingWindow(config.split.per_hour, 3600)
     state.upload_window = SlidingWindow(config.split.uploads_per_hour, 3600)
+    state.label_window = SlidingWindow(config.label.per_minute, 60)
+    state.feedback_window = SlidingWindow(config.feedback.per_hour, 3600)
+    state.labels = load_labels(ROOT / "data/labels.json")
     state.split_gate = Gate(config.split.waiting, config.split.uploads)
     state.parse_lock = asyncio.Lock()
     state.pool = ShufflePool(cpu_workers())
@@ -92,7 +105,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(HeadersAndLog)
-    app.include_router(split.router)
+    for part in (split, label, feedback):
+        app.include_router(part.router)
 
     @app.get("/api/health")
     def health(request: Request) -> dict[str, object]:

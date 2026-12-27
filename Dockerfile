@@ -18,6 +18,7 @@ COPY backend ./backend
 RUN uv sync --locked --no-dev
 COPY config ./config
 COPY data ./data
+COPY scripts ./scripts
 COPY --from=page /app/frontend/dist ./frontend/dist
 # Runs as root: Railway mounts the volume at /data as root.
 CMD ["sh", "-c", "exec .venv/bin/uvicorn reviewer_zero.api.main:app --host 0.0.0.0 --port ${PORT:-8080} --no-access-log --no-server-header"]
