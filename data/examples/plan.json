@@ -1,59 +1,64 @@
 {
  "check": "plan",
  "status": "ok",
- "verdict": "Can a loss-based membership inference attack distinguish fine-tuning members from non-members for Pythia-160M?",
- "detail": "All 8 automatic checks passed. They look at the structure of the plan, so read it critically. This plan does not say whether the idea is new.",
+ "verdict": "Can a loss-based membership inference attack identify fine-tuning texts of Pythia-160M?",
+ "detail": "All 9 automatic checks passed. They look at the structure of the plan, so read it critically. This plan does not say whether the idea is new.",
  "numbers": [],
  "evidence": [
   {
    "kind": "plan",
    "plan": {
-    "question": "Can a loss-based membership inference attack distinguish fine-tuning members from non-members for Pythia-160M?",
-    "rationale": "The question asks whether a loss-based membership inference attack (MIA) can identify which texts were used to fine-tune Pythia-160M. The attack uses the model's loss on a text as the signal: members are expected to have lower loss than non-members. The target is the fine-tuned Pythia-160M. The attacker has black-box access to the model (can compute loss on any text) and knows the fine-tuning data distribution but not the exact members. The measurement compares loss values between known members and held-out non-members from the same source, using AUC-ROC as the metric. A baseline that uses only text length as a predictor rules out the trivial explanation that members and non-members differ in length rather than in model memorization.",
+    "question": "Can a loss-based membership inference attack identify fine-tuning texts of Pythia-160M?",
+    "rationale": "We fine-tune Pythia-160M on a random half of a text corpus and then compute per-example loss on all texts. If fine-tuned examples have lower loss than non-fine-tuned ones, a threshold on loss can separate members from non-members. The attack uses only the model's loss, no auxiliary data. The target is the fine-tuned model. We compare against a baseline that uses the base (pre-fine-tuning) model's loss, which controls for inherent text difficulty. The metric is the true positive rate at a 1% false positive rate, a standard operating point for membership inference.",
     "data": {
-     "name": "WikiText-2",
-     "what": "Randomly split the WikiText-2 training set into two halves: one half (members) is used to fine-tune Pythia-160M, the other half (non-members) is held out. The test set is not used."
+     "name": "PubMed abstracts from 2023",
+     "what": "We sample 2,000 PubMed abstracts published in 2023 (after Pythia's training data cutoff). 1,000 are randomly assigned as members (fine-tuning set) and 1,000 as non-members (held out)."
     },
     "groups": [
      {
-      "name": "Loss-based MIA",
+      "name": "Fine-tuned model loss",
       "role": "tested",
-      "what": "For each text, compute the per-token loss from the fine-tuned Pythia-160M. Use this loss as the attack score."
+      "what": "Loss computed by the fine-tuned Pythia-160M on each text. Members are expected to have lower loss."
      },
      {
-      "name": "Text-length baseline",
+      "name": "Base model loss",
       "role": "baseline",
-      "what": "Use the number of tokens in each text as the attack score. Rules out the explanation that members and non-members differ in text length rather than in model loss."
+      "what": "Loss computed by the original (not fine-tuned) Pythia-160M on each text. Controls for inherent text difficulty: if the fine-tuned model's loss separation is no better than the base model's, the attack is not detecting membership."
      }
     ],
     "metric": {
-     "name": "AUC-ROC",
+     "name": "True positive rate (TPR) at 1% false positive rate (FPR)",
      "better": "higher"
     },
     "seeds": 5,
     "sample_size": {
      "n": 1000,
-     "unit": "texts per group (members and non-members each)"
+     "unit": "texts per group (members and non-members)"
     },
-    "expected_outcome": "We expect the loss-based MIA to achieve an AUC-ROC above 0.5, and higher than the text-length baseline, if the model memorizes fine-tuning texts beyond what length alone explains.",
-    "falsified_if": "If the mean AUC-ROC of the loss-based MIA over the 5 seeds is not at least one seed standard deviation above the mean AUC-ROC of the text-length baseline, then the loss signal does not outperform a trivial length confound.",
+    "expected_outcome": "We expect the fine-tuned model loss to achieve a higher mean TPR at 1% FPR across 5 seeds than the base model loss, because fine-tuning should reduce loss on seen texts.",
+    "falsified_if": "If the mean TPR at 1% FPR over the 5 seeds for the fine-tuned model is not at least one seed standard deviation above the mean TPR of the base model loss.",
     "threats_to_validity": [
-     "WikiText-2 is a single, relatively clean dataset; results may not generalize to noisier or more diverse data.",
-     "Only one model size (Pythia-160M) is tested; larger models may behave differently.",
-     "The attack assumes black-box access to per-token loss; some real APIs only provide logits or top-k outputs.",
-     "A sample size of 1,000 per group may give limited statistical power if the loss difference is small."
+     "Only one model (Pythia-160M) and one text domain (PubMed abstracts) are tested, limiting generalizability.",
+     "Fine-tuning on only 1,000 texts may produce a weak signal; larger fine-tuning sets could yield different results.",
+     "The 1% FPR operating point may miss attacks that work at higher FPRs; results may not hold at other thresholds.",
+     "PubMed abstracts from 2023 may have systematic differences from the pre-training distribution, affecting loss baselines."
     ]
    },
    "checks": [
     {
+     "name": "Question and data",
+     "status": "ok",
+     "message": "Data: PubMed abstracts from 2023."
+    },
+    {
      "name": "Baseline",
      "status": "ok",
-     "message": "The result is compared with: Text-length baseline."
+     "message": "The result is compared with: Base model loss."
     },
     {
      "name": "Metric",
      "status": "ok",
-     "message": "Primary metric: AUC-ROC."
+     "message": "Primary metric: True positive rate (TPR) at 1% false positive rate (FPR)."
     },
     {
      "name": "Seeds",
@@ -63,7 +68,7 @@
     {
      "name": "Sample size",
      "status": "ok",
-     "message": "1,000 texts per group (members and non-members each)."
+     "message": "1,000 texts per group (members and non-members)."
     },
     {
      "name": "What would prove you wrong",
@@ -78,12 +83,12 @@
     {
      "name": "Wording",
      "status": "ok",
-     "message": "No novelty claims, and no result is stated as a fact."
+     "message": "No novelty wording found, and the expected outcome is not stated as a fact."
     },
     {
      "name": "Claims within the setup",
      "status": "ok",
-     "message": "No claim goes beyond the setup."
+     "message": "A language model found no claim that goes beyond the setup."
     }
    ]
   }
@@ -93,5 +98,5 @@
   "title": "Check your test data before you run this",
   "text": "If your experiment compares members with non-members, first test whether text alone can tell them apart."
  },
- "copy_text": "# Can a loss-based membership inference attack distinguish fine-tuning members from non-members for Pythia-160M?\n\nThe question asks whether a loss-based membership inference attack (MIA) can identify which texts were used to fine-tune Pythia-160M. The attack uses the model's loss on a text as the signal: members are expected to have lower loss than non-members. The target is the fine-tuned Pythia-160M. The attacker has black-box access to the model (can compute loss on any text) and knows the fine-tuning data distribution but not the exact members. The measurement compares loss values between known members and held-out non-members from the same source, using AUC-ROC as the metric. A baseline that uses only text length as a predictor rules out the trivial explanation that members and non-members differ in length rather than in model memorization.\n\n## Setup\n\n- **Data:** WikiText-2. Randomly split the WikiText-2 training set into two halves: one half (members) is used to fine-tune Pythia-160M, the other half (non-members) is held out. The test set is not used.\n- **Metric:** AUC-ROC (higher is better)\n- **Seeds:** 5\n- **Sample size:** 1,000 texts per group (members and non-members each)\n\n## Groups\n\n- **Loss-based MIA** (tested): For each text, compute the per-token loss from the fine-tuned Pythia-160M. Use this loss as the attack score.\n- **Text-length baseline** (baseline): Use the number of tokens in each text as the attack score. Rules out the explanation that members and non-members differ in text length rather than in model loss.\n\n## Expected outcome\n\nWe expect the loss-based MIA to achieve an AUC-ROC above 0.5, and higher than the text-length baseline, if the model memorizes fine-tuning texts beyond what length alone explains.\n\n## What would prove this wrong\n\nIf the mean AUC-ROC of the loss-based MIA over the 5 seeds is not at least one seed standard deviation above the mean AUC-ROC of the text-length baseline, then the loss signal does not outperform a trivial length confound.\n\n## What could mislead\n\n- WikiText-2 is a single, relatively clean dataset; results may not generalize to noisier or more diverse data.\n- Only one model size (Pythia-160M) is tested; larger models may behave differently.\n- The attack assumes black-box access to per-token loss; some real APIs only provide logits or top-k outputs.\n- A sample size of 1,000 per group may give limited statistical power if the loss difference is small.\n\n## Automatic checks\n\n- OK: Baseline. The result is compared with: Text-length baseline.\n- OK: Metric. Primary metric: AUC-ROC.\n- OK: Seeds. 5 seeds.\n- OK: Sample size. 1,000 texts per group (members and non-members each).\n- OK: What would prove you wrong. The criterion names a metric, a baseline and a margin.\n- OK: Limits. 4 possible problems are named.\n- OK: Wording. No novelty claims, and no result is stated as a fact.\n- OK: Claims within the setup. No claim goes beyond the setup.\n\nThis plan does not say whether the idea is new.\n"
+ "copy_text": "# Can a loss-based membership inference attack identify fine-tuning texts of Pythia-160M?\n\nWe fine-tune Pythia-160M on a random half of a text corpus and then compute per-example loss on all texts. If fine-tuned examples have lower loss than non-fine-tuned ones, a threshold on loss can separate members from non-members. The attack uses only the model's loss, no auxiliary data. The target is the fine-tuned model. We compare against a baseline that uses the base (pre-fine-tuning) model's loss, which controls for inherent text difficulty. The metric is the true positive rate at a 1% false positive rate, a standard operating point for membership inference.\n\n## Setup\n\n- **Data:** PubMed abstracts from 2023. We sample 2,000 PubMed abstracts published in 2023 (after Pythia's training data cutoff). 1,000 are randomly assigned as members (fine-tuning set) and 1,000 as non-members (held out).\n- **Metric:** True positive rate (TPR) at 1% false positive rate (FPR) (higher is better)\n- **Seeds:** 5\n- **Sample size:** 1,000 texts per group (members and non-members)\n\n## Groups\n\n- **Fine-tuned model loss** (tested): Loss computed by the fine-tuned Pythia-160M on each text. Members are expected to have lower loss.\n- **Base model loss** (baseline): Loss computed by the original (not fine-tuned) Pythia-160M on each text. Controls for inherent text difficulty: if the fine-tuned model's loss separation is no better than the base model's, the attack is not detecting membership.\n\n## Expected outcome\n\nWe expect the fine-tuned model loss to achieve a higher mean TPR at 1% FPR across 5 seeds than the base model loss, because fine-tuning should reduce loss on seen texts.\n\n## What would prove this wrong\n\nIf the mean TPR at 1% FPR over the 5 seeds for the fine-tuned model is not at least one seed standard deviation above the mean TPR of the base model loss.\n\n## What could mislead\n\n- Only one model (Pythia-160M) and one text domain (PubMed abstracts) are tested, limiting generalizability.\n- Fine-tuning on only 1,000 texts may produce a weak signal; larger fine-tuning sets could yield different results.\n- The 1% FPR operating point may miss attacks that work at higher FPRs; results may not hold at other thresholds.\n- PubMed abstracts from 2023 may have systematic differences from the pre-training distribution, affecting loss baselines.\n\n## Automatic checks\n\n- OK: Question and data. Data: PubMed abstracts from 2023.\n- OK: Baseline. The result is compared with: Base model loss.\n- OK: Metric. Primary metric: True positive rate (TPR) at 1% false positive rate (FPR).\n- OK: Seeds. 5 seeds.\n- OK: Sample size. 1,000 texts per group (members and non-members).\n- OK: What would prove you wrong. The criterion names a metric, a baseline and a margin.\n- OK: Limits. 4 possible problems are named.\n- OK: Wording. No novelty wording found, and the expected outcome is not stated as a fact.\n- OK: Claims within the setup. A language model found no claim that goes beyond the setup.\n\nThis plan does not say whether the idea is new.\n"
 }

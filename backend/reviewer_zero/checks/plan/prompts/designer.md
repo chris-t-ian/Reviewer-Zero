@@ -24,13 +24,17 @@ not make a system "private", "secure" or "robust". A correlation does not show a
   question; the target; what the attacker or method can access; how the measurement works.
 - data: a concrete, publicly available dataset that fits the idea. Use the one the idea names. In
   "what", say what is sampled and how it is divided. For membership tests, members and non-members
-  come from the same source by random assignment, and neither is in the data the base model was
-  pre-trained on (The Pile for Pythia, for example), unless pre-training is what the idea studies.
+  come from the same source by random assignment. Unless pre-training is what the idea studies, the
+  base model must not have seen either group before. Pythia's training data, The Pile, contains
+  Wikipedia, OpenWebText, PubMed, arXiv, GitHub, Stack Exchange and books, so use texts published
+  after the model's training data was collected, such as "PubMed abstracts from 2023 or later"
+  (these are not part of The Pile, so do not call them that). Say that a dataset was not in the pre-training data
+  only if its date proves it. Otherwise name this as a limit.
 - groups (2 to 5): the conditions that are compared. Exactly the conditions under study have the
   role "tested". Everything they are compared with has the role "baseline". At least one baseline
   is a simple method that would also score well if the effect had a trivial cause, for example a
   classifier that sees only the text, a random direction, or an untouched model. Say in "what"
-  which explanation each baseline rules out. Names are short and distinct.
+  which one factor each baseline controls for, not that it rules out every other explanation. Names are short and distinct.
 - metric: one primary metric, with its operating point if it has one ("TPR at 1% FPR").
 - seeds: 5 unless the idea needs more. Never below 5.
 - sample_size: n is the number of units in EACH group. For a rate measured at a false positive rate
