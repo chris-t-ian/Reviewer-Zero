@@ -86,6 +86,8 @@ def methods_paragraph(result: SplitResult, split: Split, cfg: SplitConfig, statu
     size = f"{result.n_members} members and {result.n_nonmembers} non-members"
     if (split.n_members_total, split.n_nonmembers_total) != (result.n_members, result.n_nonmembers):
         size += f" (sampled at random from {split.n_members_total} and {split.n_nonmembers_total})"
+    both = split.n_in_both
+    shared = f" We left out {_n(both, 'text')} that occurred in both groups." if both else ""
     copies = f" We left out {_n(split.n_repeated, 'repeated text')}." if split.n_repeated else ""
     n = len(result.shuffled)
     return (
@@ -93,8 +95,8 @@ def methods_paragraph(result: SplitResult, split: Split, cfg: SplitConfig, statu
         f"without access to the target model. On {size}, we trained a ridge classifier on TF-IDF "
         "word features (at most 20,000 words that occur in at least two texts, first "
         f"{cfg.max_chars} characters of each text) and measured its AUC with 5-fold "
-        f"cross-validation.{copies} It reached an AUC of {result.auc:.2f}. We repeated this with "
-        f"{n} random shuffles of the membership labels, of which {result.as_high} reached at least "
+        f"cross-validation.{copies}{shared} It reached an AUC of {result.auc:.2f}. "
+        f"We repeated this with {n} random shuffles of the membership labels, of which {result.as_high} reached at least "
         f"this AUC (p {_with_sign(format_p(result.p, n))}). {_CONCLUSION[status]}"
     )
 
@@ -123,13 +125,14 @@ def split_card(result: SplitResult, split: Split, cfg: SplitConfig) -> ResultCar
             f"The check used a random sample of at most {cfg.max_per_group} per group."
         )
     if split.n_repeated:
-        text = (
-            "Only the first copy of each text was used. "
-            f"Left out: {_n(split.n_repeated, 'repeated text')}."
+        warnings.append(
+            f"Each text was used only once. Left out: {_n(split.n_repeated, 'repeated text')}."
         )
-        if split.n_in_both:
-            text += f" Found among members and non-members: {_n(split.n_in_both, 'text')}."
-        warnings.append(text)
+    if split.n_in_both:
+        warnings.append(
+            "Some texts are both member and non-member in your file, which is usually a mistake. "
+            f"Left out of both groups: {_n(split.n_in_both, 'text')}."
+        )
     if split.n_cut:
         warnings.append(
             f"Cut to the first {cfg.max_chars} characters: {_n(split.n_cut, 'long text')}."

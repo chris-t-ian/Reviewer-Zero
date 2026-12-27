@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict
@@ -32,6 +33,29 @@ class SplitConfig(_Strict):
     uploads_per_hour: int
 
 
+class ModelConfig(_Strict):
+    id: str
+    providers: list[str]
+    usd_per_1m_in: float
+    usd_per_1m_out: float
+    temperature: float | None
+
+
+class LLMConfig(_Strict):
+    base_url: str
+    timeout_s: float
+    daily_cap_usd: float
+    models: dict[Literal["main", "judge", "critic"], ModelConfig]
+
+
+class PlanConfig(_Strict):
+    max_idea_chars: int
+    per_day: int
+    run_cap_usd: float
+    running: int
+    waiting: int
+
+
 class LabelConfig(_Strict):
     per_minute: int
 
@@ -46,6 +70,8 @@ class AppConfig(_Strict):
     subtitle: str
     headline: str
     split: SplitConfig
+    llm: LLMConfig
+    plan: PlanConfig
     label: LabelConfig
     feedback: FeedbackConfig
 

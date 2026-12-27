@@ -48,8 +48,8 @@ class Split:
     n_members_total: int
     n_nonmembers_total: int
     n_empty: int
-    n_repeated: int  # extra copies left out
-    n_in_both: int  # distinct texts found among members and non-members
+    n_repeated: int  # extra copies within one group, left out
+    n_in_both: int  # distinct texts found in both groups, left out of both
     n_cut: int  # texts longer than the character limit
 
 
@@ -69,8 +69,7 @@ def parse_split(
     rows = _jsonl_rows(content) if content.lstrip()[:1] == "{" else _csv_rows(content)
 
     groups: tuple[list[str], list[str]] = ([], [])
-    order: list[bool] = []  # member flag of every kept row, in file order
-    n_empty = 0
+    n_empty = n_cut = 0
     text_key = member_key = None
     for number, row in rows:
         if text_key is None:
@@ -84,13 +83,14 @@ def parse_split(
             continue
         if not isinstance(text, str):
             raise UploadError(f"Row {number}: the text column does not contain text.")
-        flag = _is_member(member, number)
-        groups[flag].append(text)
-        order.append(flag)
+        n_cut += len(text) > cfg.max_chars
+        groups[_is_member(member, number)].append(text[: cfg.max_chars])
 
-    n_in_both = len(set(groups[0]) & set(groups[1]))
-    n_read = len(groups[0]) + len(groups[1])
-    nonmembers, members = _without_copies(groups, order)
+    # A copy in the training and the test part of a fold would be recognised, not classified. Texts
+    # in both groups are left out of both: keeping one side would itself make the groups differ.
+    in_both = set(groups[0]) & set(groups[1])
+    nonmembers, members = ([t for t in dict.fromkeys(g) if t not in in_both] for g in groups)
+    n_repeated = sum(len(g) - len(set(g)) for g in groups)
     low = min(len(members), len(nonmembers))
     if low < cfg.min_per_group:
         raise UploadError(
@@ -100,36 +100,16 @@ def parse_split(
     totals = len(members), len(nonmembers)
     rng = np.random.default_rng(0)
     members, nonmembers = (_sample(g, cfg.max_per_group, rng) for g in (members, nonmembers))
-    n_cut = sum(len(t) > cfg.max_chars for g in (members, nonmembers) for t in g)
     return Split(
-        members=[t[: cfg.max_chars] for t in members],
-        nonmembers=[t[: cfg.max_chars] for t in nonmembers],
+        members=members,
+        nonmembers=nonmembers,
         n_members_total=totals[0],
         n_nonmembers_total=totals[1],
         n_empty=n_empty,
-        n_repeated=n_read - sum(totals),
-        n_in_both=n_in_both,
+        n_repeated=n_repeated,
+        n_in_both=len(in_both),
         n_cut=n_cut,
     )
-
-
-def _without_copies(
-    groups: tuple[list[str], list[str]], order: list[bool]
-) -> tuple[list[str], list[str]]:
-    """Keeps the first copy of every text, in whichever group it comes first.
-
-    A copy in the training and the test part of a fold would be recognised, not classified. The
-    rule ignores the labels apart from file order, so it cannot create a difference itself.
-    """
-    seen: set[str] = set()
-    out: tuple[list[str], list[str]] = ([], [])
-    rows = (iter(groups[0]), iter(groups[1]))
-    for flag in order:
-        text = next(rows[flag])
-        if text not in seen:
-            seen.add(text)
-            out[flag].append(text)
-    return out
 
 
 def _sample(texts: list[str], cap: int, rng: np.random.Generator) -> list[str]:

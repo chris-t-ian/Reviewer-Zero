@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS counts (
     day TEXT NOT NULL, check_name TEXT NOT NULL, n INTEGER NOT NULL,
     PRIMARY KEY (day, check_name)
 );
+CREATE TABLE IF NOT EXISTS spend (day TEXT PRIMARY KEY, micro_usd INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS feedback (
     id TEXT PRIMARY KEY, day TEXT NOT NULL, check_name TEXT NOT NULL,
     useful INTEGER NOT NULL, comment TEXT
@@ -55,6 +56,34 @@ class Store:
         with self._connect() as db:
             rows = db.execute("SELECT check_name, SUM(n) FROM counts GROUP BY check_name")
             return dict(rows.fetchall())
+
+    def reserve(self, micro_usd: int, cap_micro_usd: int) -> str | None:
+        """Books an amount on today's spending if it still fits under the cap. Returns the day.
+
+        Written before the call, so a crash or restart can only overstate the spending.
+        """
+        day = today()
+        with self._connect() as db:
+            db.execute("INSERT OR IGNORE INTO spend VALUES (?, 0)", (day,))
+            done = db.execute(
+                "UPDATE spend SET micro_usd = micro_usd + ? WHERE day = ? AND micro_usd + ? <= ?",
+                (micro_usd, day, micro_usd, cap_micro_usd),
+            )
+            return day if done.rowcount == 1 else None
+
+    def settle(self, day: str, reserved: int, actual: int) -> None:
+        """Replaces a reservation by the real cost."""
+        with self._connect() as db:
+            db.execute(
+                "UPDATE spend SET micro_usd = micro_usd + ? WHERE day = ?", (actual - reserved, day)
+            )
+
+    def spent(self, day: str | None = None) -> int:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT micro_usd FROM spend WHERE day = ?", (day or today(),)
+            ).fetchone()
+            return row[0] if row else 0
 
     def add_feedback(self, check: str, useful: bool) -> str:
         key = token_hex(16)

@@ -64,6 +64,8 @@ def configure_logging() -> None:
         logger.handlers[:] = []
         logger.propagate = True
     logging.getLogger("uvicorn.access").disabled = True
+    for name in ("httpx", "httpcore"):  # they log request URLs, which contain search queries
+        logging.getLogger(name).disabled = True
 
     def hook(kind: type[BaseException], exc: BaseException, tb: TracebackType | None) -> None:
         logging.getLogger("reviewer_zero").critical("Uncaught %s", describe(exc))

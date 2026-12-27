@@ -16,7 +16,40 @@ split:
   per_hour: 10           # per visitor
   waiting: 5             # queued checks; one runs at a time
   uploads: 3             # files being uploaded at once (memory)
-  uploads_per_hour: 40   # per visitor, including files that are rejected
+  uploads_per_hour: 20   # per visitor, including files that are rejected
+
+# Every provider listed here must offer the model with zero data retention and without "safety
+# retention". The app checks this against OpenRouter's public list and drops providers that fail.
+llm:
+  base_url: "https://openrouter.ai/api/v1"
+  timeout_s: 90
+  daily_cap_usd: 1.00    # whole app, per UTC day
+  models:
+    main:
+      id: "deepseek/deepseek-v4-flash-20260423"
+      providers: ["deepinfra", "parasail", "cohere"]
+      usd_per_1m_in: 0.14    # the most expensive listed provider, for reservations
+      usd_per_1m_out: 0.28
+      temperature: 0.0
+    judge:
+      id: "anthropic/claude-haiku-5.5-20261007"
+      providers: ["amazon-bedrock", "google-vertex"]
+      usd_per_1m_in: 0.10
+      usd_per_1m_out: 0.50
+      temperature: null      # not supported by this model
+    critic:
+      id: "anthropic/claude-haiku-5.5-20261007"
+      providers: ["amazon-bedrock", "google-vertex"]
+      usd_per_1m_in: 0.10
+      usd_per_1m_out: 0.50
+      temperature: null
+
+plan:
+  max_idea_chars: 2000
+  per_day: 10            # per visitor
+  run_cap_usd: 0.03
+  running: 3
+  waiting: 5
 
 label:
   per_minute: 60         # per visitor

@@ -1,5 +1,6 @@
 import json
 
+import numpy as np
 import pytest
 from reviewer_zero.checks.split.parse import UploadError, parse_split
 from reviewer_zero.core.config import get_config
@@ -50,8 +51,27 @@ def test_empty_texts_are_skipped():
 
 def test_copies_are_left_out_and_counted():
     s = parse_split(to_csv([*A, *A, B[0]], [*B, B[1]]), CFG)
-    assert (s.members, s.nonmembers) == ([*A, B[0]], B[1:])
-    assert (s.n_repeated, s.n_in_both) == (len(A) + 2, 1)
+    assert (s.members, s.nonmembers) == (A, B[1:])
+    assert (s.n_repeated, s.n_in_both) == (len(A) + 1, 1)
+
+
+def test_texts_with_the_same_beginning_count_as_copies():
+    long = "word " * 1000
+    s = parse_split(to_csv([long + "a", long + "b", *A], B), CFG)
+    assert s.n_repeated == 1 and s.n_cut == 2
+
+
+def test_kept_texts_do_not_depend_on_row_order():
+    """Members come first in most files; that must not decide which side keeps a shared text."""
+    stock = texts(40, 9)
+    rows = [(t, "yes") for t in [*A, *stock, *stock[:20]]] + [(t, "no") for t in [*B, *stock[10:]]]
+    kept = []
+    for seed in range(3):
+        order = np.random.default_rng(seed).permutation(len(rows)) if seed else range(len(rows))
+        raw = "text,member\n" + "".join(f"{rows[i][0]},{rows[i][1]}\n" for i in order)
+        s = parse_split(raw.encode(), CFG)
+        kept.append((set(s.members), set(s.nonmembers)))
+    assert kept[0] == kept[1] == kept[2] == ({*A, *stock[:10]}, set(B))
 
 
 def test_crafted_lines_are_refused_before_they_are_unpacked():
