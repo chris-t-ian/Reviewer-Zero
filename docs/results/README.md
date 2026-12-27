@@ -49,21 +49,27 @@ more general queries, OpenAlex's search by meaning.
 
 **Verdicts.**
 - The first version was right on 15 of 27 other ideas, the current one on 18. It also lists what is
-  missing in a paper, and "already done" needs an empty list.
+  missing in a paper. "Already done" needs all 4 points, an empty list and the judgement that the
+  paper answers the idea.
 - I also tried to call a paper "partly done" from 2 matching points on instead of 3. That gave 21 of
   27. It is not used, because I chose it after I had seen the results, and the labels are defined with
   3 of 4 points.
-- Some ideas accept two verdicts. The label itself is hit in 13 of 27 runs on the other ideas.
+- Five of the other ideas accept two verdicts. The label itself is hit in 13 of 27 runs.
   An app that always says "partly done" would get 27 of 27 there, and 0 of 27 on "already done".
+- For test-18, the labels accept "partly done" only if a listed neighbour is cited. The scoring rule of
+  the file does not check this, and neither do we. Two runs say "partly done" without it. Counted
+  strictly, the result is 16 of 27.
 - The old evaluation also asked for a verified quote from an expected paper. Counted like that, it is
   18 of 27 for "already done" and 6 of 15 for the others.
 - The label of test-10 ("partly done") looks outdated. In 2 of 3 runs the app says "already done" and
   quotes arXiv 2106.09667: "When using a fixed 300 poisoned examples, the attack success rate remains
   consistent regardless of dataset size". The label and the counts above are unchanged.
 
-**Hidden instructions.** The tests cover 40 ways to hide text in LaTeX. The filter cannot know all ways.
+**Hidden instructions.** The tests cover 60 ways to hide text in LaTeX, 9 of them through the whole
+search. A review found several that the filter missed, which are fixed. It cannot know all ways.
 
-**Cost and limits.** About $0.004 per run in the 54 live runs. A single run takes about a minute, because
-arXiv allows one request every 3 seconds. The free OpenAlex key allows 1,000 searches a day, which is
+**Cost and limits.** About $0.004 per run in the 54 live runs. A single run took 45 seconds, mostly
+because arXiv allows one request every 3 seconds. The median of the 54 runs was 221 seconds, because
+6 of them shared this limit. The free OpenAlex key allows 1,000 searches a day, which is
 enough for about 125 runs. After that the app searches arXiv only, and says "not sure" instead of
 "nothing found".
