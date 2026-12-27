@@ -1,0 +1,12 @@
+.env
+.tools
+.venv
+reference
+label-check
+tests
+evals
+docs
+var
+**/node_modules
+**/dist
+**/__pycache__
