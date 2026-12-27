@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Label check</title>
+<meta name="claude:search" content="Label check: a searchable page of 926 public SAE feature labels from GPT-2 small, each tested against the text the feature really fired on. Pick a label and see its snippets from strongest to weakest, with hits in blue and misses in red. A prototype feature-label auditor for interpretability research.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Spectral:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--dim:light-dark(#5d5f6b,#a3a5b8);--line:light-dark(#d9dae2,#2c2e42);--hit:light-dark(#1d2bd8,#97a2ff);--hitbg:light-dark(#e3e6ff,#232a66);--miss:light-dark(#b3201a,#ff968c);--missbg:light-dark(#ffe3df,#5a1f1c);--sel:light-dark(#f1f2f8,#1a1c2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:28px max(16px,4vw) 48px}
+h1{font:500 clamp(32px,5vw,46px)/1.05 Spectral,Georgia,serif;margin:0 0 8px}
+p{margin:0 0 16px;max-width:66ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button,input{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px}
+button{cursor:pointer;user-select:none}button b{font-weight:600}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+input{flex:1 1 200px}
+.cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:start}
+#list{height:560px;overflow-y:auto;border-top:1px solid var(--line)}
+#list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;line-height:1.35}
+#list button[aria-pressed=true]{background:var(--sel);color:var(--ink);font-weight:600}
+h2{font:500 clamp(24px,3.4vw,32px)/1.15 Spectral,Georgia,serif;margin:0 0 6px}
+#say{font-size:17px;margin-bottom:18px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;min-height:52px;border-top:1px solid var(--line);padding:6px 0}
+li i{display:block;height:10px;background:var(--dim);border-radius:2px}
+li span{overflow-wrap:anywhere}
+mark{color:var(--hit);background:var(--hitbg);font-weight:600;padding:1px 3px;border-radius:3px}
+mark.m{color:var(--miss);background:var(--missbg)}
+small,.dim{color:var(--dim);font-size:14px}
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:20px}#list{height:230px}li{grid-template-columns:52px minmax(0,1fr)}}
+</style></head><body><main>
+<h1>Does the label hold?</h1>
+<p>Each label below says a feature inside GPT-2 fires on one specific word. This checks the text it really fired on.</p>
+<div class="bar" id="tabs"></div>
+<div class="cols"><div><input id="q" type="search" placeholder="Find a word" aria-label="Find a word" style="width:100%;margin-bottom:12px"><div id="list"><p class="dim">Loading labels</p></div></div>
+<section aria-live="polite"><h2 id="t">Loading</h2><p id="say"></p><ol id="ex"></ol></section></div>
+<footer class="dim">Prototype. 926 labels from Neuronpedia's public export (GPT-2 small, layer 8, 8-res-jb, labels written by GPT-3.5). A hit means the word appears within three tokens of the peak. The snippets are the ones Neuronpedia recorded, not a random sample of text. Strong means at least half of the feature's maximum activation, weak means under a quarter.</footer>
+</main><script>{
+const $=i=>document.getElementById(i),N={wrong:'Wrong',top:'Only when strong',holds:'Holds',mixed:'Mixed'};let D=[],f='wrong',cur=16689;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},cap=s=>s[0].toUpperCase()+s.slice(1);
+const show=()=>D.filter(r=>r.v===f&&r.w.includes($('q').value.trim().toLowerCase()));
+function tabs(){$('tabs').replaceChildren(...Object.keys(N).map(k=>{const b=el('button',N[k]+' ');b.append(el('b',D.filter(r=>r.v===k).length));b.setAttribute('aria-pressed',k===f);b.onclick=()=>{f=k;$('q').value='';cur=show()[0].i;draw()};return b}))}
+function list(){const s=show();$('list').replaceChildren(...(s.length?s.map(r=>{const b=el('button',cap(r.l));b.setAttribute('aria-pressed',r.i===cur);b.onclick=()=>{cur=r.i;for(const x of $('list').children)x.setAttribute('aria-pressed',x===b);detail()};return b}):[el('p','No label here names that word.','dim')]))}
+function detail(){const r=D.find(r=>r.i===cur);$('t').textContent=cap(r.l);
+const S={wrong:`Wrong. “${r.w}” is there in ${r.s[0]} of its ${r.s[1]} strong firings.`,top:`Only when strong. “${r.w}” is there in ${r.s[0]} of ${r.s[1]} strong firings, but ${r.k[0]} of ${r.k[1]} weak ones.`,holds:`Holds. “${r.w}” is there in ${r.s[0]} of ${r.s[1]} strong firings and ${r.k[0]} of ${r.k[1]} weak ones.`,mixed:`Mixed. “${r.w}” is there in ${r.s[0]} of ${r.s[1]} strong firings${r.k[1]?` and ${r.k[0]} of ${r.k[1]} weak ones`:""}.`};
+$('say').textContent=S[r.v];
+$('ex').replaceChildren(...r.ex.map(e=>{const l=el('li'),b=el('i'),s=el('span');b.style.width=Math.max(3,e[0]*100)+'%';b.title=Math.round(e[0]*100)+'% of maximum activation';s.append(e[1],el('mark',e[2],e[4]?'':'m'),e[3]);l.append(b,s);return l}))}
+function draw(){tabs();list();detail()}
+$('q').oninput=list;
+fetch('labels.json').then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>{$('t').textContent='The labels did not load. Reload the page.'});
+}</script></body></html>
