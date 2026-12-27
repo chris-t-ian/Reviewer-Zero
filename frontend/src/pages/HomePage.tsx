@@ -6,10 +6,11 @@ import { CheckError, pickCheck } from '@/lib/api'
 import { app } from '@/lib/app'
 import type { PageName, PageProps } from '@/lib/pages'
 
-const EXAMPLES: { page: PageName; title: string; text: string; action: string }[] = [
+const EXAMPLES: { page: PageName; title: string; text: string; action: string; preview?: true }[] = [
   {
     page: 'novelty',
     title: 'Has this been done?',
+    preview: true,
     text: 'A verdict with checked quotes from the closest papers, or an honest “not sure”.',
     action: 'See an example search',
   },
@@ -78,14 +79,21 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
       </p>
       <h2 className="mt-10 mb-4 font-semibold">Or try an example</h2>
       <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
-        {EXAMPLES.map(({ page, title, text, action }) => (
+        {EXAMPLES.map(({ page, title, text, action, preview }) => (
           <li key={page}>
             <button
               type="button"
               onClick={() => go(page, { example: true })}
               className="flex h-full w-full cursor-pointer flex-col rounded-lg border p-5 text-left outline-none hover:border-primary focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <span className="font-heading text-xl leading-tight">{title}</span>
+              <span className="font-heading text-xl leading-tight">
+                {title}
+                {preview && (
+                  <span className="ml-2 rounded bg-muted px-1.5 py-0.5 align-middle font-sans text-xs font-semibold">
+                    Preview
+                  </span>
+                )}
+              </span>
               <span className="mt-2 mb-4 text-sm text-muted-foreground">{text}</span>
               <span className="mt-auto flex items-center gap-1.5 text-sm font-semibold text-primary">
                 {action} <ArrowRight className="size-4" aria-hidden />

@@ -117,6 +117,11 @@ export function NoveltyPage({ task, go }: PageProps) {
         Describe your idea. We search arXiv and OpenAlex, read the three closest papers and show you
         quotes from them. This takes about a minute.
       </PageHeader>
+      <p className="-mt-2 mb-8 max-w-prose rounded-lg bg-warn-soft p-4 text-sm">
+        <strong>Preview.</strong> This check still makes mistakes. In our tests it recognised 19 of 27
+        cases where the work had been done, and it was right in 18 of 27 other cases. Read the quotes,
+        and search yourself before you rely on it.
+      </p>
       <div className="space-y-8">
         <IdeaForm
           label="Your idea"
