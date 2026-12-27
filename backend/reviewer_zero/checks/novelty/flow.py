@@ -13,7 +13,7 @@ from typing import Literal
 
 import httpx
 
-from reviewer_zero.checks.novelty.judge import ReadPaper, Reviewed, judge
+from reviewer_zero.checks.novelty.judge import ReadPaper, Reviewed, judge, order
 from reviewer_zero.checks.novelty.papers import PaperReader
 from reviewer_zero.checks.novelty.search import (
     Arxiv,
@@ -86,16 +86,12 @@ class Library:
 
 
 def verdict_of(reviewed: list[Reviewed]) -> Verdict:
-    """4 of 4 points in one paper: done. 3 of 4: partial. Both need a verified quote."""
-    best = max((len(r.same) for r in reviewed), default=0)
-    quoted = max((len(r.same) for r in reviewed if r.quotes), default=0)
-    if quoted == 4:
-        return "done"
-    if best == 4:  # a match without proof: neither "partial" nor "nothing" would be honest
+    """The best level of any paper. "Done" and "partial" need a verified quote from that paper."""
+    best = max((r.level for r in reviewed), default=0)
+    quoted = max((r.level for r in reviewed if r.quotes), default=0)
+    if best > quoted or not reviewed:  # a match without proof: nothing else would be honest
         return "unsure"
-    if quoted == 3:
-        return "partial"
-    return "unsure" if best == 3 or not reviewed else "nothing"
+    return ("nothing", "partial", "done")[quoted]
 
 
 def _search(
@@ -177,9 +173,7 @@ def check_novelty(
         if reads:
             new = judge(llm, budget, idea, result.queries, reads)
             result.skipped += len(reads) - len(new)
-            result.reviewed = sorted(
-                [*result.reviewed, *new], key=lambda r: (-len(r.same), not r.quotes)
-            )
+            result.reviewed = sorted([*result.reviewed, *new], key=order)
         result.verdict = verdict_of(result.reviewed)
         if result.verdict == "nothing" and (result.silent or result.skipped):
             result.verdict = "unsure"  # "nothing" needs a complete search

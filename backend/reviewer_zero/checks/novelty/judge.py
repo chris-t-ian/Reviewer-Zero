@@ -1,6 +1,7 @@
-"""The model compares each paper with the idea on four points and quotes it. Code checks the quotes
-and derives the verdict with the rule behind the benchmark labels (benchmarks/novelty/test.yaml of
-the old planner): 4 of 4 points is "already done", 3 of 4 "partially done", fewer is no match."""
+"""The model compares each paper with the idea and quotes it. Code checks the quotes and derives the
+verdict with the rule behind the benchmark labels (benchmarks/novelty/test.yaml of the old planner):
+4 of 4 points is "already done", 3 of 4 "partially done", fewer is no match. "Already done" also
+needs that the model finds nothing missing."""
 
 from __future__ import annotations
 
@@ -8,8 +9,9 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 from reviewer_zero.checks.novelty.latex import Passage
 from reviewer_zero.checks.novelty.search import Paper
@@ -35,6 +37,9 @@ class Idea(_Strict):
     access: str = Field(max_length=300)
     target: str = Field(max_length=300)
     measured: str = Field(max_length=300)
+    parts: list[Annotated[str, StringConstraints(max_length=200)]] = Field(
+        max_length=6, description="Everything an experiment must have to answer the idea"
+    )
 
 
 class Point(_Strict):
@@ -53,10 +58,14 @@ class Comparison(_Strict):
         max_length=500,
         description="What would have to change in the paper so that it answers the idea",
     )
+    missing: list[Annotated[str, StringConstraints(max_length=200)]] = Field(
+        max_length=6, description="Parts of the idea that the paper does not have. Empty if none"
+    )
     method: Point
     access: Point
     target: Point
     measured: Point
+    relation: Literal["answers", "part", "topic"]
     open: str = Field(max_length=400)
     quotes: list[Quote] = Field(max_length=4)
 
@@ -77,6 +86,14 @@ class Reviewed:
     @property
     def same(self) -> list[str]:
         return [p for p in POINTS if getattr(self.comparison, p).same]
+
+    @property
+    def level(self) -> int:
+        """2: all four points and nothing missing. 1: at least three points. 0: fewer."""
+        c = self.comparison
+        if len(self.same) < 3:
+            return 0
+        return 2 if c.relation == "answers" and not c.missing and len(self.same) == 4 else 1
 
 
 def _words(text: str) -> list[str]:
@@ -108,6 +125,10 @@ def choose_passages(read: ReadPaper, idea: str, queries: list[str]) -> list[tupl
     return [*numbered[:1], *(rest[i] for i in sorted(best))]
 
 
+def order(r: Reviewed) -> tuple[int, bool, int]:
+    return -r.level, not r.quotes, -len(r.same)
+
+
 def judge(
     llm: LLMClient, budget: RunBudget, idea: str, queries: list[str], reads: list[ReadPaper]
 ) -> list[Reviewed]:
@@ -120,7 +141,7 @@ def judge(
             break
         found = _ask(llm, budget, idea, queries, [reads[n] for n in missing])
         reviewed |= {missing[k]: r for k, r in found.items()}
-    return sorted(reviewed.values(), key=lambda r: -len(r.same))
+    return sorted(reviewed.values(), key=order)
 
 
 def _ask(

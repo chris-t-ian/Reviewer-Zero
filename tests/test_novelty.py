@@ -132,7 +132,9 @@ def compared(same, quotes=(), n=1):
     point = {"comparison": "c", "same": True}
     points = {k: point | {"same": i < same}
               for i, k in enumerate(("method", "access", "target", "measured"))}  # fmt: skip
-    return {"paper": n, "change": "x", **points, "open": "Not on tables.",
+    relation = "answers" if same == 4 else "part" if same == 3 else "topic"
+    return {"paper": n, "change": "x", "missing": [], "relation": relation, **points,
+            "open": "Not on tables.",
             "quotes": [{"passage": p, "text": t} for p, t in quotes]}  # fmt: skip
 
 
@@ -150,6 +152,17 @@ def reviewed(same, quoted):
 )  # fmt: skip
 def test_verdict_rule(papers, verdict):
     assert verdict_of([reviewed(*p) for p in papers]) == verdict
+
+
+@pytest.mark.parametrize(
+    ("same", "change", "level"),
+    [(4, {}, 2), (4, {"missing": ["unlearning"]}, 1), (4, {"relation": "part"}, 1),
+     (4, {"relation": "topic"}, 1), (3, {"relation": "answers"}, 1), (3, {"relation": "topic"}, 1),
+     (2, {"relation": "part"}, 0), (2, {"relation": "answers"}, 0)],
+)  # fmt: skip
+def test_done_needs_everything_and_partial_three_points(same, change, level):
+    comparison = Comparison(**(compared(same) | change))
+    assert Reviewed(reviewed(4, True).read, comparison).level == level
 
 
 # --- the whole flow
@@ -194,7 +207,7 @@ class Model:
         if schema is Picked:
             return Picked(numbers=[1, 3, 3, 99, 4])  # 2 is the unrelated paper from OpenAlex
         assert schema is Judgement and role == "judge"
-        idea = dict.fromkeys(("method", "access", "target", "measured"), "x")
+        idea = dict.fromkeys(("method", "access", "target", "measured"), "x") | {"parts": ["x"]}
         given = self.judgements.pop(0)
         asked = [int(n) for n in re.findall(r"^PAPER (\d+):", user, re.M)]
         others = {*asked} - {c["paper"] for c in given} - {*self.leaves_out}

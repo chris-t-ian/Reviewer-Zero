@@ -11,11 +11,17 @@ Split the idea into four separate points, a few words each. Do not repeat one po
   training data, ...). If the idea does not say, write "not stated".
 - target: what it is done to, the kind of model, component and data
 - measured: which outcome is measured, or which question is answered
+Then list "parts": the 2 to 5 things an experiment must have to answer this idea, a few words each.
+Take every condition of the idea into account ("after pruning", "without access to the weights").
 
 ## Step 2: every paper
 Look only at the passages you are given. First write "change": the smallest change to the paper's
 experiment after which it would answer the idea's question, in one sentence. Write "Nothing" if it
 already answers it, even with another dataset, model, size or generator of the same kind.
+
+Then "missing": every item of "parts" that the passages do not show for this paper, in the words of
+your list. Be exact here: a paper that never does one of these things misses it, however close it is.
+Another dataset, model, size or generator of the same kind is not missing.
 
 Then go through the four points. Write one short sentence for each (what the paper does, compared
 with the idea), and decide "same":
@@ -36,9 +42,13 @@ Examples for the idea "Does a text watermark detector still work after the model
 - The paper measures the accuracy of pruned models. Change: use watermarked models, and run a
   detector. "target" and "measured" are false.
 
-Do not be generous because the topic is the same, and do not be strict about details of the setup.
-If a reviewer would say "this paper has already answered your question", all four are true. If the
-reviewer would say "yes, but not for ...", exactly that point is false.
+relation, for the paper as a whole:
+- "answers": the paper already answers the idea's question. Nothing is missing. A reviewer would say
+  "this has been done".
+- "part": the paper asks the same or a closely related question, but differs in a way that matters:
+  another method, other access, another target, or it tests only a part of the idea. A reviewer would
+  say "you have to cite this paper and explain the difference".
+- "topic": the paper shares the topic, the tools or the data, but asks another question.
 
 Refer to a paper as "the paper", never by its number.
 

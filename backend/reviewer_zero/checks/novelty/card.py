@@ -3,6 +3,8 @@ wrote the comparisons, and every quote was found word for word in the paper."""
 
 from __future__ import annotations
 
+import re
+
 from reviewer_zero.checks.novelty.flow import NoveltyResult, Verdict, verdict_of
 from reviewer_zero.checks.novelty.judge import POINTS, Reviewed
 from reviewer_zero.core.cards import (
@@ -60,9 +62,14 @@ def _texts(result: NoveltyResult) -> tuple[str, str]:
             f"{title} covers all four points of your idea: method, access, target and measurement."
         )
     if result.verdict == "partial":
-        missing = next(_NAMES[p].lower() for p in POINTS if p not in best.same)
+        differs = [_NAMES[p].lower() for p in POINTS if p not in best.same]
+        rest = (
+            f"What differs: {' and '.join(differs)}."
+            if differs
+            else "But a part of your idea is missing in it."
+        )
         return "Part of this has been done.", (
-            f"{title} covers three of the four points of your idea. The {missing} differs."
+            f"{title} covers {len(best.same)} of the four points of your idea. {rest}"
         )
     if result.verdict == "nothing":
         return f"We found nothing like this among {n}.", (
@@ -105,7 +112,9 @@ def _paper(r: Reviewed) -> ComparedPaper:
         if r.quotes
         else [],
         open=r.comparison.open if r.quotes else "",
-        quotes=[PaperQuote(section=s, text=t) for s, t in r.quotes],
+        quotes=[
+            PaperQuote(section=s, text=re.sub(r"\$([\d.,\s]+)\$", r"\1", t)) for s, t in r.quotes
+        ],
     )
 
 
