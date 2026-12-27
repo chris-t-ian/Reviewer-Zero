@@ -14,7 +14,7 @@ from reviewer_zero.checks.label.lookup import label_card
 from reviewer_zero.checks.plan.checks import run_checks
 from reviewer_zero.checks.plan.model import Plan
 from reviewer_zero.core.cards import CheckName, ComparedPaper, Status
-from reviewer_zero.core.llm import LLMClient, RunBudget
+from reviewer_zero.core.llm import LLMClient, LLMError, RunBudget
 from reviewer_zero.core.text import data_block, new_boundary
 
 
@@ -120,6 +120,8 @@ def reply(
         "main", Answer, _prompt("chat"), "\n\n".join(parts), budget, max_tokens=600
     )
     answer.answer = re.sub(r"\s*\bnext:\s*\w+\.?\s*$", "", answer.answer, flags=re.I)
+    if not answer.answer:
+        raise LLMError("empty answer")
     if answer.next == facts.check:
         answer.next = "none"
     return answer

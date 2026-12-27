@@ -6,6 +6,7 @@ import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from functools import partial
 
@@ -104,6 +105,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     state.novelty_window = SlidingWindow(config.novelty.per_day, 86_400)
     state.novelty_gate = Gate(config.novelty.waiting, uploads=1)
     state.chat_window = SlidingWindow(config.chat.per_day, 86_400)
+    state.chatting = set()  # visitors with a message on its way
+    state.chat_pool = ThreadPoolExecutor(6, "chat")
     state.llm = LLMClient(config.llm, state.store)
     state.library = Library(config.novelty, data_dir())
     state.pool = ShufflePool(cpu_workers())
@@ -111,6 +114,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info("ready with %s workers", state.pool.workers)
     yield
     await asyncio.to_thread(state.pool.close)
+    state.chat_pool.shutdown(wait=False, cancel_futures=True)
     state.llm.close()
     state.library.close()
 

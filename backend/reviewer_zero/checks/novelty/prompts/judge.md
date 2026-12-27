@@ -23,6 +23,11 @@ write one short sentence (what the paper does, compared with the idea), then dec
   outputs only, images instead of tables, classifiers instead of language models, a finding about a
   different question. Also false if the passages do not show it.
 
+One difference counts against one point only, the one it fits best. If the paper tests the same
+effect for a neighbouring purpose, then "measured" is false and the other points can be true. For
+"access", compare only what can be seen or changed, not the goal: for the same kind of access, or
+if the idea does not state it, write true.
+
 Do not be generous because the topic is the same, and do not be strict about details of the setup.
 Ask: would a reviewer say "this paper has already answered your question"? If yes, all four are
 true. If the reviewer would say "yes, but not for ...", exactly that point is false.

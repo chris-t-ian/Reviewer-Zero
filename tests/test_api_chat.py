@@ -1,6 +1,8 @@
 """Routing from the start page and questions about a result. The model is faked."""
 
 import logging
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
@@ -130,3 +132,38 @@ def test_conversations_are_not_logged(client, caplog, capsys):
     client.post("/api/route", json={"text": "QUESTION-MARKER please"})
     out = capsys.readouterr()
     assert "MARKER" not in caplog.text + out.out + out.err
+
+
+def test_one_message_at_a_time_and_other_requests_go_on(client):
+    let_go, waiting = threading.Event(), threading.Event()
+
+    class Slow(Model):
+        def structured(self, *args, **kwargs):
+            waiting.set()
+            assert let_go.wait(10)
+            return super().structured(*args, **kwargs)
+
+    client.app.state.llm = Slow()
+    with ThreadPoolExecutor(1) as pool:
+        first = pool.submit(ask, client, SPLIT)
+        assert waiting.wait(10)
+        assert ask(client, SPLIT).status_code == 429
+        assert client.get("/api/health").status_code == 200
+        let_go.set()
+        assert first.result().status_code == 200
+    assert ask(client, SPLIT).status_code == 200
+
+
+def test_failed_and_empty_answers_do_not_count(client):
+    client.app.state.chat_window = SlidingWindow(1, 86_400)
+    client.app.state.llm = Model(LLMError())
+    assert ask(client, SPLIT).status_code == 503
+
+    class Empty(Model):
+        def structured(self, *args, **kwargs):
+            return Answer(answer="Next: none.", next="none")
+
+    client.app.state.llm = Empty()
+    assert ask(client, SPLIT).status_code == 503
+    client.app.state.llm = Model()
+    assert ask(client, SPLIT).status_code == 200

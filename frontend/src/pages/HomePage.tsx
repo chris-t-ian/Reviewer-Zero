@@ -43,12 +43,15 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
     setError('')
     try {
       const { check, word } = await pickCheck(idea)
+      // The visitor may have opened another page in the meantime. Do not pull them away.
+      if (window.location.hash.length > 2) return
       if (check === 'label') go('label', { word })
       else go(check, check === 'split' ? undefined : { idea })
     } catch (e) {
       setError(e instanceof CheckError ? e.message : 'Something went wrong. Please try again.')
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
   }
 
   return (

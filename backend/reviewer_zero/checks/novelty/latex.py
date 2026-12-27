@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from pylatexenc.latex2text import LatexNodes2Text
 
-from reviewer_zero.checks.novelty.hidden import blank_hidden
+from reviewer_zero.checks.novelty.hidden import visible
 from reviewer_zero.checks.novelty.latex_utils import mask_comments, read_group, read_optional
 from reviewer_zero.core.text import addresses_a_model, clean_text
 
@@ -27,6 +27,7 @@ logging.getLogger("pylatexenc").disabled = True  # quotes the source it cannot p
 MAX_INCLUDE_DEPTH = 20
 MAX_FILE_BYTES = 5_000_000
 MAX_UNPACKED_BYTES = 150_000_000
+MAX_TEXT_BYTES = 20_000_000  # all TeX files together
 MAX_MEMBERS = 10_000
 MAX_LATEX_CHARS = 800_000
 PASSAGE_CHARS = 1200
@@ -56,11 +57,7 @@ _BIB_CMD_RE = re.compile(
     r"|\\printbibliography(?![a-zA-Z])(?:\s*\[[^\]]*\])?"
 )
 _REFERENCES_TITLE_RE = re.compile(r"^\s*(references?|bibliography|literature cited)\s*$", re.I)
-_SIMPLE_DEF_RE = re.compile(
-    r"\\(?:re)?newcommand\*?\s*\{?\s*\\([a-zA-Z]+)\s*\}?\s*(?=\{)|\\def\s*\\([a-zA-Z]+)\s*(?=\{)"
-)
 _HREF_RE = re.compile(r"\\href(?![a-zA-Z])")
-_CONTROL_WORD_RE = re.compile(r"\\([a-zA-Z]+)(?![a-zA-Z])")
 
 # Front-matter macros whose arguments are metadata (title, authors, ...), not body text.
 _FRONT_MATTER_MACROS = (
@@ -112,17 +109,23 @@ def unpack(data: bytes) -> dict[str, str]:
     if data.startswith(b"%PDF"):
         raise NoLatex("PDF only")
     files: dict[str, str] = {}
+    total, single = 0, data
     try:
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
             for i, member in enumerate(tar):
                 if i >= MAX_MEMBERS:
                     raise NoLatex("too many files")
                 name = posixpath.normpath(member.name)
-                if member.isfile() and name.lower().endswith(SUFFIXES):
-                    files[name] = _decode(tar.extractfile(member).read(MAX_FILE_BYTES))
+                # A sparse member of a few bytes can expand to gigabytes of zeros.
+                if member.isreg() and not member.issparse() and name.lower().endswith(SUFFIXES):
+                    data = tar.extractfile(member).read(MAX_FILE_BYTES)
+                    total += len(data)
+                    if total > MAX_TEXT_BYTES:
+                        raise NoLatex("too much text")
+                    files[name] = _decode(data)
     except tarfile.TarError:
-        if not files and b"\\document" in data[:200_000]:
-            files["main.tex"] = _decode(data[:MAX_FILE_BYTES])
+        if not files and b"\\document" in single[:200_000]:
+            files["main.tex"] = _decode(single[:MAX_FILE_BYTES])
     return files
 
 
@@ -197,41 +200,6 @@ _POST_SUBS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r" *\n *"), "\n"),
     (re.compile(r"\n{3,}"), "\n\n"),
 )
-
-
-def collect_simple_macros(flat_masked: str) -> dict[str, str]:
-    """Zero-argument ``\\newcommand``/``\\def`` macros with short, plain bodies."""
-    macros: dict[str, str] = {}
-    for m in _SIMPLE_DEF_RE.finditer(flat_masked):
-        name = m.group(1) or m.group(2)
-        group = read_group(flat_masked, m.end())
-        if not name or group is None:
-            continue
-        body = flat_masked[group[0] : group[1]]
-        if "#" in body or len(body) > 200 or "\n\n" in body:
-            continue
-        macros[name] = re.sub(r"\\xspace(?![a-zA-Z])", "", body).strip()
-    return macros
-
-
-def expand_macros(latex: str, macros: dict[str, str], passes: int = 2) -> str:
-    if not macros:
-        return latex
-    for _ in range(passes):
-        changed = False
-
-        def repl(m: re.Match[str]) -> str:
-            nonlocal changed
-            body = macros.get(m.group(1))
-            if body is None:
-                return m.group(0)
-            changed = True
-            return body
-
-        latex = _CONTROL_WORD_RE.sub(repl, latex)
-        if not changed:
-            break
-    return latex
 
 
 def _remove_bibliography(latex: str) -> str:
@@ -309,9 +277,9 @@ def _convert(latex: str) -> str:
     return "\n\n".join(parts)
 
 
-def latex_to_text(latex: str, macros: dict[str, str]) -> str:
+def latex_to_text(latex: str) -> str:
     """Plain text; math stays as inline LaTeX."""
-    text = _convert(_rewrite_href(_remove_bibliography(expand_macros(latex, macros))))
+    text = _convert(_rewrite_href(_remove_bibliography(latex)))
     for pattern, repl in _POST_SUBS:
         text = pattern.sub(repl, text)
     return clean_text(text)
@@ -330,17 +298,16 @@ def _heading_aliases(files: dict[str, str]) -> dict[str, str]:
 
 def sections(files: dict[str, str]) -> list[tuple[str, str]]:
     """(title, text) of every section, without hidden text, front matter and references."""
-    raw = blank_hidden(flatten(files, find_main(files)))
-    macros = collect_simple_macros(raw)
+    aliases = _heading_aliases(files)
+    raw = visible(flatten(files, find_main(files)), keep=set(aliases))
     begin = _BEGIN_DOC_RE.search(raw)
     start = begin.end() if begin else 0
     end_match = _END_DOC_RE.search(raw, start)
     end = end_match.start() if end_match else len(raw)
     found: list[tuple[str, str]] = []
-    if (m := _ABSTRACT_ENV_RE.search(raw)) is not None:
-        found.append(("Abstract", latex_to_text(m[1], macros)))
+    if "\\end{abstract}" in raw and (m := _ABSTRACT_ENV_RE.search(raw)) is not None:
+        found.append(("Abstract", latex_to_text(m[1])))
         raw = raw[: m.start()] + " " * (m.end() - m.start()) + raw[m.end() :]
-    aliases = _heading_aliases(files)
     names = "|".join(sorted(map(re.escape, {"section", "subsection", *aliases}), key=len)[::-1])
     headings = []  # (kind, title, start, start of the body)
     for m in re.finditer(r"\\(" + names + r")(?![a-zA-Z])\s*\*?\s*", raw[:end]):
@@ -349,14 +316,14 @@ def sections(files: dict[str, str]) -> list[tuple[str, str]]:
         optional = read_optional(raw, m.end())
         group = read_group(raw, optional[2] if optional else m.end())
         if group and raw[group[0] - 1] == "{":
-            title = " ".join(latex_to_text(raw[group[0] : group[1]], macros).split())
+            title = " ".join(latex_to_text(raw[group[0] : group[1]]).split())
             headings.append((aliases.get(m[1], m[1]), title, m.start(), group[2]))
     if not headings:
         front = _remove_macro_with_args(raw[start:end], _FRONT_MATTER_MACROS)
-        found.append(("Text", latex_to_text(_remove_envs(front, _FRONT_MATTER_ENVS), macros)))
+        found.append(("Text", latex_to_text(_remove_envs(front, _FRONT_MATTER_ENVS))))
     elif start < headings[0][2]:  # some papers have their introduction before the first heading
         front = _remove_macro_with_args(raw[start : headings[0][2]], _FRONT_MATTER_MACROS)
-        text = latex_to_text(_remove_envs(front, _FRONT_MATTER_ENVS), macros)
+        text = latex_to_text(_remove_envs(front, _FRONT_MATTER_ENVS))
         if len(text) >= 400:
             found.append(("Introduction", text))
     parent = ""
@@ -366,7 +333,7 @@ def sections(files: dict[str, str]) -> list[tuple[str, str]]:
             parent = title
         name = title if kind == "section" or not parent else f"{parent} > {title}"
         if not _REFERENCES_TITLE_RE.match(title):
-            found.append((name, latex_to_text(raw[body:stop], macros)))
+            found.append((name, latex_to_text(raw[body:stop])))
     return [(title, text) for title, text in found if text]
 
 
@@ -389,8 +356,8 @@ def split_passages(title: str, text: str) -> list[Passage]:
     return [Passage(title[:200], p) for p in passages if len(p) >= MIN_PASSAGE_CHARS]
 
 
-def read_paper(eprint: bytes) -> list[Passage]:
-    """All passages of a paper that are safe to show to a model."""
+def read_paper(eprint: bytes) -> tuple[list[Passage], int]:
+    """The passages of a paper without those that address a model, and how many those were."""
     files = unpack(eprint)
     if not files:
         raise NoLatex("no TeX files")
@@ -404,4 +371,4 @@ def read_paper(eprint: bytes) -> list[Passage]:
             seam = f"{passages[i].text[-300:]} {passages[i + 1].text[:300]}"
             if addresses_a_model(seam):
                 bad |= {i, i + 1}
-    return [p for i, p in enumerate(passages) if i not in bad]
+    return [p for i, p in enumerate(passages) if i not in bad], len(bad)

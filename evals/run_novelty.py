@@ -11,10 +11,12 @@ import threading
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from hashlib import sha256
 from pathlib import Path
 
 import yaml
 from reviewer_zero.checks.novelty.flow import Library, NoveltyRequest, check_novelty
+from reviewer_zero.checks.novelty.steps import MAX_LISTED
 from reviewer_zero.core.config import ROOT, get_config
 from reviewer_zero.core.events import NullSink
 from reviewer_zero.core.llm import LLMClient, RunBudget
@@ -44,10 +46,11 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
             if id_.startswith("test"):
                 group = "done" if expected == "done" else "other"
                 add(f"verdict accepted, expected {group}", r["verdict"] in accepted)
-                add("verdict exactly as expected", r["verdict"] == expected)
+                add(f"verdict exactly as expected, {group}", r["verdict"] == expected)
                 if item["expected_ids"]:
                     where = "outside" if id_ in OUTSIDE else "inside"
-                    add(f"expected paper found, {where} the old library", r["rank"] > 0)
+                    seen = 0 < r["rank"] <= MAX_LISTED  # the model that picks sees no more
+                    add(f"expected paper found, {where} the old library", seen)
                     add(f"expected paper compared, {where}", r["picked"])
                     add(f"expected paper quoted, {where}", r["quoted"])
         lines.append(
@@ -57,6 +60,10 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
         )
     lines += [f"{name}: {a} of {b}" for name, (a, b) in sorted(good.items())]
     usd, sec = [r["usd"] for r in rows], sorted(r["seconds"] for r in rows)
+    if lost := sum("error" in r for r in rows):
+        lines.append(f"{lost} runs ended with an error and count as misses")
+    if len(versions := {r["version"] for r in rows}) > 1:
+        lines.append(f"WARNING: rows from different versions: {sorted(versions)}")
     lines.append(f"cost ${sum(usd):.3f}, median time {sec[len(sec) // 2]:.0f} s, runs {len(rows)}")
     return "\n".join(lines)
 
@@ -75,6 +82,10 @@ def main() -> None:
     llm = LLMClient(config.llm, Store(work / "eval.sqlite3"))
     library = Library(config.novelty, ROOT / "var")
 
+    code = sorted((ROOT / "backend/reviewer_zero/checks/novelty").rglob("*"))
+    parts = [p.read_bytes() for p in code if p.suffix in {".py", ".md"}]
+    version = sha256(b"".join(parts)).hexdigest()[:10]
+
     def one(id_: str, run: int) -> dict:
         budget, start = RunBudget(config.novelty.run_cap_usd), time.monotonic()
         request = NoveltyRequest(items[id_]["idea"].strip())
@@ -83,6 +94,7 @@ def main() -> None:
         return {
             "id": id_,
             "run": run,
+            "version": version,
             "verdict": r.verdict,
             "rank": next((n for n, p in enumerate(r.found.values(), 1) if wanted & {*p.ids}), 0),
             "picked": any(wanted & {*x.read.paper.ids} for x in r.reviewed),
@@ -106,12 +118,16 @@ def main() -> None:
 
     todo = [(i, k) for k in range(1, n_runs + 1) for i in chosen if (i, k) not in have]
     with ThreadPoolExecutor(workers) as pool:
-        for job in as_completed([pool.submit(one, *t) for t in todo]):
+        jobs = {pool.submit(one, *t): t for t in todo}
+        for job in as_completed(jobs):
             try:
                 rows.append(job.result())
             except Exception as exc:
                 print("failed run:", type(exc).__name__, exc)
-                continue
+                id_, run = jobs[job]
+                rows.append({"id": id_, "run": run, "error": type(exc).__name__, "version": version,
+                             "verdict": "error", "rank": 0, "picked": False, "quoted": False,
+                             "usd": 0, "seconds": 0})  # fmt: skip
             out.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
     print(score(rows, items))
 

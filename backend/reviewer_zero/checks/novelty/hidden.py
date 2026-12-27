@@ -1,303 +1,588 @@
-"""Finds text in LaTeX sources that a reader of the paper cannot see. From the old planner.
+"""Removes text from LaTeX sources that a reader of the paper cannot see.
 
 Once LaTeX is converted to text, colour, size and visibility are gone, so instructions in white
-text become normal sentences. `blank_hidden` removes such regions before the conversion.
+text become normal sentences. This started as the old planner's filter. It now also works out what
+the paper's own macros and environments do with their arguments.
+
+It is not complete, because TeX is a programming language. In doubt it removes text: a missing
+passage costs little. The pattern check in core/text.py runs afterwards on everything that is left.
 """
 
 from __future__ import annotations
 
+import colorsys
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from itertools import pairwise
 
 from reviewer_zero.checks.novelty.latex_utils import (
+    blank,
     enclosing_group_end,
     mask_comments,
     read_group,
     read_optional,
 )
 
-MIN_LATEX_FONT_PT = 4.0
+Span = tuple[int, int]
+RGB = tuple[float, float, float]
+
+MIN_FONT_PT = 4.0
 MIN_SCALE = 0.1
 MIN_ABS_DIM_PT = 1.0
 MIN_REL_DIM = 0.02
+FAR_PT = 300.0  # moved this far, text leaves the page or its column
 WHITE_TOLERANCE = 0.06  # per-channel distance in [0, 1] counted as "same colour"
+MAX_PLAIN_BODY = 200
 
-_COLOR_NAMES_WHITE = {"white"}
-_DEFINECOLOR_RE = re.compile(r"\\(?:definecolor|colorlet)\s*(?=\{)")
-_TEXTCOLOR_RE = re.compile(r"\\textcolor(?![a-zA-Z])")
-_COLORBOX_RE = re.compile(r"\\(f?)colorbox(?![a-zA-Z])")
-_COLOR_RE = re.compile(r"\\color(?![a-zA-Z])")
-_PHANTOM_RE = re.compile(r"\\[hv]?phantom(?![a-zA-Z])")
-_FONTSIZE_RE = re.compile(r"\\fontsize(?![a-zA-Z])")
-_SCALEBOX_RE = re.compile(r"\\scalebox(?![a-zA-Z])")
-_RESIZEBOX_RE = re.compile(r"\\resizebox(?![a-zA-Z])\*?")
-_DEF_RE = re.compile(
-    r"\\(?:re|provide)?newcommand\*?\s*\{?\s*\\([a-zA-Z]+)\s*\}?\s*(?:\[(\d)\])?\s*(?:\[[^\]]*\])?\s*(?=\{)"
-    r"|\\DeclareRobustCommand\*?\s*\{?\s*\\([a-zA-Z]+)\s*\}?\s*(?:\[(\d)\])?\s*(?=\{)"
-    r"|\\[gex]?def\s*\\([a-zA-Z]+)\s*((?:#\d)*)\s*(?=\{)"
+_NAME = r"(?:\{\s*\\([a-zA-Z@]+)\s*\}|\\([a-zA-Z@]+))"
+_NEWCOMMAND_RE = re.compile(
+    rf"\\(?:(?:re)?newcommand|providecommand|DeclareRobustCommand)\*?\s*{_NAME}\s*"
+    r"(?:\[\s*(\d)\s*\])?"
 )
+_TEXDEF_RE = re.compile(r"\\[gex]?def\s*\\([a-zA-Z@]+)([^{}\\]{0,60}(?:\\[a-zA-Z@]+\s*)?)(?=\{)")
+_XPARSE_RE = re.compile(
+    rf"\\(?:New|Renew|Provide|Declare)(?:Expandable)?DocumentCommand\s*{_NAME}\s*"
+)
+_LET_RE = re.compile(r"\\(?:global\s*)?let\s*\\([a-zA-Z@]+)\s*=?\s*\\([a-zA-Z@]+)")
+_NEWENV_RE = re.compile(
+    r"\\(?:re)?newenvironment\*?\s*\{\s*([^{}]+?)\s*\}\s*(?:\[\s*(\d)\s*\])?"
+    r"|\\(?:New|Renew|Provide|Declare)DocumentEnvironment\s*\{\s*([^{}]+?)\s*\}\s*"
+    r"|\\(?:Re)?NewEnviron\s*\{\s*([^{}]+?)\s*\}\s*(?:\[\s*(\d)\s*\])?"
+)
+_EXCLUDE_RE = re.compile(r"\\(?:excludecomment|specialcomment)\s*\{\s*([^{}]+?)\s*\}")
+_COLORDEF_RE = re.compile(r"\\(definecolor|providecolor|colorlet)(?![a-zA-Z])")
+_WORD_RE = re.compile(r"\\(?:([a-zA-Z@]+)\*?|.)", re.S)
+_BEGIN_RE = re.compile(r"\\begin\s*\{\s*([^{}]+?)\s*\}")
+_CONDITIONAL_RE = re.compile(r"\\(newif\s*\\if[a-zA-Z@]+|if[a-zA-Z@]*|else|or|fi)(?![a-zA-Z@])")
 _DIM_RE = re.compile(
     r"^\s*([-+]?\d*\.?\d+)\s*(pt|bp|mm|cm|in|ex|em|sp|pc|px|dd|cc)?\s*(\\[a-zA-Z]+)?\s*$"
 )
-_PT_PER_UNIT = {
-    "pt": 1.0,
-    "bp": 1.00375,
-    "mm": 2.84528,
-    "cm": 28.4528,
-    "in": 72.27,
-    "ex": 4.3,
-    "em": 10.0,
-    "sp": 1 / 65536,
-    "pc": 12.0,
-    "px": 1.0,
-    "dd": 1.07,
-    "cc": 12.84,
-}
+_PT_PER_UNIT = {"pt": 1.0, "bp": 1.00375, "mm": 2.84528, "cm": 28.4528, "in": 72.27, "ex": 4.3,
+                "em": 10.0, "sp": 1 / 65536, "pc": 12.0, "px": 1.0, "dd": 1.07,
+                "cc": 12.84}  # fmt: skip
 
-
-def _channels(model: str, spec: str) -> tuple[float, ...] | None:
-    # xcolor models are case-sensitive: "RGB" is 0-255, "rgb" is 0-1.
-    model = model.strip()
-    spec = spec.strip()
-    try:
-        if model == "RGB":
-            return tuple(float(v) / 255 for v in re.split(r"[,\s]+", spec) if v)
-        model = model.lower()
-        if model in {"rgb", "cmy"}:
-            vals = tuple(float(v) for v in re.split(r"[,\s]+", spec) if v)
-            return tuple(1 - v for v in vals) if model == "cmy" else vals
-        if model == "html":
-            spec = spec.lstrip("#")
-            return tuple(int(spec[i : i + 2], 16) / 255 for i in (0, 2, 4))
-        if model in {"gray", "grey"}:
-            return (float(spec),)
-        if model == "cmyk":
-            c, m, y, k = (float(v) for v in re.split(r"[,\s]+", spec) if v)
-            return ((1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k))
-    except (ValueError, IndexError):
-        return None
-    return None
-
-
-def _is_white(model: str | None, spec: str, white_names: set[str]) -> bool:
-    if model:
-        ch = _channels(model, spec)
-        return ch is not None and len(ch) > 0 and all(v >= 1 - WHITE_TOLERANCE for v in ch)
-    # xcolor expressions such as "white!95!black" (95 % white).
-    parts = [p.strip() for p in spec.split("!")]
-    if parts[0].lower() not in white_names and parts[0] not in white_names:
-        return False
-    if len(parts) >= 2:
-        try:
-            pct = float(parts[1])
-        except ValueError:
-            return False
-        other = parts[2].lower() if len(parts) >= 3 else "white"
-        return pct >= 95 or other in white_names
-    return True
-
-
-def _white_color_names(masked: str) -> set[str]:
-    names = set(_COLOR_NAMES_WHITE)
-    for m in _DEFINECOLOR_RE.finditer(masked):
-        is_colorlet = masked.startswith("\\colorlet", m.start())
-        g1 = read_group(masked, m.end())
-        if not g1:
-            continue
-        name = masked[g1[0] : g1[1]].strip()
-        if is_colorlet:
-            g2 = read_group(masked, g1[2])
-            if g2 and _is_white(None, masked[g2[0] : g2[1]], names):
-                names.add(name)
-            continue
-        g2 = read_group(masked, g1[2])
-        g3 = read_group(masked, g2[2]) if g2 else None
-        if g2 and g3 and _is_white(masked[g2[0] : g2[1]], masked[g3[0] : g3[1]], names):
-            names.add(name)
-    return names
-
-
-def _read_color(masked: str, i: int, white: set[str]) -> tuple[bool, int] | None:
-    """Parse ``[model]{spec}`` at ``i``; return (is_white, next_index)."""
-    opt = read_optional(masked, i)
-    model = masked[opt[0] : opt[1]] if opt else None
-    grp = read_group(masked, opt[2] if opt else i)
-    if grp is None:
-        return None
-    return _is_white(model, masked[grp[0] : grp[1]], white), grp[2]
-
-
-def _near_zero_dim(spec: str) -> bool:
-    spec = spec.strip()
-    if spec == "!" or not spec:
-        return False
-    m = _DIM_RE.match(spec)
-    if not m:
-        return False
-    value = abs(float(m.group(1)))
-    unit, rel = m.group(2), m.group(3)
-    if rel:  # e.g. 0.001\textwidth
-        return value < MIN_REL_DIM
-    if unit is None:
-        return value == 0
-    return value * _PT_PER_UNIT[unit] < MIN_ABS_DIM_PT
-
-
-def _to_pt(spec: str) -> float | None:
-    m = _DIM_RE.match(spec)
-    if not m or m.group(3):
-        return None
-    return float(m.group(1)) * _PT_PER_UNIT.get(m.group(2) or "pt", 1.0)
+# Commands whose arguments are never part of the text, with the number of arguments.
+_GOBBLE = {
+    "@gobble": 1, "@gobbletwo": 2, "todo": 1, "missingfigure": 1, "censor": 1, "blackout": 1,
+    "typeout": 1, "message": 1, "wlog": 1, "write": 1, "special": 1, "pdfliteral": 1, "index": 1,
+    "pdfinfo": 1, "hypersetup": 1, "pdfbookmark": 2, "PackageWarning": 2, "PackageInfo": 2,
+    "phantom": 1, "hphantom": 1, "vphantom": 1, "sbox": 2, "savebox": 2, "AtEndDocument": 1,
+    "AtBeginDocument": 1,
+    # etoolbox and ifthen: which branch is shown is not worked out, so neither counts
+    "ifthenelse": 3, "ifbool": 3, "iftoggle": 3, "ifdef": 3, "ifundef": 3, "ifblank": 3,
+    "ifstrempty": 3, "ifdefempty": 3, "ifstrequal": 4, "ifdefstring": 4, "ifdefequal": 4,
+    "ifcsdef": 3, "ifboolexpr": 3, "ifnumequal": 4, "ifnumcomp": 5, "IfFileExists": 3,
+    "@ifundefined": 3,
+}  # fmt: skip
+_NOT_A_CONDITIONAL = {"iff", *_GOBBLE}
+# Drawings hold labels, not sentences, and too many ways to hide text.
+_HIDDEN_ENVS = {"comment", "lrbox", "tikzpicture", "pgfpicture", "picture", "filecontents",
+                "filecontents*"}  # fmt: skip
+_BOX_START_RE = re.compile(
+    r"\\(?:setbox|sbox|savebox|iffalse|comment|[hv]?phantom)(?![a-zA-Z])|\\begin\s*\{(?:"
+    + "|".join(map(re.escape, _HIDDEN_ENVS))
+    + r")\}"
+)
+_NAMED: dict[str, RGB] = {
+    "white": (1, 1, 1), "black": (0, 0, 0), "red": (1, 0, 0), "green": (0, 1, 0),
+    "blue": (0, 0, 1), "cyan": (0, 1, 1), "magenta": (1, 0, 1), "yellow": (1, 1, 0),
+    "gray": (0.5, 0.5, 0.5), "grey": (0.5, 0.5, 0.5), "lightgray": (0.75, 0.75, 0.75),
+    "darkgray": (0.25, 0.25, 0.25), "pink": (1, 0.75, 0.75), "orange": (1, 0.5, 0),
+}  # fmt: skip
+_UNKNOWN: RGB = (0.4, 0.4, 0.4)
 
 
 @dataclass
-class _Hit:
-    type: str
-    start: int  # command start
-    end: int  # end of hidden region
-    payload_start: int
-    payload_end: int
+class Macro:
+    kinds: list[str]  # one per argument: "m" in braces, "o" in brackets, "s" a star
+    body: str
+    until: str = ""  # \def\x#1\end: the argument goes up to this
+    unclear: bool = False  # an argument form that is not understood
 
 
-def _colored_backgrounds(masked: str, white: set[str]) -> list[tuple[int, int]]:
-    """Bodies of ``\\colorbox``/``\\fcolorbox`` with a non-white background.
+@dataclass
+class Effect:
+    """What a macro hides: arguments that never show, and the text after it (\\color{white})."""
 
-    White text there is visible (e.g. white-on-black prompt boxes), so not hidden.
-    """
-    spans: list[tuple[int, int]] = []
-    for m in _COLORBOX_RE.finditer(masked):
+    drops: set[int] = field(default_factory=set)
+    switch: bool = False
+
+
+@dataclass
+class Paper:
+    """The definitions of one paper."""
+
+    colors: dict[str, RGB] = field(default_factory=lambda: dict(_NAMED))
+    macros: dict[str, list[Macro]] = field(default_factory=dict)
+    effects: dict[str, Effect] = field(default_factory=dict)
+    hidden_envs: set[str] = field(default_factory=lambda: set(_HIDDEN_ENVS))
+
+
+# --- colours and sizes
+
+
+def _numbers(spec: str) -> list[float]:
+    return [float(v) for v in re.split(r"[,\s]+", spec.strip()) if v]
+
+
+def _from_model(model: str, spec: str) -> RGB:
+    """xcolor models are case-sensitive: "RGB" is 0-255, "rgb" is 0-1."""
+    if model == "HTML":
+        spec = spec.strip().lstrip("#")
+        return tuple(int(spec[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    v = _numbers(spec)
+    if model == "RGB":
+        return (v[0] / 255, v[1] / 255, v[2] / 255)
+    if model == "rgb":
+        return (v[0], v[1], v[2])
+    if model == "cmy":
+        return (1 - v[0], 1 - v[1], 1 - v[2])
+    if model == "cmyk":
+        return tuple((1 - c) * (1 - v[3]) for c in v[:3])
+    if model in {"gray", "Gray"}:
+        return (v[0] / (15 if model == "Gray" else 1),) * 3
+    if model in {"hsb", "Hsb", "tHsb", "HSB"}:
+        scale = {"hsb": (1, 1), "HSB": (240, 240)}.get(model, (360, 1))
+        return colorsys.hsv_to_rgb(v[0] / scale[0] % 1, v[1] / scale[1], v[2] / scale[1])
+    raise ValueError(model)
+
+
+def _rgb(model: str | None, spec: str, colors: dict[str, RGB]) -> RGB | None:
+    """The colour of "[rgb]{1,1,1}" or "red!20!white". None if this cannot be told."""
+    try:
+        if model:
+            return _from_model(model.strip(), spec)
+        spec = spec.strip()
+        parts = [p.strip() for p in spec.lstrip("-").split("!")]
+        names = parts[0::2]
+        if not all(re.fullmatch(r"[A-Za-z][\w\- ]*|\.", n) for n in names if n):
+            return None
+        color = colors.get(names[0], _UNKNOWN)
+        for share, other in zip(parts[1::2], [*names[1:], "white"], strict=False):
+            p, second = float(share) / 100, colors.get(other or "white", _UNKNOWN)
+            color = tuple(a * p + b * (1 - p) for a, b in zip(color, second, strict=True))
+        if (len(spec) - len(spec.lstrip("-"))) % 2:
+            color = tuple(1 - c for c in color)
+        return color
+    except (ValueError, IndexError, ZeroDivisionError):
+        return None
+
+
+def _is_white(color: RGB | None) -> bool:
+    return color is None or min(color) >= 1 - WHITE_TOLERANCE
+
+
+def _read_color(text: str, i: int, paper: Paper) -> tuple[RGB | None, int] | None:
+    """Reads ``[model]{spec}`` at ``i``. Returns the colour and the next index."""
+    option = read_optional(text, i)
+    model = text[option[0] : option[1]] if option else None
+    group = read_group(text, option[2] if option else i)
+    if group is None:
+        return None
+    return _rgb(model, text[group[0] : group[1]], paper.colors), group[2]
+
+
+def _collect_colors(text: str, paper: Paper) -> None:
+    for m in _COLORDEF_RE.finditer(text):
         i = m.end()
-        if m.group(1):  # \fcolorbox[model]{frame}{background}{body}
-            opt = read_optional(masked, i)
-            frame = read_group(masked, opt[2] if opt else i)
-            if not frame:
-                continue
-            bg_opt, bg = opt, read_group(masked, frame[2])
-        else:  # \colorbox[model]{background}{body}
-            bg_opt = read_optional(masked, i)
-            bg = read_group(masked, bg_opt[2] if bg_opt else i)
-        body = read_group(masked, bg[2]) if bg else None
-        if not (bg and body):
+        if option := read_optional(text, i):
+            i = option[2]
+        if not (name := read_group(text, i)):
             continue
-        model = masked[bg_opt[0] : bg_opt[1]] if bg_opt else None
-        if not _is_white(model, masked[bg[0] : bg[1]], white):
-            spans.append((body[0], body[1]))
+        i, model = name[2], None
+        if m[1] != "colorlet":
+            if not (kind := read_group(text, i)):
+                continue
+            model, i = text[kind[0] : kind[1]], kind[2]
+        if not (spec := read_group(text, i)):
+            continue
+        key, color = (
+            text[name[0] : name[1]].strip(),
+            _rgb(model, text[spec[0] : spec[1]], paper.colors),
+        )
+        # A name that was white once stays white: which definition holds where is not worked out.
+        if key not in paper.colors or key in _NAMED or not _is_white(paper.colors[key]):
+            paper.colors[key] = color or (1, 1, 1)
+
+
+def _dim(spec: str) -> tuple[float, bool] | None:
+    """Size in pt, or the factor if it is relative like 0.5\\textwidth."""
+    if not (m := _DIM_RE.match(spec)):
+        return None
+    if m[3]:
+        return float(m[1]), True
+    return float(m[1]) * _PT_PER_UNIT.get(m[2] or "pt", 1.0), False
+
+
+def _near_zero(spec: str) -> bool:
+    if (d := _dim(spec)) is None:
+        return False
+    return abs(d[0]) < (MIN_REL_DIM if d[1] else MIN_ABS_DIM_PT)
+
+
+def _tiny(factor: str) -> bool:
+    try:
+        return abs(float(factor)) < MIN_SCALE
+    except ValueError:
+        return True
+
+
+def _far(spec: str) -> bool:
+    return (d := _dim(spec)) is not None and abs(d[0]) >= (1.0 if d[1] else FAR_PT)
+
+
+# --- definitions
+
+
+def _collect_macros(text: str, paper: Paper) -> list[Span]:
+    """Reads the definitions of commands and environments. Returns where they are."""
+    spans: list[Span] = []
+
+    def add(name: str, macro: Macro, start: int, end: int) -> None:
+        paper.macros.setdefault(name, []).append(macro)
+        spans.append((start, end))
+
+    for m in _NEWCOMMAND_RE.finditer(text):
+        n, i = int(m[3] or 0), m.end()
+        default = read_optional(text, i) if n else None
+        if body := read_group(text, default[2] if default else i):
+            kinds = ["o" if default and k == 0 else "m" for k in range(n)]
+            add(m[1] or m[2], Macro(kinds, text[body[0] : body[1]]), m.start(), body[2])
+    for m in _TEXDEF_RE.finditer(text):
+        if body := read_group(text, m.end()):
+            n = len(re.findall(r"#\d", m[2]))
+            macro = Macro(["m"] * n, text[body[0] : body[1]], re.split(r"#\d", m[2])[-1].strip())
+            add(m[1], macro, m.start(), body[2])
+    for m in _XPARSE_RE.finditer(text):
+        spec = read_group(text, m.end())
+        body = read_group(text, spec[2]) if spec else None
+        if not body:
+            continue
+        letters = re.sub(r"\{[^{}]*\}|[\s+!>]", "", text[spec[0] : spec[1]])
+        kinds = [{"O": "o"}.get(c, c) for c in letters]
+        unclear = bool(set(kinds) - {"m", "o", "s"})
+        add(m[1] or m[2], Macro(kinds, text[body[0] : body[1]], "", unclear), m.start(), body[2])
+    for m in _LET_RE.finditer(text):  # the same as a macro without arguments
+        add(m[1], Macro([], f"\\{m[2]}"), m.start(), m.end())
+    paper.hidden_envs |= {m[1] for m in _EXCLUDE_RE.finditer(text)}
     return spans
 
 
-def _hidden_hits(masked: str, white: set[str]) -> list[_Hit]:
-    hits = _raw_hidden_hits(masked, white)
-    backgrounds = _colored_backgrounds(masked, white)
-    return [h for h in hits if not (h.type == "hidden_color" and _inside(h.start, backgrounds))]
-
-
-def _raw_hidden_hits(masked: str, white: set[str]) -> list[_Hit]:
-    hits: list[_Hit] = []
-
-    for m in _TEXTCOLOR_RE.finditer(masked):
-        color = _read_color(masked, m.end(), white)
-        if not color or not color[0]:
+def _collect_environments(text: str, paper: Paper) -> list[Span]:
+    """Reads environments whose text does not show. Needs the effects of the macros."""
+    spans = []
+    for m in _NEWENV_RE.finditer(text):
+        i = m.end()
+        if m[3]:
+            if not (spec := read_group(text, i)):
+                continue
+            i = spec[2]
+        elif default := read_optional(text, i):
+            i = default[2]
+        if not (begin := read_group(text, i)):
             continue
-        grp = read_group(masked, color[1])
-        if grp:
-            hits.append(_Hit("hidden_color", m.start(), grp[2], grp[0], grp[1]))
+        code, end = text[begin[0] : begin[1]], begin[2]
+        if m[4]:  # \NewEnviron: the text shows where \BODY is
+            hidden, _ = _hidden_spans(code, paper)
+            shown = [b for b in re.finditer(r"\\BODY(?![a-zA-Z])", code)]
+            hides = all(_inside(b.start(), hidden) for b in shown)
+        else:
+            if closing := read_group(text, end):
+                end = closing[2]
+            hides = bool(_BOX_START_RE.search(code)) or _hidden_spans(code, paper)[1]
+        spans.append((m.start(), end))
+        if hides:
+            paper.hidden_envs.add(m[1] or m[3] or m[4])
+    return spans
 
-    for m in _COLOR_RE.finditer(masked):
-        color = _read_color(masked, m.end(), white)
-        if not color or not color[0]:
+
+def _work_out_effects(paper: Paper) -> None:
+    """Which arguments of each macro reach the page. Macros call each other, so repeat."""
+    for _ in range(6):
+        before = {k: (set(e.drops), e.switch) for k, e in paper.effects.items()}
+        for name, variants in paper.macros.items():
+            effect = Effect()
+            for macro in variants:
+                hidden, switch = _hidden_spans(macro.body, paper)
+                effect.switch |= switch
+                for k in range(len(macro.kinds)):
+                    places = [m.start() for m in re.finditer(rf"#{k + 1}", macro.body)]
+                    if macro.unclear or all(_inside(p, hidden) for p in places):
+                        effect.drops.add(k)
+            paper.effects[name] = effect
+        if before == {k: (e.drops, e.switch) for k, e in paper.effects.items()}:
+            return
+
+
+# --- conditionals
+
+
+def _flags(text: str) -> dict[str, bool | None]:
+    """The value of every \\newif switch. None if it is set both ways."""
+    flags: dict[str, bool | None] = {}
+    for m in re.finditer(r"\\newif\s*\\if([a-zA-Z@]+)", text):
+        found = {v == "true" for v in re.findall(rf"\\{re.escape(m[1])}(true|false)\b", text)}
+        flags[f"if{m[1]}"] = found.pop() if len(found) == 1 else None if found else False
+    return flags
+
+
+def _truth(name: str, text: str, i: int, flags: dict[str, bool | None]) -> bool | None:
+    if name in {"iftrue", "iffalse"}:
+        return name == "iftrue"
+    if name == "if":  # \if0 ... \fi compares two characters
+        pair = " ".join(text[i : i + 4].splitlines())[:2]
+        return None if "\\" in pair or len(pair) < 2 else pair[0] == pair[1]
+    return flags.get(name)
+
+
+def _drop_branches(text: str, flags: dict[str, bool | None]) -> str:
+    """Without the branches that are not shown, and without both if this cannot be told."""
+    hidden: list[Span] = []
+    stack: list[tuple[int, bool | None, list[int]]] = []  # start, value, borders of the branches
+    for m in _CONDITIONAL_RE.finditer(text):
+        word = m[1]
+        if word.startswith("newif") or word in _NOT_A_CONDITIONAL:
             continue
-        end = enclosing_group_end(masked, color[1])
-        hits.append(_Hit("hidden_color", m.start(), end, color[1], end))
-
-    for m in _PHANTOM_RE.finditer(masked):
-        grp = read_group(masked, m.end())
-        if grp:
-            hits.append(_Hit("phantom", m.start(), grp[2], grp[0], grp[1]))
-
-    for m in _FONTSIZE_RE.finditer(masked):
-        size = read_group(masked, m.end())
-        skip = read_group(masked, size[2]) if size else None
-        if not size or not skip:
-            continue
-        pt = _to_pt(masked[size[0] : size[1]])
-        if pt is not None and pt < MIN_LATEX_FONT_PT:
-            end = enclosing_group_end(masked, skip[2])
-            hits.append(_Hit("tiny_font", m.start(), end, skip[2], end))
-
-    for m in _SCALEBOX_RE.finditer(masked):
-        h = read_group(masked, m.end())
-        if not h:
-            continue
-        v = read_optional(masked, h[2])
-        body = read_group(masked, v[2] if v else h[2])
-        if not body:
-            continue
-        factors = [masked[h[0] : h[1]]] + ([masked[v[0] : v[1]]] if v else [])
-        try:
-            tiny = any(abs(float(f)) < MIN_SCALE for f in factors)
-        except ValueError:
-            tiny = False
-        if tiny:
-            hits.append(_Hit("zero_scale", m.start(), body[2], body[0], body[1]))
-
-    for m in _RESIZEBOX_RE.finditer(masked):
-        w = read_group(masked, m.end())
-        h = read_group(masked, w[2]) if w else None
-        body = read_group(masked, h[2]) if h else None
-        if not (w and h and body):
-            continue
-        if _near_zero_dim(masked[w[0] : w[1]]) or _near_zero_dim(masked[h[0] : h[1]]):
-            hits.append(_Hit("zero_scale", m.start(), body[2], body[0], body[1]))
-
-    return hits
+        if word.startswith("if"):
+            stack.append((m.start(), _truth(word, text, m.end(), flags), [m.end()]))
+        elif stack and word != "fi":
+            stack[-1][2].append(m.start())
+        elif stack:
+            start, value, borders = stack.pop()
+            borders.append(m.start())
+            if value is None:
+                hidden.append((start, m.end()))
+            else:
+                shown = 0 if value else 1
+                hidden += [b for k, b in enumerate(pairwise(borders)) if k != shown]
+                if value is False and text[start : start + 4] == "\\if0":
+                    hidden.append((start, start + 4))
+    hidden += [(start, len(text)) for start, value, _ in stack if value is False]
+    return blank(text, _merged(hidden))
 
 
-def _hiding_macros(masked: str, white: set[str]) -> tuple[dict[str, int], list[tuple[int, int]]]:
-    """User macros whose body hides content -> number of args; plus definition spans."""
-    hiding: dict[str, int] = {}
-    def_spans: list[tuple[int, int]] = []
-    for m in _DEF_RE.finditer(masked):
-        name = m.group(1) or m.group(3) or m.group(5)
-        nargs_s = m.group(2) or m.group(4)
-        nargs = int(nargs_s) if nargs_s else len(re.findall(r"#\d", m.group(6) or ""))
-        body = read_group(masked, m.end())
-        if not name or not body:
-            continue
-        def_spans.append((m.start(), body[2]))
-        if _hidden_hits(masked[body[0] : body[1]], white):
-            hiding[name] = nargs
-    return hiding, def_spans
+# --- what is hidden
 
 
-def _inside(pos: int, spans: list[tuple[int, int]]) -> bool:
+def _inside(pos: int, spans: list[Span]) -> bool:
     return any(s <= pos < e for s, e in spans)
 
 
-_IFFALSE_RE = re.compile(r"\\iffalse(?![a-zA-Z]).*?(?:\\fi(?![a-zA-Z])|\Z)", re.S)
-
-
-def blank_hidden(latex: str) -> str:
-    """The source with comments, \\iffalse blocks and hidden text replaced by spaces. Offsets and
-    line breaks stay the same."""
-    masked = mask_comments(latex)
-    masked = _IFFALSE_RE.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), masked)
-    white = _white_color_names(masked)
-    hiding, definitions = _hiding_macros(masked, white)
-    spans = [(h.start, h.end) for h in _hidden_hits(masked, white)
-             if not _inside(h.start, definitions)]  # fmt: skip
-    if hiding:
-        call = re.compile(r"\\(" + "|".join(map(re.escape, hiding)) + r")(?![a-zA-Z])")
-        for m in call.finditer(masked):
-            if _inside(m.start(), definitions):
-                continue
-            group = read_group(masked, m.end()) if hiding[m[1]] else None
-            end = group[2] if group else enclosing_group_end(masked, m.end())
-            spans.append((m.start(), end))
-    out, last = [], 0
+def _merged(spans: list[Span]) -> list[Span]:
+    out: list[Span] = []
     for start, end in sorted(spans):
-        if end <= last:
+        if out and start <= out[-1][1]:
+            out[-1] = (out[-1][0], max(end, out[-1][1]))
+        elif end > start:
+            out.append((start, end))
+    return out
+
+
+def _groups(text: str, i: int, n: int) -> list[Span] | None:
+    """The next n arguments in braces."""
+    found = []
+    for _ in range(n):
+        if option := read_optional(text, i):
+            i = option[2]
+        if not (group := read_group(text, i)):
+            return found or None
+        found.append((group[0], group[1]))
+        i = group[2]
+    return found
+
+
+def _call(text: str, i: int, effect: Effect, variants: list[Macro]) -> list[Span]:
+    """The hidden arguments of a call of one of the paper's own macros."""
+    macro = next((v for v in variants if v.kinds), None)
+    if macro is None:
+        return []
+    if macro.unclear:
+        return _groups(text, i, 9) or []
+    if macro.until:
+        stop = text.find(macro.until, i)
+        return [(i, stop if stop >= 0 else enclosing_group_end(text, i))]
+    spans = []
+    for k, kind in enumerate(macro.kinds):
+        if kind == "s":
             continue
-        start = max(start, last)
-        out += [masked[last:start], re.sub(r"[^\n]", " ", masked[start:end])]
-        last = end
-    return "".join([*out, masked[last:]])
+        found = read_optional(text, i) if kind == "o" else read_group(text, i)
+        if found is None:
+            if kind == "o":
+                continue
+            break
+        i = found[2]
+        if k in effect.drops:
+            spans.append((found[0], found[1]))
+    return spans
+
+
+def _color_end(text: str, i: int, paper: Paper) -> int:
+    """Where a \\color ends: with its group, or at the next visible colour in the same group."""
+    end = enclosing_group_end(text, i)
+    for n, m in enumerate(re.finditer(r"\\(?:color|(normalcolor))(?![a-zA-Z])", text[:end])):
+        if m.start() < i:
+            continue
+        if n > 200:
+            break
+        read = None if m[1] else _read_color(text, m.end(), paper)
+        if (m[1] or (read and not _is_white(read[0]))) and enclosing_group_end(
+            text, m.end()
+        ) == end:
+            return m.start()
+    return end
+
+
+def _hidden_spans(text: str, paper: Paper) -> tuple[list[Span], bool]:
+    """Hidden regions, and whether hiding goes on after the end of this text."""
+    hidden: list[Span] = []
+    colored: list[Span] = []  # white text, which shows on a dark box
+    boxes: list[Span] = []
+    switch = False
+
+    def rest(start: int, after: int, target: list[Span]) -> None:
+        """Hides everything from here to the end of the group."""
+        nonlocal switch
+        end = enclosing_group_end(text, after)
+        switch |= end >= len(text)
+        target.append((start, end))
+
+    for m in _WORD_RE.finditer(text):
+        if not (name := m[1]):
+            continue
+        i = m.end()
+        if "@" in name[1:] and name not in paper.macros and name not in _GOBBLE:
+            name = name[: name.index("@", 1)]  # in the text itself, @ ends a command name
+            i = m.start() + 1 + len(name)
+        if name in paper.effects and name not in {"color", "textcolor"}:
+            effect = paper.effects[name]
+            if effect.drops:
+                hidden += _call(text, i, effect, paper.macros[name])
+            if effect.switch:
+                rest(m.start(), i, hidden)
+        elif name in _GOBBLE:
+            hidden += [(m.start(), i), *(_groups(text, i, _GOBBLE[name]) or [])]
+            if name in {"special", "pdfliteral"} and re.match(r"[^}]*\b3\s+Tr\b", text[i : i + 80]):
+                rest(m.start(), i, hidden)
+        elif name in {"textcolor", "color"}:
+            if not (read := _read_color(text, i, paper)) or not _is_white(read[0]):
+                continue
+            if name == "color":
+                end = _color_end(text, read[1], paper)
+                switch |= end >= len(text)
+                colored.append((m.start(), end))
+            elif group := read_group(text, read[1]):
+                colored.append((group[0], group[1]))
+        elif name in {"colorbox", "fcolorbox"}:
+            read = _read_color(text, i, paper)
+            if read and name == "fcolorbox":
+                read = _read_color(text, read[1], paper)
+            if read and (body := read_group(text, read[1])) and not _is_white(read[0]):
+                boxes.append((body[0], body[1]))
+                inner = text[body[0] : body[1]]
+                if max(read[0]) <= WHITE_TOLERANCE and "color" not in inner:
+                    hidden.append((body[0], body[1]))  # black on black
+        elif name == "fontsize":
+            size = _groups(text, i, 2)
+            if size and len(size) == 2:
+                pt = _dim(text[size[0][0] : size[0][1]])
+                if pt and pt[0] < MIN_FONT_PT:
+                    rest(m.start(), size[1][1] + 1, hidden)
+        elif name == "scalebox":
+            factor = read_group(text, i)
+            option = read_optional(text, factor[2]) if factor else None
+            body = read_group(text, (option or factor)[2]) if factor else None
+            if body and any(_tiny(text[a:b]) for a, b, _ in filter(None, (factor, option))):
+                hidden.append((body[0], body[1]))
+        elif name == "resizebox":
+            args = _groups(text, i, 3)
+            if args and len(args) == 3 and any(_near_zero(text[a:b]) for a, b in args[:2]):
+                hidden.append(args[2])
+        elif name == "raisebox":
+            by = read_group(text, i)
+            args = _groups(text, by[2], 1) if by else None
+            if args and _far(text[by[0] : by[1]].replace("\\height", "")):
+                hidden += args
+        elif name in {"hspace", "vspace"}:
+            by = read_group(text, i)
+            if by and _far(text[by[0] : by[1]]):
+                rest(m.start(), by[2], hidden)
+        elif name in {"texttransparent", "transparent"}:
+            value = read_group(text, i)
+            if not value or not _tiny(text[value[0] : value[1]]):
+                continue
+            if name == "transparent":
+                rest(m.start(), value[2], hidden)
+            elif body := read_group(text, value[2]):
+                hidden.append((body[0], body[1]))
+        elif name == "textpdfrender":
+            args = _groups(text, i, 2)
+            if args and "nvisible" in text[args[0][0] : args[0][1]]:
+                hidden += args
+        elif name == "setbox":
+            start = text.find("{", i, i + 60)
+            if start >= 0 and (body := read_group(text, start)):
+                hidden.append((body[0], body[1]))
+        elif name == "tikz":
+            option = read_optional(text, i)
+            j = option[2] if option else i
+            if text[j : j + 20].lstrip().startswith("{"):
+                hidden += _groups(text, j, 1) or []
+            else:
+                stop = text.find(";", j)
+                hidden.append((m.start(), stop if stop >= 0 else enclosing_group_end(text, j)))
+    past = 0
+    for m in _BEGIN_RE.finditer(text):
+        if m[1] in paper.hidden_envs and m.start() >= past:
+            stop = re.compile(rf"\\end\s*\{{\s*{re.escape(m[1])}\s*\}}").search(text, m.end())
+            past = stop.end() if stop else len(text)
+            hidden.append((m.start(), past))
+    hidden += [c for c in colored if not _inside(c[0], boxes)]
+    return _merged(hidden), switch
+
+
+# --- the whole source
+
+
+def _plain_macros(paper: Paper, keep: set[str]) -> dict[str, str]:
+    """Macros without arguments and with a short body, which can be written out in the text."""
+    plain = {}
+    for name, variants in paper.macros.items():
+        macro = variants[-1]
+        body = macro.body
+        if macro.kinds or macro.until or "#" in body or "\n\n" in body or name in keep:
+            continue
+        if len(body) <= MAX_PLAIN_BODY and f"\\{name}" not in body:
+            plain[name] = re.sub(r"\\xspace(?![a-zA-Z])", "", body).strip()
+    return plain
+
+
+def _expand(text: str, plain: dict[str, str], passes: int = 3) -> str:
+    for _ in range(passes):
+        new = re.sub(
+            r"\\(?:([a-zA-Z]+)|.)", lambda m: plain.get(m[1], m[0]) if m[1] else m[0], text
+        )
+        if new == text or len(new) > 2 * len(text) + 100_000:
+            break
+        text = new
+    return text
+
+
+def visible(latex: str, keep: set[str] = frozenset()) -> str:
+    """The source with spaces instead of comments, definitions and hidden text, and with short
+    macros written out, except those in `keep`."""
+    text, paper = mask_comments(latex), Paper()
+    flags = _flags(text)
+    spans = _collect_macros(text, paper)
+    for variants in paper.macros.values():
+        for macro in variants:
+            macro.body = _drop_branches(macro.body, flags)
+    plain = _plain_macros(paper, keep)
+    for variants in paper.macros.values():
+        for macro in variants:
+            macro.body = _expand(macro.body, plain)
+    _collect_colors(_expand(blank(text, _merged(spans)), plain), paper)
+    _work_out_effects(paper)
+    spans += _collect_environments(text, paper)
+    text = _drop_branches(blank(text, _merged(spans)), flags)
+    text = _expand(text, plain)
+    return blank(text, _hidden_spans(text, paper)[0])

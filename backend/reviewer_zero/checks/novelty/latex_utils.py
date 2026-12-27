@@ -8,6 +8,7 @@ are frequently unbalanced or use odd constructs, so helpers return ``None`` inst
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 # A '%' starts a comment unless escaped by an odd number of backslashes (\% is a literal).
 _COMMENT_RE = re.compile(r"(?<!\\)((?:\\\\)*)%[^\n]*")
@@ -15,15 +16,12 @@ _COMMENT_RE = re.compile(r"(?<!\\)((?:\\\\)*)%[^\n]*")
 # \begin{comment}...\end{comment} (comment/verbatim packages) is not typeset either.
 COMMENT_ENV_RE = re.compile(r"\\begin\s*\{comment\}.*?(?:\\end\s*\{comment\}|\Z)", re.S)
 
-# Upper bound for brace matching so a single unbalanced '{' cannot make us scan megabytes.
-MAX_GROUP_CHARS = 200_000
-
 
 def _percent_spans(text: str) -> list[tuple[int, int]]:
     return [(m.start() + len(m.group(1)), m.end()) for m in _COMMENT_RE.finditer(text)]
 
 
-def _blank(text: str, spans: list[tuple[int, int]]) -> str:
+def blank(text: str, spans: list[tuple[int, int]]) -> str:
     """Replace ``spans`` with spaces, keeping newlines so offsets and lines stay valid."""
     if not spans:
         return text
@@ -42,36 +40,31 @@ def _blank(text: str, spans: list[tuple[int, int]]) -> str:
 def comment_spans(text: str) -> list[tuple[int, int]]:
     """Spans of ``%`` comments (start at the '%') and ``comment`` environments."""
     spans = _percent_spans(text)
-    without_percent = _blank(text, spans)
+    without_percent = blank(text, spans)
     spans += [(m.start(), m.end()) for m in COMMENT_ENV_RE.finditer(without_percent)]
     return sorted(spans)
 
 
 def mask_comments(text: str) -> str:
     """Blank out comments with spaces, keeping all offsets and newlines intact."""
-    return _blank(text, comment_spans(text))
+    return blank(text, comment_spans(text))
 
 
-def match_brace(text: str, open_idx: int, limit: int = MAX_GROUP_CHARS) -> int | None:
+@lru_cache(maxsize=32)
+def _pairs(text: str) -> dict[int, int]:
+    """Every '{' that is closed, with its '}'. One pass, so unclosed groups cost nothing extra."""
+    pairs, open_ = {}, []
+    for m in re.finditer(r"\\.|[{}]", text, re.S):
+        if m[0] == "{":
+            open_.append(m.start())
+        elif m[0] == "}" and open_:
+            pairs[open_.pop()] = m.start()
+    return pairs
+
+
+def match_brace(text: str, open_idx: int) -> int | None:
     """Given ``text[open_idx] == '{'``, return the index of the matching '}' (or None)."""
-    if open_idx >= len(text) or text[open_idx] != "{":
-        return None
-    depth = 0
-    i = open_idx
-    end = min(len(text), open_idx + limit)
-    while i < end:
-        c = text[i]
-        if c == "\\":
-            i += 2  # skip escaped char, e.g. \{ \} \\
-            continue
-        if c == "{":
-            depth += 1
-        elif c == "}":
-            depth -= 1
-            if depth == 0:
-                return i
-        i += 1
-    return None
+    return _pairs(text).get(open_idx)
 
 
 def skip_ws(text: str, i: int) -> int:
@@ -126,32 +119,15 @@ def read_optional(text: str, i: int) -> tuple[int, int, int] | None:
     return None
 
 
-def enclosing_group_end(text: str, i: int, limit: int = 5000) -> int:
-    """Index where the group enclosing position ``i`` closes.
-
-    Stops at the first unmatched '}', at an ``\\end{`` that closes the surrounding
-    environment, at a paragraph-level sectioning command, or after ``limit`` characters.
-    Used for declarations like ``\\color{white}`` whose scope is the rest of the group.
-    """
+def enclosing_group_end(text: str, i: int) -> int:
+    """Index where the group around position ``i`` closes: the first unmatched '}' or ``\\end{``,
+    or the end of the text. The scope of declarations like ``\\color{white}``."""
     depth = 0
-    k = i
-    end = min(len(text), i + limit)
-    while k < end:
-        c = text[k]
-        if c == "\\":
-            if depth == 0 and (
-                text.startswith("\\end{", k)
-                or text.startswith("\\section", k)
-                or text.startswith("\\subsection", k)
-            ):
-                return k
-            k += 2
-            continue
-        if c == "{":
-            depth += 1
-        elif c == "}":
-            if depth == 0:
-                return k
-            depth -= 1
-        k += 1
-    return end
+    for m in re.compile(r"\\(?:(begin|end)\s*\{|.)|[{}]", re.S).finditer(text, i):
+        if m[1] or m[0] in "{}":
+            depth += 1 if m[1] == "begin" or m[0] == "{" else -1
+            if depth < 0:
+                return m.start()
+            if m[1]:  # the name in braces
+                depth += 1
+    return len(text)

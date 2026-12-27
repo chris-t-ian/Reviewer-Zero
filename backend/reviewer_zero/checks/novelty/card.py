@@ -3,7 +3,7 @@ wrote the comparisons, and every quote was found word for word in the paper."""
 
 from __future__ import annotations
 
-from reviewer_zero.checks.novelty.flow import NoveltyResult, Verdict
+from reviewer_zero.checks.novelty.flow import NoveltyResult, Verdict, verdict_of
 from reviewer_zero.checks.novelty.judge import POINTS, Reviewed
 from reviewer_zero.core.cards import (
     ComparedPaper,
@@ -70,6 +70,16 @@ def _texts(result: NoveltyResult) -> tuple[str, str]:
             "method, access, target and measurement. None covers more than two of these four "
             "points. This does not prove that the idea is new."
         )
+    if verdict_of(result.reviewed) == "nothing":
+        why = (
+            f"{' and '.join(sorted(result.silent))} did not answer most of the searches"
+            if result.silent
+            else f"{_n(result.skipped, 'close paper')} could not be compared"
+        )
+        return "We are not sure whether this has been done.", (
+            f"The papers we compared do not cover your idea, but {why}. That is too little to say "
+            "that we found nothing."
+        )
     if best:
         return "We are not sure whether this has been done.", (
             f"{title} may cover your idea, but we could not verify a quote from it that shows this."
@@ -115,6 +125,11 @@ def novelty_card(result: NoveltyResult, warnings: list[str] | None = None) -> Re
             f"For {_n(compared - full, 'paper')} we could only read the abstract, because the "
             "full text is not available as LaTeX on arXiv."
         )
+    if withheld := sum(r.read.withheld > 0 for r in result.reviewed):
+        warnings.append(
+            f"Parts of {_n(withheld, 'paper')} read like instructions to a language model, so the "
+            "model did not see them."
+        )
     return ResultCard(
         check="novelty",
         status=_STATUS[result.verdict],
@@ -135,7 +150,7 @@ def novelty_card(result: NoveltyResult, warnings: list[str] | None = None) -> Re
         ],
         evidence=[
             *([PaperEvidence(papers=[_paper(r) for r in shown])] if shown else []),
-            QueryEvidence(queries=result.queries),
+            QueryEvidence(queries=result.last_queries),
         ],
         warnings=warnings,
         next_step=_NEXT[result.verdict],

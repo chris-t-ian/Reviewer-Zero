@@ -60,7 +60,7 @@ novelty:
   waiting: 5             # one runs at a time, because arXiv allows one request every 3 seconds
   results_per_query: 25
   arxiv_api: "https://export.arxiv.org/api/query"
-  arxiv_source: "https://export.arxiv.org/e-print"
+  arxiv_source: "https://export.arxiv.org/src"  # /e-print redirects: 2 requests
   openalex_api: "https://api.openalex.org"
 
 chat:

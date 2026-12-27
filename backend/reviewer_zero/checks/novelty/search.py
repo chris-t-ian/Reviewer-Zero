@@ -11,13 +11,13 @@ import re
 import threading
 import time
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 from typing import Any
 from xml.etree import ElementTree as ET
 
 import httpx
 
-from reviewer_zero.core.text import clean_text, without_injections
+from reviewer_zero.core.text import addresses_a_model, clean_text, without_injections
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +42,12 @@ class Paper:
     year: int | None
     authors: tuple[str, ...]
     url: str
+    withheld: int = 0  # parts that read like instructions to a model
+
+    @property
+    def model_title(self) -> str:
+        """What a model gets to see. Papers about prompt injection quote it in their titles."""
+        return "(title withheld)" if addresses_a_model(self.title) else self.title
 
     @property
     def id(self) -> str:
@@ -79,8 +85,15 @@ class ArxivPace:
         self._lock.release()
 
 
-def get(http: httpx.Client, url: str, params: dict[str, Any] | None, max_bytes: int) -> bytes:
-    """One GET with a size limit. Errors carry no URL, because it contains the query."""
+def get(
+    http: httpx.Client,
+    url: str,
+    params: dict[str, Any] | None,
+    max_bytes: int,
+    max_seconds: float = 25.0,
+) -> bytes:
+    """One GET with a limit on size and total time. Errors carry no URL: it contains the query."""
+    end = time.monotonic() + max_seconds
     try:
         with http.stream("GET", url, params=params) as reply:
             if reply.status_code != 200:
@@ -90,6 +103,8 @@ def get(http: httpx.Client, url: str, params: dict[str, Any] | None, max_bytes: 
                 body += part
                 if len(body) > max_bytes:
                     raise SearchError("reply too large")
+                if time.monotonic() > end:
+                    raise SearchError("reply too slow")
             return bytes(body)
     except httpx.HTTPError as exc:
         raise SearchError(type(exc).__name__) from None
@@ -145,14 +160,14 @@ def _text(element: ET.Element | None) -> str:
 
 
 def _paper(ids: list[str], title: str, abstract: str, **rest: Any) -> Paper | None:
-    """Titles and abstracts are untrusted: sentences that address a model are dropped here."""
-    title, abstract = (
-        without_injections(clean_text(title)),
-        without_injections(clean_text(abstract)),
-    )
+    """Titles and abstracts are untrusted. Sentences of the abstract that address a model are
+    dropped here; the title stays, because the visitor has to recognise the paper."""
+    title, whole = clean_text(title)[:300], clean_text(abstract)
     if not title or not ids:
         return None
-    return Paper(tuple(dict.fromkeys(ids)), title[:300], abstract[:4000], **rest)
+    abstract = without_injections(whole)
+    withheld = int(abstract != whole) + int(addresses_a_model(title))
+    return Paper(tuple(dict.fromkeys(ids)), title, abstract[:4000], withheld=withheld, **rest)
 
 
 def parse_arxiv(body: bytes) -> list[Paper]:
@@ -233,14 +248,6 @@ def parse_openalex(body: bytes) -> list[Paper]:
     return [p for p in papers if p]
 
 
-@dataclass
-class Pool:
-    """Everything the searches found, one entry per paper, best first."""
-
-    papers: list[Paper] = field(default_factory=list)
-    failed: set[str] = field(default_factory=set)  # sources with a failed request
-
-
 def merge(lists: Iterable[list[Paper]]) -> list[Paper]:
     """One entry per paper, matched by any ID or the title. Ranked by reciprocal rank fusion:
     papers near the top of several result lists come first."""
@@ -273,9 +280,13 @@ def merge(lists: Iterable[list[Paper]]) -> list[Paper]:
 
 
 def _joined(records: list[Paper]) -> Paper:
-    ids = dict.fromkeys(i for r in records for i in r.ids)
-    order = ("arxiv", "doi", "openalex")
-    ranked = sorted(ids, key=lambda i: order.index(i.split(":")[0]))
+    """The best record, with the IDs of all. Its own IDs come first, so link and text match."""
     best = min(records, key=lambda r: (r.arxiv_id is None, not r.abstract))
-    abstract = best.abstract or max((r.abstract for r in records), key=len)
-    return Paper(tuple(ranked), best.title, abstract, best.year, best.authors, best.url)
+    ids = dict.fromkeys([*best.ids, *(i for r in records for i in r.ids)])
+    order = ("arxiv", "doi", "openalex")
+    ranked = tuple(sorted(ids, key=lambda i: order.index(i.split(":")[0])))
+    if best.abstract:
+        return replace(best, ids=ranked)
+    fuller = max(records, key=lambda r: len(r.abstract))
+    withheld = max(best.withheld, fuller.withheld)
+    return replace(best, ids=ranked, abstract=fuller.abstract, withheld=withheld)

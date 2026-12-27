@@ -33,7 +33,7 @@ export default function App() {
   useEffect(() => window.scrollTo(0, 0), [current])
 
   function go(page: PageName, task?: Task) {
-    if (task) setTasks({ ...tasks, [page]: { ...task } })
+    if (task) setTasks((old) => ({ ...old, [page]: { ...task } }))
     window.location.hash = `#/${page}`
   }
 

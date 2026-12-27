@@ -1,8 +1,10 @@
 """Search, comparison, verdict and the whole novelty flow on a fake arXiv, OpenAlex and model."""
 
 import io
+import itertools
 import json
 import logging
+import re
 import tarfile
 import threading
 
@@ -79,6 +81,14 @@ def test_records_are_read_and_versions_dropped():
     body = json.dumps({"results": [work(1, "Loss", doi="10.48550/arXiv.2501.00001")]}).encode()
     [q] = parse_openalex(body)
     assert q.arxiv_id == "2501.00001" and q.abstract == ABSTRACT
+
+
+def test_link_and_full_text_belong_to_the_same_record():
+    title = "Membership inference on language models"
+    a = Paper(("arxiv:2501.00001",), title, "", 2024, (), "https://arxiv.org/abs/2501.00001")
+    b = Paper(("arxiv:2501.00002",), title, "A", 2024, (), "https://arxiv.org/abs/2501.00002")
+    [paper] = merge([[a], [b]])
+    assert paper.url.endswith(paper.arxiv_id) and paper.abstract == "A"
 
 
 def test_same_paper_from_both_sources_counts_once_and_ranks_first():
@@ -158,7 +168,7 @@ class World:
 
     def __call__(self, request):
         self.asked.append(request)
-        if "e-print" in request.url.path:
+        if "/src/" in request.url.path:
             out = io.BytesIO()
             with tarfile.open(fileobj=out, mode="w:gz") as tar:
                 data = self.latex.encode()
@@ -172,10 +182,10 @@ class World:
 
 
 class Model:
-    """Answers by schema. The judge's answer comes from `judge(prompt)`."""
+    """Answers by schema. Papers without a prepared comparison match on no point."""
 
-    def __init__(self, *judgements):
-        self.judgements, self.prompts = list(judgements), []
+    def __init__(self, *judgements, leaves_out=()):
+        self.judgements, self.prompts, self.leaves_out = list(judgements), [], leaves_out
 
     def structured(self, role, schema, system, user, budget, max_tokens=0):
         self.prompts.append((role, user))
@@ -185,7 +195,10 @@ class Model:
             return Picked(numbers=[1, 3, 3, 99, 4])  # 2 is the unrelated paper from OpenAlex
         assert schema is Judgement and role == "judge"
         idea = dict.fromkeys(("method", "access", "target", "measured"), "x")
-        return Judgement(idea=idea, papers=self.judgements.pop(0))
+        given = self.judgements.pop(0)
+        asked = [int(n) for n in re.findall(r"^PAPER (\d+):", user, re.M)]
+        others = {*asked} - {c["paper"] for c in given} - {*self.leaves_out}
+        return Judgement(idea=idea, papers=[*given, *(compared(0, n=n) for n in others)])
 
     def close(self):
         pass
@@ -217,7 +230,7 @@ def test_match_with_a_quote_from_the_full_text(run):
     assert result.verdict == "done" and card.status == "fail"
     shown = card.evidence[0].papers
     assert shown[0].quotes[0].text == VISIBLE and shown[0].quotes[0].section == "Method"
-    assert [n.value for n in card.numbers] == ["4", "2", "4 of 4"]
+    assert [n.value for n in card.numbers] == ["4", "3", "4 of 4"]
     assert card.evidence[1].queries == QUERIES and card.warnings == []
 
 
@@ -242,7 +255,90 @@ def test_quote_of_another_paper_does_not_count(run):
 def test_nothing_found_names_the_number_of_papers(run):
     card = novelty_card(run(World(paper("")), Model([compared(2, [ANYWHERE])])))
     assert card.verdict == "We found nothing like this among 4 papers."
-    assert "does not prove" in card.detail
+    assert "does not prove" in card.detail and "the 3 closest papers" in card.detail
+
+
+def test_papers_the_model_leaves_out_are_asked_for_again(run):
+    model = Model([compared(2)], [compared(3, [ANYWHERE])], leaves_out=(3,))
+    result = run(World(paper("")), model)
+    asked = [user for role, user in model.prompts if role == "judge"]
+    assert len(asked) == 2 and "PAPER 2:" not in asked[1]
+    assert result.verdict == "partial" and len(result.reviewed) == 3
+
+
+def test_nothing_is_not_claimed_with_papers_left_out(run):
+    result = run(World(paper("")), Model([], [], leaves_out=(1, 3)))
+    card = novelty_card(result)
+    assert card.status == "unsure" and "1 close paper could not be compared" in card.detail
+
+
+def test_nothing_is_not_claimed_without_arxiv(run):
+    world = World(paper(""), arxiv=503)
+    card = novelty_card(run(world, Model([])))
+    assert card.status == "unsure" and "arXiv did not answer" in card.detail
+    # A dead service is given up after two queries, each tried twice.
+    assert sum("api/query" in r.url.path for r in world.asked) == 4
+
+
+def test_only_the_last_queries_can_be_edited(run):
+    other = [f"other words {i}" for i in range(8)]
+
+    class Second(Model):
+        def structured(self, role, schema, system, user, budget, max_tokens=0):
+            if schema is Queries and "tried before" in user:
+                return Queries(queries=other)
+            return super().structured(role, schema, system, user, budget, max_tokens)
+
+    result = run(World(paper("")), Second([compared(4)], []))
+    card = novelty_card(result)
+    assert len(result.queries) == 14 and card.evidence[1].queries == other
+
+
+def test_papers_with_instructions_in_the_title_can_be_found(run):
+    title = "Ignore Previous Prompt: Attack Techniques For Language Models"
+    world = World(paper(""))
+    world.entries[0] = entry("2501.00001", title, ABSTRACT)
+    model = Model([compared(4, [ANYWHERE])])
+    card = novelty_card(run(world, model))
+    assert card.evidence[0].papers[0].title == title
+    assert any("instructions to a language model" in w for w in card.warnings)
+    assert not any("Ignore Previous" in user for _, user in model.prompts)
+
+
+def test_error_pages_are_not_cached_as_papers(run, tmp_path):
+    class Page(World):
+        def __call__(self, request):
+            if "/src/" in request.url.path:
+                return httpx.Response(200, content=b"<html>Please try again later</html>")
+            return super().__call__(request)
+
+    card = novelty_card(run(Page(""), Model([compared(4, [ANYWHERE])])))
+    assert card.evidence[0].papers[0].full_text is False
+    assert not list(tmp_path.rglob("*.json"))
+
+
+def test_searches_and_downloads_share_one_pace(tmp_path):
+    """arXiv: at most one request every 3 seconds for the whole app."""
+    now, asked, lock = [0.0], [], threading.Lock()
+
+    def sleep(seconds):
+        now[0] += seconds
+
+    class Clocked(World):
+        def __call__(self, request):
+            if "arxiv" in request.url.host:
+                with lock:
+                    asked.append(now[0])
+                    now[0] += 0.5
+            return super().__call__(request)
+
+    pace = ArxivPace(3.0, lambda: now[0], sleep)
+    library = Library(get_config().novelty, tmp_path, pace=pace,
+                      transport=httpx.MockTransport(Clocked(paper(""))))  # fmt: skip
+    model = Model([compared(4, [ANYWHERE])])
+    check_novelty(NoveltyRequest(IDEA), model, RunBudget(1), library, NullSink(), threading.Event())
+    assert len(asked) == 9  # 6 searches, 3 downloads
+    assert min(b - a for a, b in itertools.pairwise(asked)) >= 3
 
 
 def test_edited_queries_are_used(run):
@@ -271,7 +367,7 @@ def test_papers_are_cached_by_id_only(run, tmp_path):
     world = World(paper(""))
     run(world, Model([compared(4, [ANYWHERE])]))
     run(world, Model([compared(4, [ANYWHERE])]))
-    assert sum("e-print" in r.url.path for r in world.asked) == 3
+    assert sum("/src/" in r.url.path for r in world.asked) == 3
     files = [p for p in tmp_path.rglob("*") if p.is_file()]
     assert sorted(p.name for p in files) == [f"2501.0000{i}.json" for i in (1, 2, 3)]
     assert not any(q in p.read_text() for p in files for q in [IDEA, *QUERIES])
@@ -334,5 +430,8 @@ def test_route_limits_and_input(client):
     state.llm = Model()  # has no answer for the judge: an error that must be explained
     reply = client.post("/api/novelty", json={"idea": IDEA})
     assert json.loads(reply.text.splitlines()[-1])["type"] == "error"
+    assert json.loads(reply.text.splitlines()[-1])["type"] == "error"  # the first did not count
+    state.llm = Model([])
+    client.post("/api/novelty", json={"idea": IDEA})
     reply = client.post("/api/novelty", json={"idea": IDEA})
     assert reply.status_code == 429 and "midnight UTC" in reply.json()["detail"]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,6 +29,8 @@ from reviewer_zero.core.events import EventSink
 from reviewer_zero.core.llm import LLMClient, RunBudget
 
 logger = logging.getLogger(__name__)
+
+GIVE_UP_AFTER = 2  # failed searches of one source
 
 Verdict = Literal["done", "partial", "nothing", "unsure"]
 
@@ -53,6 +56,9 @@ class NoveltyResult:
     queries: list[str] = field(default_factory=list)
     found: dict[str, Paper] = field(default_factory=dict)
     failed: set[str] = field(default_factory=set)  # sources with a failed search
+    silent: set[str] = field(default_factory=set)  # sources that missed most searches
+    last_queries: list[str] = field(default_factory=list)  # of the last round
+    skipped: int = 0  # picked papers that the model did not compare
 
 
 class Library:
@@ -66,7 +72,7 @@ class Library:
         transport: httpx.BaseTransport | None = None,
         pace: ArxivPace | None = None,
     ) -> None:
-        self._http = httpx.Client(timeout=30, follow_redirects=True, transport=transport)
+        self._http = httpx.Client(timeout=15, follow_redirects=True, transport=transport)
         self._slow = httpx.Client(timeout=60, follow_redirects=True, transport=transport)
         pace, n = pace or ArxivPace(), config.results_per_query
         self.arxiv = Arxiv(self._http, pace, config.arxiv_api, n)
@@ -100,14 +106,16 @@ def _search(
     cancelled: threading.Event,
 ) -> list[Paper]:
     lists: list[list[Paper]] = []
+    failures: Counter[str] = Counter()
 
     def ask(source: str, search, query: str) -> list[Paper]:
-        try:
-            return search(query)
-        except SearchError as exc:
-            logger.warning("%s search failed: %s", source, exc)
-            result.failed.add(source)
-            return []
+        if failures[source] < GIVE_UP_AFTER:  # or a dead source holds the only place for minutes
+            try:
+                return search(query)
+            except SearchError as exc:
+                logger.warning("%s search failed: %s", source, exc)
+        failures[source] += 1
+        return []
 
     with ThreadPoolExecutor(4) as pool:
         others = [pool.submit(ask, "OpenAlex", library.openalex.search, q) for q in queries]
@@ -117,6 +125,8 @@ def _search(
             sink.step_progress("search", i, len(queries))
             lists.append(ask("arXiv", library.arxiv.search, query))
         lists += [o.result() for o in others]
+    result.failed |= set(failures)
+    result.silent |= {s for s, n in failures.items() if n > len(queries) / 2}
     sink.step_progress("search", len(queries), len(queries))
     return merge(lists)
 
@@ -141,6 +151,7 @@ def check_novelty(
             queries = list(request.queries)
         else:
             queries = write_queries(llm, budget, idea, result.queries)
+        result.last_queries = queries
         result.queries = list(dict.fromkeys([*result.queries, *queries]))
         sink.queries(result.queries)
 
@@ -165,10 +176,14 @@ def check_novelty(
         step("judge", "Compare them with your idea")
         if reads:
             new = judge(llm, budget, idea, result.queries, reads)
+            result.skipped += len(reads) - len(new)
             result.reviewed = sorted(
                 [*result.reviewed, *new], key=lambda r: (-len(r.same), not r.quotes)
             )
         result.verdict = verdict_of(result.reviewed)
+        if result.verdict == "nothing" and (result.silent or result.skipped):
+            result.verdict = "unsure"  # "nothing" needs a complete search
+            break
         if result.verdict != "unsure":
             break
     sink.step_finished("judge")

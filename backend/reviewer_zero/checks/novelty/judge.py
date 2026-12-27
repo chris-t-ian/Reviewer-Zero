@@ -27,6 +27,7 @@ class ReadPaper:
     paper: Paper
     passages: list[Passage]  # the abstract comes first
     full_text: bool
+    withheld: int = 0  # parts kept from the model
 
 
 class Idea(_Strict):
@@ -106,11 +107,25 @@ def choose_passages(read: ReadPaper, idea: str, queries: list[str]) -> list[tupl
 def judge(
     llm: LLMClient, budget: RunBudget, idea: str, queries: list[str], reads: list[ReadPaper]
 ) -> list[Reviewed]:
-    """The papers with at least one verified quote, best match first."""
+    """The comparison of every paper, best match first. Papers the model left out are asked for
+    once more, so the answer can still be shorter than `reads`."""
+    reviewed: dict[int, Reviewed] = {}
+    for _ in range(2):
+        missing = [n for n in range(len(reads)) if n not in reviewed]
+        if not missing:
+            break
+        found = _ask(llm, budget, idea, queries, [reads[n] for n in missing])
+        reviewed |= {missing[k]: r for k, r in found.items()}
+    return sorted(reviewed.values(), key=lambda r: -len(r.same))
+
+
+def _ask(
+    llm: LLMClient, budget: RunBudget, idea: str, queries: list[str], reads: list[ReadPaper]
+) -> dict[int, Reviewed]:
     shown: dict[str, Passage] = {}
     blocks = []
     for n, read in enumerate(reads, 1):
-        parts = [f"PAPER {n}: {read.paper.title} ({read.paper.year or 'no year'})"]
+        parts = [f"PAPER {n}: {read.paper.model_title} ({read.paper.year or 'no year'})"]
         for i, passage in choose_passages(read, idea, queries):
             shown[f"{n}.{i}"] = passage
             parts.append(f"[passage {n}.{i}, section: {passage.section}]\n{passage.text}")
@@ -120,15 +135,14 @@ def judge(
         [data_block(boundary, "idea", idea), *(data_block(boundary, "paper", b) for b in blocks)]
     )
     answer = llm.structured("judge", Judgement, prompt("judge"), user, budget, max_tokens=4000)
-    reviewed, seen = [], set()
+    found: dict[int, Reviewed] = {}
     for c in answer.papers:
-        if not 1 <= c.paper <= len(reads) or c.paper in seen:
+        if not 1 <= c.paper <= len(reads) or c.paper - 1 in found:
             continue
-        seen.add(c.paper)
         own = {k: p for k, p in shown.items() if k.startswith(f"{c.paper}.")}
-        quotes = [found for q in c.quotes if (found := _verified(q, own))]
-        reviewed.append(Reviewed(reads[c.paper - 1], c, list(dict.fromkeys(quotes))))
-    return sorted(reviewed, key=lambda r: -len(r.same))
+        quotes = [q for quote in c.quotes if (q := _verified(quote, own))]
+        found[c.paper - 1] = Reviewed(reads[c.paper - 1], c, list(dict.fromkeys(quotes)))
+    return found
 
 
 def _verified(quote: Quote, passages: dict[str, Passage]) -> tuple[str, str] | None:

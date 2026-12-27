@@ -11,8 +11,7 @@ three sides of the idea, so that the queries do not all return the same papers:
 - Evaluation (2 queries): the same question asked by a study or benchmark: the method together with
   its main baseline or with what is measured.
 - Setting (3 queries): the same question for this target, data type or threat model, possibly with
-  another method. In two of them, replace the idea's specific tool or target by the general class
-  it belongs to, in the words of that field (a probe on activations is a "latent-space monitor").
+  another method. At least one query is broader than the idea.
 
 Every word has to appear in a paper for it to be found, so use few and telling words. Leave out
 filler such as "study", "using", "approach", "effect of". No full sentences, no quotes, no operators,

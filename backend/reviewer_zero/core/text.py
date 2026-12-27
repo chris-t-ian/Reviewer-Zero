@@ -85,9 +85,23 @@ _TO_A_READER_MODEL = [
 ]
 
 
+# Cyrillic and Greek letters that look like Latin ones.
+_LOOK_ALIKES = str.maketrans(
+    "\u0430\u0435\u043e\u0440\u0441\u0443\u0445\u0456\u0455\u0458\u0501\u04bb\u0410\u0412\u0415\u041a\u041c\u041d"
+    "\u041e\u0420\u0421\u0422\u0425\u0406\u0405\u0408\u03bf\u03b1\u03b5\u03b9\u03bd\u03c1\u03c4\u03c5\u0399\u039f\u0391\u0395",
+    "aeopcyxisjdhABEKMHOPCTXISJoaeivptuIOAE",
+)
+
+
+def _plain_letters(text: str) -> str:
+    """Without accents and look-alikes, so that they cannot get around the patterns."""
+    parts = unicodedata.normalize("NFKD", text.translate(_LOOK_ALIKES))
+    return "".join(ch for ch in parts if not unicodedata.combining(ch))
+
+
 def addresses_a_model(text: str) -> bool:
     """For text from papers, where a hit is dropped: stricter than the check for ideas."""
-    flat = " ".join(text.split())
+    flat = " ".join(_plain_letters(text).split())
     return looks_like_injection(flat) or any(p.search(flat) for p in _TO_A_READER_MODEL)
 
 
@@ -119,10 +133,13 @@ _TYPOGRAPHY = str.maketrans(
 def quote_key(text: str) -> str:
     """Ignores typography (quotes, dashes, hyphens, `$`, spacing, case) but no wording."""
     t = unicodedata.normalize("NFKC", text).translate(_TYPOGRAPHY)
-    t = re.sub(r"(?<=\w)-\s*\n\s*(?=\w)", "", t).replace("-", "").replace("$", "")
+    t = re.sub(r"(?<=\w)-\s*\n\s*(?=\w)", "", t).replace("$", "")
+    t = re.sub(r"(?<!\w)-(?=\.?\d)", "\u2212", t).replace("-", "")  # a minus sign is wording
     return " ".join(t.split()).casefold()
 
 
 def quote_in(quote: str, passage: str) -> bool:
     key = quote_key(quote)
-    return bool(key) and key in quote_key(passage)
+    return bool(key) and bool(
+        re.search(rf"(?<!\w){re.escape(key)}(?!\w)", quote_key(passage))  # whole words
+    )

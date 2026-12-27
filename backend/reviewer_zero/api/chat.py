@@ -38,14 +38,22 @@ async def _ask[T](request: Request, call: Callable[[RunBudget], T]) -> T:
     visitor = state.visitors.key(request)
     used = f"You have used your {cfg.per_day} messages for today."
     refuse_if_over(state.chat_window, visitor, used, daily=True)
+    if visitor in state.chatting:
+        raise HTTPException(429, "Your last message is still being answered.")
     state.chat_window.hit(visitor)
+    state.chatting.add(visitor)
+    # Its own threads, so that waiting for a slow model never holds up the checks.
+    answer = state.chat_pool.submit(call, RunBudget(cfg.run_cap_usd))
+    loop = asyncio.get_running_loop()
+    answer.add_done_callback(lambda _: loop.call_soon_threadsafe(state.chatting.discard, visitor))
     try:
-        return await asyncio.to_thread(call, RunBudget(cfg.run_cap_usd))
+        return await asyncio.wrap_future(answer)
     except DailyCapReached:
         raise HTTPException(
             503, "The app has used up its budget for language models today. Try again tomorrow."
         ) from None
     except LLMError:
+        state.chat_window.give_back(visitor)
         raise HTTPException(503, "The language model did not answer. Please try again.") from None
 
 

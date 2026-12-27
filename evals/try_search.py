@@ -1,6 +1,6 @@
 """Development helper: how well do search variants find the expected papers? Dev and test ideas.
 
-Usage: uv run --env-file .env python evals/try_search.py cache.json [--dev] [id ...]
+Usage: uv run --env-file .env python evals/try_search.py cache.json [--test] [id ...]
 """
 
 import hashlib
@@ -22,8 +22,8 @@ from reviewer_zero.core.store import Store
 cache = Path(sys.argv[1])
 IDEAS = ROOT / "reference/planner/benchmarks/novelty"
 known = json.loads(cache.read_text()) if cache.exists() else {}
-files = ("dev",) if "--dev" in sys.argv else ("dev", "test")
-only = [a for a in sys.argv[2:] if a != "--dev"]
+files = ("dev", "test") if "--test" in sys.argv else ("dev",)  # tune on dev only
+only = [a for a in sys.argv[2:] if a != "--test"]
 items = [i for f in files
          for i in yaml.safe_load((IDEAS / f"{f}.yaml").read_text())
          if i["expected_ids"] and (not only or i["id"] in only)]  # fmt: skip

@@ -11,7 +11,7 @@ from reviewer_zero.api.gate import AlreadyRunning, Busy
 from reviewer_zero.api.streaming import TicketedStream
 from reviewer_zero.api.visitors import refuse_if_over
 from reviewer_zero.checks.plan.card import INJECTION, plan_card
-from reviewer_zero.checks.plan.flow import PlanRequest, make_plan
+from reviewer_zero.checks.plan.flow import PlanCancelled, PlanRequest, make_plan
 from reviewer_zero.checks.plan.model import Plan
 from reviewer_zero.core.cards import ResultCard
 from reviewer_zero.core.events import EventSink
@@ -68,14 +68,16 @@ async def plan(body: PlanBody, request: Request) -> TicketedStream:
         ) from None
     except Busy:
         raise HTTPException(503, "Too many plans are waiting. Try again in a minute.") from None
-    state.plan_window.hit(visitor)
     wanted = PlanRequest(idea=idea, change=change, previous=body.previous)
     warnings = [INJECTION] if looks_like_injection(f"{idea}\n{change}") else []
 
     def run(sink: EventSink, cancelled: threading.Event) -> ResultCard:
+        state.plan_window.hit(visitor)  # leaving the queue costs nothing
         try:
             done = make_plan(wanted, state.llm, RunBudget(cfg.run_cap_usd), sink, cancelled)
-        except LLMError:
+        except PlanCancelled:
+            raise
+        except Exception:
             state.plan_window.give_back(visitor)
             raise
         state.count("plan")

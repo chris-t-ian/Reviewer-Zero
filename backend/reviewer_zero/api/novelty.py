@@ -11,7 +11,12 @@ from reviewer_zero.api.gate import AlreadyRunning, Busy
 from reviewer_zero.api.streaming import TicketedStream
 from reviewer_zero.api.visitors import refuse_if_over
 from reviewer_zero.checks.novelty.card import novelty_card
-from reviewer_zero.checks.novelty.flow import NoveltyRequest, SearchDown, check_novelty
+from reviewer_zero.checks.novelty.flow import (
+    NoveltyCancelled,
+    NoveltyRequest,
+    SearchDown,
+    check_novelty,
+)
 from reviewer_zero.checks.plan.card import INJECTION
 from reviewer_zero.core.cards import ResultCard
 from reviewer_zero.core.events import EventSink
@@ -68,15 +73,17 @@ async def novelty(body: NoveltyBody, request: Request) -> TicketedStream:
         ) from None
     except Busy:
         raise HTTPException(503, "Too many searches are waiting. Try again in a minute.") from None
-    state.novelty_window.hit(visitor)
     wanted = NoveltyRequest(idea=idea, queries=tuple(dict.fromkeys(queries)))
     warnings = [INJECTION] if looks_like_injection(idea) else []
 
     def run(sink: EventSink, cancelled: threading.Event) -> ResultCard:
+        state.novelty_window.hit(visitor)  # leaving the queue costs nothing
         budget = RunBudget(cfg.run_cap_usd)
         try:
             result = check_novelty(wanted, state.llm, budget, state.library, sink, cancelled)
-        except (LLMError, SearchDown):
+        except NoveltyCancelled:
+            raise
+        except Exception:
             state.novelty_window.give_back(visitor)
             raise
         state.count("novelty")

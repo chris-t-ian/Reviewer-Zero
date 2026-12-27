@@ -53,7 +53,7 @@ def pick_papers(llm: LLMClient, budget: RunBudget, idea: str, papers: list[Paper
         return listed
     boundary = new_boundary()
     entries = "\n\n".join(
-        f"[{i}] {p.title} ({p.year or 'no year'})\n{p.abstract[:ABSTRACT_CHARS]}"
+        f"[{i}] {p.model_title} ({p.year or 'no year'})\n{p.abstract[:ABSTRACT_CHARS]}"
         for i, p in enumerate(listed, 1)
     )
     user = f"{data_block(boundary, 'idea', idea)}\n\n{data_block(boundary, 'papers', entries)}"

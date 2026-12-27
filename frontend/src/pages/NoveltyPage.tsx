@@ -7,6 +7,7 @@ import { RunProgress } from '@/components/RunProgress'
 import { TextArea } from '@/components/TextArea'
 import { Button } from '@/components/ui/button'
 import { noveltyCheck, recorded, type ComparedPaper, type ResultCardData } from '@/lib/api'
+import { app } from '@/lib/app'
 import type { PageProps } from '@/lib/pages'
 import { useRun } from '@/lib/useRun'
 
@@ -98,7 +99,10 @@ export function NoveltyPage({ task, go }: PageProps) {
         className="mt-4 h-11 px-4"
         onClick={() =>
           go('plan', {
-            idea: replicate ? `Replicate the main result of the paper “${paper.title}”. ${sent}` : sent,
+            idea: (replicate
+              ? `Replicate the main result of the paper “${paper.title}”. ${sent}`
+              : sent
+            ).slice(0, app.plan.max_idea_chars),
           })
         }
       >
