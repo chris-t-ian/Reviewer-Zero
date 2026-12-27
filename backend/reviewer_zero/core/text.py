@@ -28,10 +28,10 @@ def clean_text(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
-def clean_input(text: str, max_chars: int, what: str) -> str:
+def clean_input(text: str, max_chars: int, what: str, min_chars: int = 10) -> str:
     clean = clean_text(text)
-    if len(clean) < 10:
-        raise TextError(f"Please describe {what} in at least one sentence.")
+    if len(clean) < min_chars:
+        raise TextError(f"Please describe {what} in at least a few words.")
     if len(clean) > max_chars:
         raise TextError(
             f"This is too long ({len(clean)} characters). The limit is {max_chars} characters."

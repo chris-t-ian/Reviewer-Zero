@@ -56,8 +56,12 @@ class SlidingWindow:
         self._hits.setdefault(key, deque()).append(self._clock())
 
 
-def refuse_if_over(window: SlidingWindow, visitor: str, message: str) -> None:
+def refuse_if_over(
+    window: SlidingWindow, visitor: str, message: str, *, daily: bool = False
+) -> None:
     """429 with a waiting time in words if the visitor has used up this window."""
+    if daily and window.retry_after(visitor):  # visitor keys change at midnight UTC
+        raise HTTPException(429, f"{message} You can go on after midnight UTC.")
     if wait_s := window.retry_after(visitor):
         wait = f"{wait_s} seconds" if wait_s < 90 else f"about {round(wait_s / 60)} minutes"
         raise HTTPException(

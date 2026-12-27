@@ -1,4 +1,4 @@
-"""Admission in two stages: a few uploads at once, then one run at a time with a short queue.
+"""Admission in two stages: a few uploads at once, then a few runs at a time with a short queue.
 
 A slow or stalled upload only holds an upload slot, never the run slot. Each visitor holds at most
 one ticket.
@@ -24,7 +24,8 @@ class Ticket:
 
     @property
     def ahead(self) -> int:
-        return self._gate.line.index(self)
+        """How many checks have to end before this one starts."""
+        return self._gate.line.index(self) - self._gate.running + 1
 
     def join_line(self) -> None:
         """The upload is complete: free its slot and wait for the turn."""
@@ -33,8 +34,7 @@ class Ticket:
             raise Busy
         gate.uploads.remove(self)
         gate.line.append(self)
-        if len(gate.line) == 1:
-            self.turn.set()
+        gate.start_next()
 
     def release(self) -> None:
         """Safe to call at any stage and more than once."""
@@ -43,15 +43,15 @@ class Ticket:
             gate.uploads.remove(self)
         if self in gate.line:
             gate.line.remove(self)
-            if gate.line:
-                gate.line[0].turn.set()
+            gate.start_next()
 
 
 class Gate:
-    """`line[0]` is running, the rest wait in order."""
+    """The first `running` tickets in the line are running, the rest wait in order."""
 
-    def __init__(self, waiting: int, uploads: int) -> None:
-        self.max_line, self._max_uploads = waiting + 1, uploads
+    def __init__(self, waiting: int, uploads: int, running: int = 1) -> None:
+        self.running, self._max_uploads = running, uploads
+        self.max_line = waiting + running
         self.uploads: list[Ticket] = []
         self.line: list[Ticket] = []
 
@@ -63,3 +63,7 @@ class Gate:
         ticket = Ticket(self, visitor)
         self.uploads.append(ticket)
         return ticket
+
+    def start_next(self) -> None:
+        for ticket in self.line[: self.running]:
+            ticket.turn.set()

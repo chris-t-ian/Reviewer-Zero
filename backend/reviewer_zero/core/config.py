@@ -50,6 +50,7 @@ class LLMConfig(_Strict):
 
 class PlanConfig(_Strict):
     max_idea_chars: int
+    max_change_chars: int
     per_day: int
     run_cap_usd: float
     running: int

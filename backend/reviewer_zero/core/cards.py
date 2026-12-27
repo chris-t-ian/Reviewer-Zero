@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from reviewer_zero.checks.plan.model import Plan, PlanCheck
+
 CheckName = Literal["split", "label", "plan", "novelty"]
 Status = Literal["ok", "warning", "fail", "unsure"]
 
@@ -56,7 +58,17 @@ class SnippetEvidence(_Strict):
     snippets: list[Snippet]
 
 
-Evidence = Annotated[ShuffleEvidence | WordEvidence | SnippetEvidence, Field(discriminator="kind")]
+class PlanEvidence(_Strict):
+    """The structured plan. The page draws the diagram from it."""
+
+    kind: Literal["plan"] = "plan"
+    plan: Plan
+    checks: list[PlanCheck]
+
+
+Evidence = Annotated[
+    ShuffleEvidence | WordEvidence | SnippetEvidence | PlanEvidence, Field(discriminator="kind")
+]
 
 
 class NextStep(_Strict):

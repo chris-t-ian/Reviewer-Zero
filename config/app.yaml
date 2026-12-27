@@ -46,6 +46,7 @@ llm:
 
 plan:
   max_idea_chars: 2000
+  max_change_chars: 500
   per_day: 10            # per visitor
   run_cap_usd: 0.03
   running: 3
