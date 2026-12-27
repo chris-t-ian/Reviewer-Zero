@@ -26,7 +26,7 @@ const message = (error: unknown) =>
   error instanceof CheckError ? error.message : 'Something went wrong. Please try again.'
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
 
-export function LabelPage({ task }: PageProps) {
+export function LabelPage({ task, go }: PageProps) {
   const [labels, setLabels] = useState<LabelEntry[] | null>(null)
   const [listError, setListError] = useState('')
   const [cardError, setCardError] = useState('')
@@ -42,8 +42,13 @@ export function LabelPage({ task }: PageProps) {
     setQuery('')
     choose({ id: FUKUSHIMA, auto: true })
   })
+  const showWord = useEffectEvent((word: string) => {
+    setGroup(null)
+    setQuery(word)
+  })
   useEffect(() => {
     if (task?.example) showExample()
+    if (task?.word) showWord(task.word)
   }, [task])
 
   useEffect(() => {
@@ -137,7 +142,12 @@ export function LabelPage({ task }: PageProps) {
             <p className="text-lg">
               Label: <strong>{capital(current.label)}</strong>
             </p>
-            <ResultCard key={card.id} card={card.data} />
+            <ResultCard
+              key={card.id}
+              card={card.data}
+              go={go}
+              facts={{ check: 'label', feature: card.id }}
+            />
           </section>
         )}
         <p className="max-w-prose text-sm text-muted-foreground">

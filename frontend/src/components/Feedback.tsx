@@ -1,5 +1,6 @@
 import { ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useId, useState } from 'react'
+import { TextArea } from '@/components/TextArea'
 import { Button } from '@/components/ui/button'
 import { CheckError, sendComment, sendFeedback, type ResultCardData } from '@/lib/api'
 import { app } from '@/lib/app'
@@ -56,7 +57,7 @@ export function Feedback({ check }: { check: ResultCardData['check'] }) {
           <label htmlFor={id} className="font-semibold">
             Thank you. What should we change? (optional)
           </label>
-          <textarea
+          <TextArea
             id={id}
             autoFocus
             rows={3}
@@ -64,7 +65,6 @@ export function Feedback({ check }: { check: ResultCardData['check'] }) {
             maxLength={app.feedback.max_comment_chars}
             aria-describedby={`${id}-note`}
             onChange={(event) => setComment(event.target.value)}
-            className="mt-2 block w-full rounded-lg border border-input bg-background p-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <p id={`${id}-note`} className="mt-1 text-sm text-muted-foreground">
             We store this comment, so leave out your texts, ideas and name.

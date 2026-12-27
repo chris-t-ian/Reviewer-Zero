@@ -9,16 +9,22 @@ const STEPS: Record<string, string> = {
   design: 'Designing the experiment',
   checks: 'Checking the plan',
   repair: 'Repairing what the checks found',
+  queries: 'Writing search queries',
+  search: 'Searching arXiv and OpenAlex. arXiv allows one search every 3 seconds',
+  pick: 'Picking the closest papers',
+  read: 'Reading the closest papers',
+  judge: 'Comparing them with your idea',
 }
 
 interface Props {
   event: CheckEvent | null
   begin: string // shown until the first event arrives
   onStop: () => void
+  queries?: string[]
 }
 
 /** What the check is doing right now, from the latest event. */
-export function RunProgress({ event, begin, onStop }: Props) {
+export function RunProgress({ event, begin, onStop, queries = [] }: Props) {
   const box = useRef<HTMLDivElement>(null)
   // The button that started the check is disabled now, so take over its keyboard focus.
   useEffect(() => box.current?.focus(), [])
@@ -32,7 +38,7 @@ export function RunProgress({ event, begin, onStop }: Props) {
         ? 'One other check has to end first'
         : `${event.ahead} other checks have to end first`
   } else if (event?.type === 'progress') {
-    step = 'Repeating the check with shuffled labels'
+    step = STEPS[event.id] ?? begin
     count = `${event.done} of ${event.total}`
     percent = (event.done / event.total) * 100
   } else if (event?.type === 'step') {
@@ -52,6 +58,16 @@ export function RunProgress({ event, begin, onStop }: Props) {
         <span className="text-muted-foreground tabular-nums">{count}</span>
       </p>
       <Progress value={percent} aria-label="Progress of the check" />
+      {queries.length > 0 && (
+        <div className="text-sm">
+          <p className="font-medium">Search queries</p>
+          <ul className="m-0 mt-1 list-none p-0 text-muted-foreground sm:columns-2">
+            {queries.map((query) => (
+              <li key={query}>{query}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Button type="button" variant="outline" onClick={onStop} className="h-11 px-4">
         Stop
       </Button>

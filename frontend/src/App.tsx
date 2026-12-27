@@ -3,10 +3,12 @@ import { app } from '@/lib/app'
 import type { PageName, Task } from '@/lib/pages'
 import { HomePage } from '@/pages/HomePage'
 import { LabelPage } from '@/pages/LabelPage'
+import { NoveltyPage } from '@/pages/NoveltyPage'
 import { PlanPage } from '@/pages/PlanPage'
 import { SplitPage } from '@/pages/SplitPage'
 
 const PAGES = [
+  { key: 'novelty', name: 'Prior work', page: NoveltyPage },
   { key: 'plan', name: 'Plan', page: PlanPage },
   { key: 'split', name: 'Test data', page: SplitPage },
   { key: 'label', name: 'Feature labels', page: LabelPage },
@@ -41,7 +43,7 @@ export default function App() {
         <a href="#/" className="py-1 font-semibold underline-offset-8 hover:underline">
           {app.name} <span className="font-normal text-muted-foreground">{app.subtitle}</span>
         </a>
-        <nav aria-label="Checks" className="flex gap-5">
+        <nav aria-label="Checks" className="flex flex-wrap gap-x-5">
           {PAGES.map((p) => (
             <a
               key={p.key}

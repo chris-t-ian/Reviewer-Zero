@@ -34,11 +34,38 @@ export interface PlanCheck {
   message: string
 }
 
+export interface ComparedPaper {
+  title: string
+  year: number | null
+  authors: string
+  url: string
+  full_text: boolean
+  points: { name: string; same: boolean; text: string }[]
+  open: string
+  quotes: { section: string; text: string }[]
+}
+
+export type CheckName = 'split' | 'label' | 'plan' | 'novelty'
+
+/** What the chat may know about a result. For a split these are numbers only. */
+export type Facts =
+  | { check: 'split'; status: Status; auc: string; p: string; members: number; nonmembers: number }
+  | { check: 'label'; feature: number }
+  | { check: 'plan'; plan: Plan }
+  | { check: 'novelty'; status: Status; idea: string; papers: ComparedPaper[] }
+
+export interface ChatMessage {
+  role: 'visitor' | 'assistant'
+  text: string
+}
+
 export type Evidence =
   | { kind: 'shuffles'; real: number; as_high: number; shuffled: number[] }
   | { kind: 'words'; words: TellingWord[] }
   | { kind: 'snippets'; word: string; snippets: Snippet[] }
   | { kind: 'plan'; plan: Plan; checks: PlanCheck[] }
+  | { kind: 'papers'; papers: ComparedPaper[] }
+  | { kind: 'queries'; queries: string[] }
 
 export interface LabelEntry {
   id: number
@@ -49,7 +76,7 @@ export interface LabelEntry {
 
 /** Mirrors backend/reviewer_zero/core/cards.py */
 export interface ResultCardData {
-  check: 'split' | 'label' | 'plan' | 'novelty'
+  check: CheckName
   status: Status
   verdict: string
   detail: string
@@ -64,6 +91,7 @@ export type CheckEvent =
   | { type: 'queued'; ahead: number }
   | { type: 'step'; id: string; name?: string; state: 'running' | 'done' }
   | { type: 'progress'; id: string; done: number; total: number }
+  | { type: 'queries'; queries: string[] }
   | { type: 'alive' }
   | { type: 'error'; message: string }
   | { type: 'result'; card: ResultCardData }
@@ -132,7 +160,22 @@ export const planCheck =
       headers: { 'Content-Type': 'application/json' },
     })
 
-export const recordedPlan = () => json<ResultCardData>('/examples/plan.json')
+/** With `queries`, the search uses them instead of writing its own. */
+export const noveltyCheck =
+  (request: { idea: string; queries?: string[] }): RunCheck =>
+  (onEvent, signal) =>
+    stream('/api/novelty', onEvent, signal, {
+      body: JSON.stringify(request),
+      headers: { 'Content-Type': 'application/json' },
+    })
+
+export const recorded = (name: 'plan' | 'novelty') => () =>
+  json<ResultCardData>(`/examples/${name}.json`)
+
+export const pickCheck = (text: string) =>
+  post<{ check: CheckName; word: string }>('/api/route', { text })
+export const askChat = (about: Facts, messages: ChatMessage[]) =>
+  post<{ answer: string; next: CheckName | 'none' }>('/api/chat', { about, messages })
 
 async function stream(
   url: string,

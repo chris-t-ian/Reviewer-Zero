@@ -4,7 +4,13 @@ import { PageHeader } from '@/components/PageHeader'
 import { ResultCard } from '@/components/ResultCard'
 import { RunProgress } from '@/components/RunProgress'
 import { UploadForm } from '@/components/UploadForm'
-import { CheckError, splitCheck, type RunCheck } from '@/lib/api'
+import {
+  CheckError,
+  splitCheck,
+  type Facts,
+  type ResultCardData,
+  type RunCheck,
+} from '@/lib/api'
 import type { PageProps } from '@/lib/pages'
 import { useRun } from '@/lib/useRun'
 
@@ -14,9 +20,23 @@ const example: RunCheck = async (onEvent, signal) => {
   return splitCheck(await response.blob(), { text: '', member: '' })(onEvent, signal)
 }
 
-export function SplitPage({ task }: PageProps) {
+/** Only the numbers leave the page again. The words on the card do not. */
+function facts(card: ResultCardData): Facts {
+  const value = (label: string) => card.numbers.find((n) => n.label === label)?.value ?? ''
+  const [members, nonmembers] = value('Texts checked').split(' + ').map(Number)
+  return {
+    check: 'split',
+    status: card.status,
+    auc: value('AUC'),
+    p: value('p-value'),
+    members,
+    nonmembers,
+  }
+}
+
+export function SplitPage({ task, go }: PageProps) {
   const { run, start, stop } = useRun()
-  const begin = useEffectEvent(() => start(example, true))
+  const begin = useEffectEvent(() => start(example, { example: true }))
   useEffect(() => {
     if (task?.example) begin()
   }, [task])
@@ -31,12 +51,12 @@ export function SplitPage({ task }: PageProps) {
         <UploadForm
           busy={run.state === 'running'}
           onCheck={(file, columns) => start(splitCheck(file, columns))}
-          onExample={() => start(example, true)}
+          onExample={() => start(example, { example: true })}
         />
         {run.state === 'running' && (
           <RunProgress event={run.event} begin="Uploading and reading your file" onStop={stop} />
         )}
-        {run.state === 'failed' && <ErrorNote>{run.message}</ErrorNote>}
+        {run.state === 'failed' && <ErrorNote takeFocus>{run.message}</ErrorNote>}
         {run.state === 'done' && (
           <section aria-label="Result" className="space-y-3">
             {run.example && (
@@ -53,7 +73,7 @@ export function SplitPage({ task }: PageProps) {
                 .
               </p>
             )}
-            <ResultCard card={run.card} takeFocus />
+            <ResultCard card={run.card} takeFocus go={go} facts={facts(run.card)} />
           </section>
         )}
       </div>

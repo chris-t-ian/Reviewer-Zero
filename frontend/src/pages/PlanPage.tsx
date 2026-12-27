@@ -4,35 +4,47 @@ import { IdeaForm } from '@/components/IdeaForm'
 import { PageHeader } from '@/components/PageHeader'
 import { ResultCard } from '@/components/ResultCard'
 import { RunProgress } from '@/components/RunProgress'
+import { TextArea } from '@/components/TextArea'
 import { Button } from '@/components/ui/button'
-import { planCheck, recordedPlan, type Plan, type ResultCardData } from '@/lib/api'
+import { planCheck, recorded, type Plan, type ResultCardData } from '@/lib/api'
 import { app } from '@/lib/app'
 import type { PageProps } from '@/lib/pages'
 import { useRun } from '@/lib/useRun'
 
-function ChangePlan({ onChange }: { onChange: (change: string) => void }) {
+const planOf = (card: ResultCardData) =>
+  card.evidence.find((e) => e.kind === 'plan')?.plan as Plan
+
+interface ChangeProps {
+  change: string
+  onType: (change: string) => void
+  onSend: () => void
+}
+
+function ChangePlan({ change, onType, onSend }: ChangeProps) {
   const id = useId()
-  const [change, setChange] = useState('')
   return (
     <form
       className="border-t p-5 sm:p-7"
       onSubmit={(event) => {
         event.preventDefault()
-        if (change.trim()) onChange(change)
+        if (change.trim()) onSend()
       }}
     >
       <label htmlFor={id} className="font-semibold">
         What should change?
       </label>
-      <textarea
+      <TextArea
         id={id}
         rows={2}
         value={change}
         maxLength={app.plan.max_change_chars}
         placeholder="For example: I only have one GPU, use a smaller model."
-        onChange={(event) => setChange(event.target.value)}
-        className="mt-2 block w-full rounded-lg border border-input bg-background p-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        onChange={(event) => onType(event.target.value)}
+        aria-describedby={`${id}-note`}
       />
+      <p id={`${id}-note`} className="mt-2 text-sm text-muted-foreground">
+        This text and the plan go to the same language model as your idea. We do not store them.
+      </p>
       <Button type="submit" variant="outline" disabled={!change.trim()} className="mt-3 h-11 px-4">
         Change the plan
       </Button>
@@ -45,15 +57,18 @@ export function PlanPage({ task, go }: PageProps) {
   const [idea, setIdea] = useState('')
   const [sent, setSent] = useState('') // the idea behind the plan on screen
 
+  const [change, setChange] = useState('')
+
   function send(text: string) {
     setIdea(text)
     setSent(text)
     void start(planCheck({ idea: text }))
   }
-  const example = () => start(recordedPlan, true)
-  function change(card: ResultCardData, text: string) {
-    const previous = card.evidence.find((e) => e.kind === 'plan')?.plan as Plan
-    void start(planCheck({ idea: sent || previous.question, change: text, previous }))
+  const example = () => start(recorded('plan'), { example: true })
+  async function sendChange(card: ResultCardData) {
+    const previous = planOf(card)
+    const check = planCheck({ idea: sent || previous.question, change, previous })
+    if (await start(check, { keep: true })) setChange('')
   }
 
   const begin = useEffectEvent(() => {
@@ -96,7 +111,7 @@ export function PlanPage({ task, go }: PageProps) {
         {run.state === 'running' && (
           <RunProgress event={run.event} begin="Sending your idea" onStop={stop} />
         )}
-        {run.state === 'failed' && <ErrorNote>{run.message}</ErrorNote>}
+        {run.state === 'failed' && <ErrorNote takeFocus>{run.message}</ErrorNote>}
         {run.state === 'done' && (
           <section aria-label="Result" className="space-y-3">
             {run.example && (
@@ -104,16 +119,25 @@ export function PlanPage({ task, go }: PageProps) {
                 Example: a plan this app made earlier, saved so that you can see it at once.
               </p>
             )}
+            {run.error && (
+              <ErrorNote takeFocus>{`${run.error} Your plan has not changed.`}</ErrorNote>
+            )}
             <ResultCard
               card={run.card}
-              takeFocus
+              takeFocus={!run.error}
+              go={go}
+              facts={{ check: 'plan', plan: planOf(run.card) }}
               nextButton={
                 <Button className="mt-4 h-11 px-4" onClick={() => go('split')}>
                   Check my split now
                 </Button>
               }
             >
-              <ChangePlan onChange={(text) => change(run.card, text)} />
+              <ChangePlan
+                change={change}
+                onType={setChange}
+                onSend={() => void sendChange(run.card)}
+              />
             </ResultCard>
           </section>
         )}

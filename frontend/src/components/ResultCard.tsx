@@ -1,13 +1,16 @@
 import { CircleCheck, CircleHelp, CircleX, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { ChatPanel } from '@/components/ChatPanel'
 import { CopyButton } from '@/components/CopyButton'
 import { Feedback } from '@/components/Feedback'
+import { PapersView } from '@/components/PapersView'
 import { PlanView } from '@/components/PlanView'
 import { ShufflePlot } from '@/components/ShufflePlot'
 import { Snippets } from '@/components/Snippets'
 import { TellingWords } from '@/components/TellingWords'
 import { Card } from '@/components/ui/card'
-import type { Evidence, ResultCardData, Status } from '@/lib/api'
+import type { Evidence, Facts, ResultCardData, Status } from '@/lib/api'
+import type { PageProps } from '@/lib/pages'
 
 const LOOK: Record<Status, { icon: typeof CircleX; tone: string }> = {
   ok: { icon: CircleCheck, tone: 'bg-ok-soft text-ok' },
@@ -18,7 +21,7 @@ const LOOK: Record<Status, { icon: typeof CircleX; tone: string }> = {
 const USUAL = { ok: 'Passed', warning: 'Take care', fail: 'Failed', unsure: 'Not sure' }
 const BADGE: Record<ResultCardData['check'], Record<Status, string>> = {
   split: USUAL,
-  novelty: USUAL,
+  novelty: { ok: 'Nothing found', warning: 'Partly done', fail: 'Already done', unsure: 'Not sure' },
   label: { ok: 'Holds', warning: 'Only when strong', fail: 'Wrong', unsure: 'Unclear' },
   plan: { ...USUAL, ok: 'Checks passed', fail: 'Has a gap' },
 }
@@ -33,6 +36,10 @@ function EvidenceBlock({ item }: { item: Evidence }) {
       return <Snippets word={item.word} snippets={item.snippets} />
     case 'plan':
       return <PlanView plan={item.plan} checks={item.checks} />
+    case 'papers':
+      return <PapersView papers={item.papers} />
+    case 'queries':
+      return null // shown by the page, which lets the visitor edit them
   }
 }
 
@@ -41,10 +48,12 @@ interface Props {
   takeFocus?: boolean
   nextButton?: ReactNode
   children?: ReactNode // what else the visitor can do with this result
+  facts: Facts
+  go: PageProps['go']
 }
 
 /** One layout for every check: verdict, numbers, evidence, next step. */
-export function ResultCard({ card, takeFocus, nextButton, children }: Props) {
+export function ResultCard({ card, takeFocus, nextButton, children, facts, go }: Props) {
   const { icon: Icon, tone } = LOOK[card.status]
   const heading = useRef<HTMLHeadingElement>(null)
   // After a long check, bring the visitor to the result.
@@ -81,7 +90,7 @@ export function ResultCard({ card, takeFocus, nextButton, children }: Props) {
         </dl>
       )}
 
-      {card.evidence.map((item) => (
+      {card.evidence.filter((item) => item.kind !== 'queries').map((item) => (
         <div key={item.kind} className="border-b p-5 last:border-b-0 sm:p-7">
           <EvidenceBlock item={item} />
         </div>
@@ -117,6 +126,7 @@ export function ResultCard({ card, takeFocus, nextButton, children }: Props) {
           <CopyButton text={card.copy_text} label="Copy paragraph" />
         </div>
       )}
+      <ChatPanel facts={facts} go={go} />
       <Feedback check={card.check} />
     </Card>
   )

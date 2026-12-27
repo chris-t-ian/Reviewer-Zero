@@ -1,10 +1,18 @@
 import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
+import { ErrorNote } from '@/components/ErrorNote'
 import { IdeaForm } from '@/components/IdeaForm'
+import { CheckError, pickCheck } from '@/lib/api'
 import { app } from '@/lib/app'
 import type { PageName, PageProps } from '@/lib/pages'
 
 const EXAMPLES: { page: PageName; title: string; text: string; action: string }[] = [
+  {
+    page: 'novelty',
+    title: 'Has this been done?',
+    text: 'A verdict with checked quotes from the closest papers, or an honest “not sure”.',
+    action: 'See an example search',
+  },
   {
     page: 'plan',
     title: 'How would I test this?',
@@ -27,6 +35,22 @@ const EXAMPLES: { page: PageName; title: string; text: string; action: string }[
 
 export function HomePage({ go }: Pick<PageProps, 'go'>) {
   const [idea, setIdea] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function send() {
+    setBusy(true)
+    setError('')
+    try {
+      const { check, word } = await pickCheck(idea)
+      if (check === 'label') go('label', { word })
+      else go(check, check === 'split' ? undefined : { idea })
+    } catch (e) {
+      setError(e instanceof CheckError ? e.message : 'Something went wrong. Please try again.')
+    }
+    setBusy(false)
+  }
+
   return (
     <>
       <h1 className="mb-8 font-heading text-4xl leading-[1.05] text-balance sm:text-6xl">
@@ -34,13 +58,23 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
       </h1>
       <IdeaForm
         label="What do you want to find out?"
-        button="Plan my experiment"
+        button="Start"
         value={idea}
+        busy={busy}
+        searches
         onChange={setIdea}
-        onSend={() => go('plan', { idea })}
+        onSend={send}
       />
-      <h2 className="mt-14 mb-4 font-semibold">Or try an example</h2>
-      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-3">
+      {error && (
+        <div className="mt-4">
+          <ErrorNote>{`${error} You can also open a check from the menu above.`}</ErrorNote>
+        </div>
+      )}
+      <p role="status" className="mt-3 text-sm">
+        {busy && 'Choosing the right check…'}
+      </p>
+      <h2 className="mt-10 mb-4 font-semibold">Or try an example</h2>
+      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
         {EXAMPLES.map(({ page, title, text, action }) => (
           <li key={page}>
             <button
