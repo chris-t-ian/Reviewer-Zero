@@ -1,8 +1,9 @@
 """Development helper: how well do search variants find the expected papers? Dev and test ideas.
 
-Usage: uv run --env-file .env python evals/try_search.py cache.json [id ...]
+Usage: uv run --env-file .env python evals/try_search.py cache.json [--dev] [id ...]
 """
 
+import hashlib
 import json
 import os
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 import httpx
 import yaml
 from reviewer_zero.checks.novelty import search as S
-from reviewer_zero.checks.novelty.steps import pick_papers, write_queries
+from reviewer_zero.checks.novelty.steps import pick_papers, prompt, write_queries
 from reviewer_zero.core.config import ROOT, get_config
 from reviewer_zero.core.llm import LLMClient, RunBudget
 from reviewer_zero.core.store import Store
@@ -21,9 +22,11 @@ from reviewer_zero.core.store import Store
 cache = Path(sys.argv[1])
 IDEAS = ROOT / "reference/planner/benchmarks/novelty"
 known = json.loads(cache.read_text()) if cache.exists() else {}
-items = [i for f in ("dev", "test")
+files = ("dev",) if "--dev" in sys.argv else ("dev", "test")
+only = [a for a in sys.argv[2:] if a != "--dev"]
+items = [i for f in files
          for i in yaml.safe_load((IDEAS / f"{f}.yaml").read_text())
-         if i["expected_ids"] and (len(sys.argv) < 3 or i["id"] in sys.argv[2:])]  # fmt: skip
+         if i["expected_ids"] and (not only or i["id"] in only)]  # fmt: skip
 llm = LLMClient(get_config().llm, Store(Path(tempfile.mkdtemp()) / "e.sqlite3"))
 http = httpx.Client(timeout=30, follow_redirects=True)
 pace = S.ArxivPace()
@@ -35,11 +38,7 @@ def ask(kind, query):
     key = f"{kind}|{query}"
     if key not in known:
         try:
-            if kind == "alex":
-                found = alex.search(query)
-            else:
-                words = S.terms(query, common=kind == "and")
-                found = arxiv._ask(words, "AND" if kind == "and" else "OR") if words else []
+            found = (alex if kind == "alex" else arxiv).search(query)
         except S.SearchError as exc:
             print("failed", kind, exc)
             return []
@@ -49,15 +48,18 @@ def ask(kind, query):
     return [S.Paper(tuple(r[0]), r[1], r[2], r[3], tuple(r[4]), r[5]) for r in known[key]]
 
 
+VERSION = hashlib.sha256(prompt("queries").encode()).hexdigest()[:8]
+
+
 def queries(item):
-    if (key := f"queries|{item['id']}") not in known:
+    if (key := f"queries|{VERSION}|{item['id']}") not in known:
         known[key] = write_queries(llm, RunBudget(1), item["idea"])
     return known[key]
 
 
 with ThreadPoolExecutor(8) as pool:
     asked = list(pool.map(queries, items))
-    jobs = [(k, q) for qs in asked for q in qs for k in ("alex", "and", "or")]
+    jobs = [(k, q) for qs in asked for q in qs for k in ("alex", "and")]
     list(pool.map(lambda j: ask(*j), jobs))
 cache.write_text(json.dumps(known))
 
@@ -66,16 +68,15 @@ def rank(papers, wanted):
     return next((i for i, p in enumerate(papers, 1) if wanted & set(p.ids)), 0)
 
 
-names = ("alex", "and", "or", "and>or", "alex+and", "alex+or", "alex+and>or", "size", "picked")
+names = ("alex", "and", "alex+and", "size", "picked")
 print(f"{'':9s}" + "".join(f"{n:>13s}" for n in names))
 
 
 def row(pair):
     item, qs = pair
     wanted = set(item["expected_ids"])
-    got = {k: [ask(k, q) for q in qs] for k in ("alex", "and", "or")}
-    got["and>or"] = [a or o for a, o in zip(got["and"], got["or"], strict=True)]
-    sets = [got[n] if n in got else got["alex"] + got[n.split("+")[1]] for n in names[:7]]
+    got = {k: [ask(k, q) for q in qs] for k in ("alex", "and")}
+    sets = [got["alex"], got["and"], got["and"] + got["alex"]]
     ranks = [rank(S.merge(s), wanted) for s in sets]
     pool = S.merge(sets[-1])
     picked = pick_papers(llm, RunBudget(1), item["idea"], pool)

@@ -3,6 +3,7 @@ checks, change verdicts or see split texts."""
 
 from __future__ import annotations
 
+import re
 from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
@@ -118,6 +119,7 @@ def reply(
     answer = llm.structured(
         "main", Answer, _prompt("chat"), "\n\n".join(parts), budget, max_tokens=600
     )
+    answer.answer = re.sub(r"\s*\bnext:\s*\w+\.?\s*$", "", answer.answer, flags=re.I)
     if answer.next == facts.check:
         answer.next = "none"
     return answer

@@ -15,7 +15,7 @@ Rules:
 - You never see uploaded texts or the words that give a split away. If the visitor asks about them,
   say that they are only shown on the card, on purpose.
 - next: if another check would help with exactly this question, name it. Otherwise "none". Never
-  name the check that this result is from.
+  name the check that this result is from. It is a separate field: do not mention it in the answer.
 
 Notes on the checks:
 - split: trains a text classifier (TF-IDF words, ridge) to tell members from non-members without any
@@ -23,7 +23,8 @@ Notes on the checks:
   reach the same AUC. Failed: p at most 0.05 and AUC at least 0.60. An attack on this data can then
   score well without detecting membership, so its result means little on its own. Remedies: draw
   members and non-members from one source by random assignment, match date, source and length, or
-  report this AUC as a baseline next to the attack. A passed check does not prove that the split is
+  report this AUC as a baseline next to the attack. The check does not show why the groups differ,
+  so do not say how the split was made. A passed check does not prove that the split is
   fair: it only looks at words.
 - label: a lookup of finished checks of GPT-2 small feature labels. It compares how often the word
   is near the peak when the feature fires strongly and weakly.
