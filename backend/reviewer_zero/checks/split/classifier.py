@@ -7,11 +7,9 @@ AUC, judged against the AUCs of the same texts with shuffled labels. No LLM is i
 from __future__ import annotations
 
 import os
-import resource
 import threading
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
-from contextlib import suppress
 from dataclasses import dataclass, field
 from multiprocessing import get_context
 
@@ -23,6 +21,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 from reviewer_zero.core.events import EventSink, NullSink
+from reviewer_zero.core.logs import no_core_dumps
 
 CHUNK = 10
 
@@ -39,6 +38,7 @@ class NoWordsError(ValueError):
 class SplitResult:
     auc: float
     p: float
+    as_high: int  # shuffled labellings with an AUC at least as high
     shuffled: list[float] = field(repr=False)
     n_members: int
     n_nonmembers: int
@@ -54,11 +54,6 @@ def cv_auc(x: csr_matrix, y: np.ndarray, seed: int) -> float:
 
 def shuffled_aucs(x: csr_matrix, labels: list[np.ndarray], seeds: list[int]) -> list[float]:
     return [cv_auc(x, y, k) for y, k in zip(labels, seeds, strict=True)]
-
-
-def _init_worker() -> None:
-    with suppress(ValueError, OSError):
-        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))  # no memory dumps on disk
 
 
 def _ready() -> bool:
@@ -78,7 +73,7 @@ class ShufflePool:
         for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
             os.environ[name] = "1"
         return ProcessPoolExecutor(
-            self.workers, mp_context=get_context("spawn"), initializer=_init_worker
+            self.workers, mp_context=get_context("spawn"), initializer=no_core_dumps
         )
 
     def warm_up(self) -> None:
@@ -92,13 +87,31 @@ class ShufflePool:
         sink: EventSink,
         cancelled: threading.Event,
     ) -> np.ndarray:
+        pool = self._pool
+        try:
+            return self._run(pool, x, labels, sink, cancelled)
+        except BrokenProcessPool:  # a worker died, perhaps long ago: start again once
+            with self._lock:
+                if self._pool is pool:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    self._pool = self._new()
+            return self._run(self._pool, x, labels, sink, cancelled)
+
+    @staticmethod
+    def _run(
+        pool: ProcessPoolExecutor,
+        x: csr_matrix,
+        labels: list[np.ndarray],
+        sink: EventSink,
+        cancelled: threading.Event,
+    ) -> np.ndarray:
         out = np.empty(len(labels))
         jobs: dict[Future[list[float]], list[int]] = {}
         done = 0
         try:
             for start in range(0, len(labels), CHUNK):
                 seeds = list(range(start, min(start + CHUNK, len(labels))))
-                future = self._pool.submit(shuffled_aucs, x, [labels[k] for k in seeds], seeds)
+                future = pool.submit(shuffled_aucs, x, [labels[k] for k in seeds], seeds)
                 jobs[future] = seeds
             pending = set(jobs)
             while pending:
@@ -110,18 +123,14 @@ class ShufflePool:
                     sink.step_progress("shuffles", done, len(labels))
                 if cancelled.is_set():
                     raise CheckCancelled
-        except BrokenProcessPool:
-            with self._lock:
-                self._pool.shutdown(wait=False, cancel_futures=True)
-                self._pool = self._new()
-            raise
         finally:
             for future in jobs:
                 future.cancel()
         return out
 
     def close(self) -> None:
-        self._pool.shutdown(wait=False, cancel_futures=True)
+        # Waits for the shuffles in progress (seconds), or the workers outlive the server.
+        self._pool.shutdown(wait=True, cancel_futures=True)
 
 
 def check_split(
@@ -150,10 +159,11 @@ def check_split(
     rng = np.random.default_rng(0)
     shuffled = pool.run(x, [rng.permutation(y) for _ in range(shuffles)], sink, cancelled)
     sink.step_finished("shuffles")
-    p = float((1 + (shuffled >= real).sum()) / (shuffles + 1))
+    as_high = int((shuffled >= real).sum())
     return SplitResult(
         auc=real,
-        p=p,
+        p=(1 + as_high) / (shuffles + 1),
+        as_high=as_high,
         shuffled=[float(v) for v in shuffled],
         n_members=len(members),
         n_nonmembers=len(nonmembers),

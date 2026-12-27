@@ -7,7 +7,7 @@ export interface ResultCardData {
   verdict: string
   detail: string
   numbers: { label: string; value: string; note: string | null }[]
-  evidence: { kind: 'shuffles'; real: number; shuffled: number[] }[]
+  evidence: { kind: 'shuffles'; real: number; as_high: number; shuffled: number[] }[]
   warnings: string[]
   next_step: { title: string; text: string }
   copy_text: string | null

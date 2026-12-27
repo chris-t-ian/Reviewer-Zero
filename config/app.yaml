@@ -15,3 +15,5 @@ split:
   upload_timeout_s: 120
   per_hour: 10           # per visitor
   waiting: 5             # queued checks; one runs at a time
+  uploads: 3             # files being uploaded at once (memory)
+  uploads_per_hour: 40   # per visitor, including files that are rejected

@@ -46,7 +46,7 @@ export function ResultCard({ card }: { card: ResultCardData }) {
 
       {card.evidence.map((item) => (
         <div key={item.kind} className="p-5 sm:p-7">
-          <ShufflePlot real={item.real} shuffled={item.shuffled} />
+          <ShufflePlot real={item.real} asHigh={item.as_high} shuffled={item.shuffled} />
         </div>
       ))}
 

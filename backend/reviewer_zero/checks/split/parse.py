@@ -33,7 +33,8 @@ NO = {
     "non-members",
     "out",
 }
-MAX_COLUMNS_SHOWN = 8
+MAX_LINE_CHARS = 2_000_000  # of JSON; crafted longer lines unpack to a multiple of their size
+MAX_COLUMNS = 1000
 
 
 class UploadError(ValueError):
@@ -47,6 +48,8 @@ class Split:
     n_members_total: int
     n_nonmembers_total: int
     n_empty: int
+    n_repeated: int  # extra copies left out
+    n_in_both: int  # distinct texts found among members and non-members
     n_cut: int  # texts longer than the character limit
 
 
@@ -66,6 +69,7 @@ def parse_split(
     rows = _jsonl_rows(content) if content.lstrip()[:1] == "{" else _csv_rows(content)
 
     groups: tuple[list[str], list[str]] = ([], [])
+    order: list[bool] = []  # member flag of every kept row, in file order
     n_empty = 0
     text_key = member_key = None
     for number, row in rows:
@@ -80,13 +84,17 @@ def parse_split(
             continue
         if not isinstance(text, str):
             raise UploadError(f"Row {number}: the text column does not contain text.")
-        groups[_is_member(member, number)].append(text)
+        flag = _is_member(member, number)
+        groups[flag].append(text)
+        order.append(flag)
 
-    nonmembers, members = groups
+    n_in_both = len(set(groups[0]) & set(groups[1]))
+    n_read = len(groups[0]) + len(groups[1])
+    nonmembers, members = _without_copies(groups, order)
     low = min(len(members), len(nonmembers))
     if low < cfg.min_per_group:
         raise UploadError(
-            f"Found {len(members)} members and {len(nonmembers)} non-members. "
+            f"Found {len(members)} different members and {len(nonmembers)} different non-members. "
             f"The check needs at least {cfg.min_per_group} texts in each group."
         )
     totals = len(members), len(nonmembers)
@@ -99,8 +107,29 @@ def parse_split(
         n_members_total=totals[0],
         n_nonmembers_total=totals[1],
         n_empty=n_empty,
+        n_repeated=n_read - sum(totals),
+        n_in_both=n_in_both,
         n_cut=n_cut,
     )
+
+
+def _without_copies(
+    groups: tuple[list[str], list[str]], order: list[bool]
+) -> tuple[list[str], list[str]]:
+    """Keeps the first copy of every text, in whichever group it comes first.
+
+    A copy in the training and the test part of a fold would be recognised, not classified. The
+    rule ignores the labels apart from file order, so it cannot create a difference itself.
+    """
+    seen: set[str] = set()
+    out: tuple[list[str], list[str]] = ([], [])
+    rows = (iter(groups[0]), iter(groups[1]))
+    for flag in order:
+        text = next(rows[flag])
+        if text not in seen:
+            seen.add(text)
+            out[flag].append(text)
+    return out
 
 
 def _sample(texts: list[str], cap: int, rng: np.random.Generator) -> list[str]:
@@ -114,6 +143,8 @@ def _jsonl_rows(content: str) -> Iterator[tuple[int, dict]]:
     for number, line in enumerate(content.split("\n"), 1):
         if not line.strip():
             continue
+        if len(line) > MAX_LINE_CHARS:
+            raise UploadError(f"Line {number} is longer than {MAX_LINE_CHARS:,} characters.")
         try:
             row = json.loads(line)
         except (ValueError, RecursionError):
@@ -127,6 +158,8 @@ def _csv_rows(content: str) -> Iterator[tuple[int, dict]]:
     csv.field_size_limit(10_000_000)
     head = content.split("\n", 1)[0]
     delimiter = max(",;\t", key=head.count)
+    if head.count(delimiter) >= MAX_COLUMNS:
+        raise UploadError(f"The file has more than {MAX_COLUMNS} columns.")
     reader = csv.reader(io.StringIO(content, newline=""), delimiter=delimiter, strict=True)
     try:
         header = [h.strip() for h in next(reader)]

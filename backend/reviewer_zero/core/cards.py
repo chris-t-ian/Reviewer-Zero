@@ -25,6 +25,7 @@ class ShuffleEvidence(_Strict):
 
     kind: Literal["shuffles"] = "shuffles"
     real: float
+    as_high: int  # shuffled labellings with an AUC at least as high as the real one
     shuffled: list[float]
 
 

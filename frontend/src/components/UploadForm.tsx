@@ -56,6 +56,8 @@ export function UploadForm({ busy, onCheck, onExample }: Props) {
             disabled={busy}
             aria-describedby={`${id}-format`}
             className="sr-only"
+            // Choosing a corrected file with the same name must count as a change.
+            onClick={(event) => (event.currentTarget.value = '')}
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           />
           {file ? (

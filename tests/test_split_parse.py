@@ -48,6 +48,19 @@ def test_empty_texts_are_skipped():
     assert parse_split(to_csv([*A, " ", ""], B), CFG).n_empty == 2
 
 
+def test_copies_are_left_out_and_counted():
+    s = parse_split(to_csv([*A, *A, B[0]], [*B, B[1]]), CFG)
+    assert (s.members, s.nonmembers) == ([*A, B[0]], B[1:])
+    assert (s.n_repeated, s.n_in_both) == (len(A) + 2, 1)
+
+
+def test_crafted_lines_are_refused_before_they_are_unpacked():
+    with pytest.raises(UploadError, match="Line 1 is longer"):
+        parse_split(b'{"a":[' + b"[]," * 1_000_000 + b"[]]}", CFG)
+    with pytest.raises(UploadError, match="more than 1000 columns"):
+        parse_split(b"a," * 1_000_000 + b"\n", CFG)
+
+
 MARK = "SECRETMARKER"
 
 

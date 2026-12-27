@@ -61,6 +61,8 @@ class TicketedStream(StreamingResponse):
 
         def ended(done: asyncio.Task[ResultCard]) -> None:
             _running.discard(done)
+            if not done.cancelled():
+                done.exception()  # mark as seen, or asyncio logs it once the visitor has left
             ticket.release()
             queue.put_nowait({"type": "end"})
 
@@ -82,8 +84,6 @@ class TicketedStream(StreamingResponse):
                 yield _line({"type": "result", "card": task.result().model_dump(mode="json")})
         finally:
             cancelled.set()  # visitor gone: the remaining shuffles are not run
-            if task.done() and not task.cancelled():
-                task.exception()  # mark as seen, or asyncio would log it
 
 
 def _line(event: dict[str, Any]) -> bytes:

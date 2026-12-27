@@ -25,6 +25,8 @@ from reviewer_zero.core.events import EventSink
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+_FULL = "Too many checks are waiting. Try again in a minute."
+
 
 async def _read_body(request: Request, max_bytes: int, timeout_s: float) -> bytes:
     too_big = HTTPException(413, f"The file is larger than {max_bytes // 1_000_000} MB.")
@@ -56,21 +58,26 @@ async def split(request: Request) -> TicketedStream:
     state = request.app.state
     cfg = state.config.split
     visitor = state.visitors.key(request)
-    if wait_s := state.split_window.retry_after(visitor):
-        minutes = max(1, round(wait_s / 60))
-        raise HTTPException(
-            429,
-            f"You have used your {cfg.per_hour} checks for this hour. "
-            f"Try again in about {minutes} min.",
-            headers={"Retry-After": str(wait_s)},
-        )
+    for window, used in (
+        (state.split_window, f"You have used your {cfg.per_hour} checks for this hour."),
+        (state.upload_window, "You have uploaded too many files this hour."),
+    ):
+        if wait_s := window.retry_after(visitor):
+            raise HTTPException(
+                429,
+                f"{used} Try again in about {max(1, round(wait_s / 60))} min.",
+                headers={"Retry-After": str(wait_s)},
+            )
     try:
         ticket = state.split_gate.enter(visitor)
     except AlreadyRunning:
-        raise HTTPException(429, "You already have a check running. Wait for its result.") from None
+        raise HTTPException(
+            429, "Your last check is still running or stopping. Try again in a few seconds."
+        ) from None
     except Busy:
-        raise HTTPException(503, "Too many checks are waiting. Try again in a minute.") from None
+        raise HTTPException(503, _FULL) from None
 
+    state.upload_window.hit(visitor)
     try:
         raw = await _read_body(request, int(cfg.max_upload_mb * 1_000_000), cfg.upload_timeout_s)
         columns = [
@@ -79,6 +86,10 @@ async def split(request: Request) -> TicketedStream:
         async with state.parse_lock:  # one file in parsed form at a time keeps memory bounded
             parsed = await asyncio.to_thread(parse_split, raw, cfg, *columns)
         del raw
+        ticket.join_line()
+    except Busy:
+        ticket.release()
+        raise HTTPException(503, _FULL) from None
     except UploadError as exc:
         ticket.release()
         raise HTTPException(422, str(exc)) from None

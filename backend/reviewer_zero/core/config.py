@@ -28,6 +28,8 @@ class SplitConfig(_Strict):
     upload_timeout_s: float
     per_hour: int
     waiting: int
+    uploads: int
+    uploads_per_hour: int
 
 
 class AppConfig(_Strict):

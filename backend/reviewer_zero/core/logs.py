@@ -3,10 +3,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import resource
 import sys
+import threading
 import traceback
+from contextlib import suppress
 from types import TracebackType
+from typing import Any
 
 
 def describe(exc: BaseException) -> str:
@@ -63,4 +68,20 @@ def configure_logging() -> None:
     def hook(kind: type[BaseException], exc: BaseException, tb: TracebackType | None) -> None:
         logging.getLogger("reviewer_zero").critical("Uncaught %s", describe(exc))
 
+    # The default hooks print messages to stderr, past the formatter.
     sys.excepthook = hook
+    threading.excepthook = lambda a: a.exc_value and hook(a.exc_type, a.exc_value, None)
+    sys.unraisablehook = lambda a: a.exc_value and hook(a.exc_type, a.exc_value, None)
+
+
+def loop_exception_handler(_loop: asyncio.AbstractEventLoop, context: dict[str, Any]) -> None:
+    """asyncio's default puts repr(exception) into the log message itself."""
+    exc = context.get("exception")
+    what = describe(exc) if isinstance(exc, BaseException) else "no exception"
+    logging.getLogger("reviewer_zero").error("Event loop error: %s", what)
+
+
+def no_core_dumps() -> None:
+    """A crash in native code must not write this process's memory, with uploads in it, to disk."""
+    with suppress(ValueError, OSError):
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))

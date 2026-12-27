@@ -19,7 +19,7 @@ from reviewer_zero.api.gate import Gate
 from reviewer_zero.api.visitors import SlidingWindow, Visitors
 from reviewer_zero.checks.split.classifier import ShufflePool
 from reviewer_zero.core.config import ROOT, cpu_workers, data_dir, get_config
-from reviewer_zero.core.logs import configure_logging
+from reviewer_zero.core.logs import configure_logging, loop_exception_handler, no_core_dumps
 from reviewer_zero.core.store import Store
 
 logger = logging.getLogger("reviewer_zero")
@@ -32,6 +32,9 @@ _HEADERS = {
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
 }
+
+
+_METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 
 
 class HeadersAndLog:
@@ -60,26 +63,30 @@ class HeadersAndLog:
         finally:
             route = scope.get("route")
             if path := getattr(route, "path", None):  # the pattern, never what the visitor typed
+                method = scope["method"] if scope["method"] in _METHODS else "OTHER"
                 ms = round((time.monotonic() - start) * 1000)
-                logger.info("%s %s %s %sms", scope["method"], path, status, ms)
+                logger.info("%s %s %s %sms", method, path, status, ms)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    no_core_dumps()
     configure_logging()
+    asyncio.get_running_loop().set_exception_handler(loop_exception_handler)
     config = get_config()
     state = app.state
     state.config = config
     state.store = Store(data_dir() / "reviewer_zero.sqlite3")
     state.visitors = Visitors()
     state.split_window = SlidingWindow(config.split.per_hour, 3600)
-    state.split_gate = Gate(config.split.waiting)
+    state.upload_window = SlidingWindow(config.split.uploads_per_hour, 3600)
+    state.split_gate = Gate(config.split.waiting, config.split.uploads)
     state.parse_lock = asyncio.Lock()
     state.pool = ShufflePool(cpu_workers())
     await asyncio.to_thread(state.pool.warm_up)
     logger.info("ready with %s workers", state.pool.workers)
     yield
-    state.pool.close()
+    await asyncio.to_thread(state.pool.close)
 
 
 def create_app() -> FastAPI:
