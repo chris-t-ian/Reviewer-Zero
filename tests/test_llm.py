@@ -86,8 +86,68 @@ def test_provider_with_safety_retention_is_dropped(tmp_path):
     assert fake.bodies[0]["provider"]["only"] == CONFIG.models["main"].providers[1:]
 
 
+def test_one_bad_endpoint_of_a_provider_is_enough_to_drop_it(tmp_path):
+    main = CONFIG.models["main"]
+    bad = {"name": f"X | {main.id}", "tag": f"{main.providers[0]}/x", "safety_retention": True}
+    for listed in ([*endpoints(), bad], [bad, *endpoints()]):
+        assert Fake(tmp_path, listed=listed).client.guard.providers(main) == main.providers[1:]
+
+
+def test_endpoints_of_another_model_prove_nothing(tmp_path):
+    other = [e | {"name": "X | someone/else"} for e in endpoints()]
+    assert not Fake(tmp_path, listed=other).client.available("main")
+
+
+def test_retention_list_is_refreshed_daily_and_trusted_for_two_days_at_most(tmp_path):
+    now, fake, main = [0.0], Fake(tmp_path), CONFIG.models["main"]
+    guard = fake.client.guard
+    guard._clock = lambda: now[0]
+    assert guard.providers(main) == main.providers
+    fake.listed = endpoints(safety_retention=True)
+    now[0] = 23 * 3600
+    assert guard.providers(main) == main.providers
+    now[0] = 25 * 3600
+    assert guard.providers(main) == []
+    fake.listed = endpoints()
+    now[0] = 50 * 3600
+    assert guard.providers(main) == main.providers
+    fake.listed = "down"
+    now[0] += 30 * 3600
+    assert guard.providers(main) == main.providers
+    now[0] += 30 * 3600
+    assert guard.providers(main) == []
+
+
+def test_reservation_covers_the_longest_possible_answer(tmp_path):
+    fake, main = Fake(tmp_path, httpx.ReadTimeout("x")), CONFIG.models["main"]
+    text = "word " * 20_000  # about 20,000 tokens
+    with pytest.raises((LLMError, IndexError)):
+        fake.client.structured("main", Answer, "s", text, RunBudget(1), 4000)
+    real = (20_000 * main.usd_per_1m_in + 4000 * main.usd_per_1m_out) / 1e6
+    assert real * 1e6 <= fake.store.spent()
+
+
 @pytest.mark.parametrize(
-    "listed", ["down", [], endpoints(safety_retention=True), endpoints(safety_retention=None)]
+    "body",
+    [{"choices": [{"message": None}]}, {"choices": []}, {"error": {"message": "PROMPT-MARKER"}},
+     ["list"], {"choices": [{"message": {"tool_calls": [{}]}}]}],
+)  # fmt: skip
+def test_odd_replies_are_errors_that_cost(tmp_path, body):
+    fake, budget = Fake(tmp_path, *[httpx.Response(200, json=body)] * 3), RunBudget(1)
+    with pytest.raises(LLMError) as caught:
+        fake.ask(budget=budget)
+    assert "MARKER" not in str(caught.value) and budget.usd > 0
+
+
+def test_negative_cost_does_not_refill_the_budget(tmp_path):
+    fake = Fake(tmp_path, ok(cost=-5))
+    fake.ask()
+    assert fake.store.spent() == 0
+
+
+@pytest.mark.parametrize(
+    "listed",
+    ["down", [], ["odd"], endpoints(safety_retention=True), endpoints(safety_retention=None)],
 )
 def test_no_call_without_a_proven_provider(tmp_path, listed):
     fake = Fake(tmp_path, listed=listed)

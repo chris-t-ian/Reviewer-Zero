@@ -11,11 +11,12 @@ from pathlib import Path
 from reviewer_zero.checks.plan.checks import run_checks
 from reviewer_zero.checks.plan.model import ClaimItem, ClaimReview, Plan, PlanCheck
 from reviewer_zero.core.events import EventSink
-from reviewer_zero.core.llm import DailyCapReached, LLMClient, LLMError, RunBudget
+from reviewer_zero.core.llm import LLMClient, LLMError, RunBudget
 from reviewer_zero.core.text import data_block, new_boundary, quote_in
 
 logger = logging.getLogger(__name__)
 CLAIMS = "Claims within the setup"
+NOT_CHECKED = "Could not be checked."
 
 
 class PlanCancelled(Exception):
@@ -74,22 +75,23 @@ def review_claims(llm: LLMClient, budget: RunBudget, plan: Plan) -> list[PlanChe
         )
 
     real = [i for i in review.items if counts(i)]
-    if not real:
-        return [PlanCheck(name=CLAIMS, status="ok", message="No claim goes beyond the setup.")]
-    return [
-        PlanCheck(name=CLAIMS, status="warning", message=f"“{i.claim}”: {i.problem}") for i in real
-    ]
+    if real:
+        message = " ".join(f"“{i.claim}”: {i.problem}" for i in real)
+        return [PlanCheck(name=CLAIMS, status="warning", message=message)]
+    if any(i.kind == "novelty" and i.decision == "flag" for i in review.items):
+        message = "There may be a claim about novelty, but its wording could not be located."
+        return [PlanCheck(name=CLAIMS, status="warning", message=message)]
+    message = "A language model found no claim that goes beyond the setup."
+    return [PlanCheck(name=CLAIMS, status="ok", message=message)]
 
 
 def _all_checks(llm: LLMClient, budget: RunBudget, plan: Plan) -> list[PlanCheck]:
     checks = run_checks(plan)
     try:
         return checks + review_claims(llm, budget, plan)
-    except DailyCapReached:
-        raise
     except LLMError as exc:  # the plan and the fixed checks are still worth showing
         logger.warning("claim review failed: %s", type(exc).__name__)
-        return [*checks, PlanCheck(name=CLAIMS, status="warning", message="Could not be checked.")]
+        return [*checks, PlanCheck(name=CLAIMS, status="warning", message=NOT_CHECKED)]
 
 
 def make_plan(
@@ -108,19 +110,20 @@ def make_plan(
     plan = design(llm, budget, request)
     step("checks", "Check the plan")
     checks = _all_checks(llm, budget, plan)
-    findings = [f"{c.name}: {c.message}" for c in checks if c.status != "ok"]
+    findings = [
+        f"{c.name}: {c.message}" for c in checks if c.status != "ok" and c.message != NOT_CHECKED
+    ]
     if findings:
         step("repair", "Repair what the checks found")
         repair = PlanRequest(idea=request.idea, change=request.change, previous=plan)
         try:
             better = design(llm, budget, repair, findings)
+            step("checks", "Check the plan again")
             better_checks = _all_checks(llm, budget, better)
-        except DailyCapReached:
-            raise
-        except LLMError as exc:
+        except LLMError as exc:  # also at the daily cap: the first plan is paid for
             logger.warning("repair failed: %s", type(exc).__name__)
         else:
-            if _badness(better_checks) <= _badness(checks):
+            if _badness(better_checks) < _badness(checks):
                 plan, checks = better, better_checks
     sink.step_finished("checks")
     return CheckedPlan(plan, checks)

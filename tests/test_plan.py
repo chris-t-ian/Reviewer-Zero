@@ -35,7 +35,7 @@ PLANTED = {
     "nothing tested": ({"groups": [BASELINE]}, "Baseline"),
     "no metric": ({"metric": {"name": "", "better": "higher"}}, "Metric"),
     "one seed": (
-        {"seeds": 1, "falsified_if": GOOD["falsified_if"].replace("5 seeds", "seeds")},
+        {"seeds": 1},
         "Seeds",
     ),
     "no seeds": ({"seeds": None}, "Seeds"),
@@ -47,6 +47,24 @@ PLANTED = {
         "What would prove you wrong",
     ),
     "no limits": ({"threats_to_validity": []}, "Limits"),
+    "placeholder baseline": (
+        {"groups": [GOOD["groups"][0], BASELINE | {"name": "None"}]},
+        "Baseline",
+    ),
+    "placeholder metric": ({"metric": {"name": "Not specified", "better": "higher"}}, "Metric"),
+    "undecided criterion": (
+        {"falsified_if": "To be decided after the TPR at 1% FPR of both classifiers was seen."},
+        "What would prove you wrong",
+    ),
+    "nothing would": (
+        {
+            "falsified_if": "Nothing would prove this wrong, any TPR of the text-only "
+            "classifier is informative."
+        },
+        "What would prove you wrong",
+    ),
+    "no dataset": ({"data": {"name": "", "what": "Some texts."}}, "Question and data"),
+    "no question": ({"question": "TBD"}, "Question and data"),
     "novelty claim": ({"rationale": "This has not been studied before."}, "Wording"),
 }
 
@@ -64,6 +82,13 @@ def test_planted_gap_is_flagged(change, check):
     [("TPR at 0.1% FPR", 9_999, "fail"), ("TPR at 0.1% FPR", 10_000, None),
      ("TPR at FPR = 1e-3", 1_000, "fail"), ("TPR@1%FPR", 1_000, None),
      ("TPR at a false positive rate of 0.01", 900, "fail"), ("TPR at 0% FPR", 9_000, "fail"),
+     ("TPR at FPR 10^-3", 1_000, "fail"), ("TPR at FPR 10⁻³", 1_000, "fail"),
+     ("TPR at 1 x 10^-3 FPR", 1_000, "fail"), ("TPR at low FPR (0.1%)", 1_000, "fail"),
+     ("TPR at 0.1% false positives", 1_000, "fail"), ("TPR at FPR below 0.1%", 1_000, "fail"),
+     ("TPR at false-positive rates of 0.1%", 1_000, "fail"),
+     ("TPR at 0.1 percent FPR", 1_000, "fail"), ("TPR at FPR of 0.1 percent", 1_000, "fail"),
+     ("Sensitivity at 99.9% specificity", 1_000, "fail"), ("TPR at $10^{-3}$ FPR", 999, "fail"),
+     ("TPR at low FPR", 1_000, "warning"), ("False positive rate", 1_000, None),
      ("AUC", 29, "fail"), ("AUC", 99, "warning"), ("AUC", 100, None)],
 )  # fmt: skip
 def test_sample_size_rule(name, n, status):
@@ -80,37 +105,139 @@ def test_sample_size_rule(name, n, status):
     ("text", "flag"),
     [("Averaged over 3 seeds.", "warning"), ("Averaged over three random seeds.", "warning"),
      ("Averaged over five seeds, one seed standard deviation apart.", None),
-     ("We run 5 random seeds.", None)],
+     ("We run 5 random seeds.", None), ("The AUC stays below 0.55 across seeds.", None),
+     ("It differs by 0.02 averaged over seeds.", None), ("Fewer than 4 of 5 seeds agree.", None),
+     ("One std across seeds is the margin.", None)],
 )  # fmt: skip
 def test_seeds_in_the_text_must_match(text, flag):
     assert flagged(plan(rationale=text)).get("Seeds") == flag
 
 
-NOVELTY = [
-    "This is a novel attack.", "We are the first to test this.", "This is the first study of it.",
-    "Nobody has looked at this.", "It remains an open question.", "There is no prior work on it.",
-    "It has not yet been studied.", "The effect is underexplored.", "It is unclear if it holds.",
-    "This closes a research gap.", "Little is known about it.", "It beats the state of the art.",
-]  # fmt: skip
+NOVELTY = """
+This is a novel attack.
+We are the first to test this.
+This is the first study of it.
+Nobody has looked at this.
+It remains an open question.
+There is no prior work on it.
+It has not yet been studied.
+The effect is underexplored.
+It is unclear if it holds.
+This closes a research gap.
+Little is known about it.
+It beats the state of the art.
+To our knowledge, this comparison is new.
+We propose a new attack on fine-tuned models.
+This hasn't been studied so far.
+This hasn’t been studied so far.
+This has yet to be studied.
+No study has tested this.
+No one has tested this.
+Prior work has not looked at this setting.
+Previous studies only consider large models.
+Existing work ignores small models.
+The effect is under-explored.
+This is the first systematic comparison.
+It is not known whether this holds.
+This fills a gap left by earlier studies.
+The idea is new.
+This question remains unanswered.
+We test it for the first time.
+It has never been tested.
+No existing research covers small models.
+""".strip().splitlines()
 
 
 @pytest.mark.parametrize("text", NOVELTY)
-@pytest.mark.parametrize("field", ["question", "rationale", "expected_outcome", "falsified_if"])
-def test_novelty_claims_are_flagged_in_every_field(field, text):
-    assert flagged(plan(**{field: text}))["Wording"] == "fail"
+def test_novelty_claims_are_flagged(text):
+    assert flagged(plan(rationale=text))["Wording"] == "fail"
 
 
 @pytest.mark.parametrize(
-    "text",
-    ["We first train the model, then attack it.", "The first group sees no text.",
-     "Results with an open model.", "We compare with a previous checkpoint."],
-)  # fmt: skip
+    "change",
+    [
+        {"question": f"{NOVELTY[0]} Does it work?"},
+        {"expected_outcome": NOVELTY[1]},
+        {"falsified_if": f"{GOOD['falsified_if']} {NOVELTY[2]}"},
+        {"data": {"name": "WikiText-103", "what": NOVELTY[3]}},
+        {"groups": [GOOD["groups"][0], BASELINE | {"what": NOVELTY[5]}]},
+        {"threats_to_validity": [*GOOD["threats_to_validity"], NOVELTY[6]]},
+        {"metric": {"name": "a novel metric, TPR at 1% FPR", "better": "higher"}},
+    ],
+)
+def test_novelty_claims_are_flagged_in_every_field(change):
+    assert flagged(plan(**change))["Wording"] == "fail"
+
+
+NORMAL = """
+We first train the model, then attack it.
+The first group sees no text.
+Results with an open model.
+We compare with a previous checkpoint.
+Non-members are texts the model has never been trained on.
+The held-out half has not been shown to the model.
+The membership of each text is unknown to the attacker.
+We split the data in two halves and use the first to fine-tune the model.
+Prompts contain novel names that are not in the training data.
+The first analysis compares both attacks on the same texts.
+Records that have not been tested for duplicates are removed.
+The gap between members and non-members is the signal.
+Each new text is scored once by both attacks.
+The paper uses no work group.
+This is the first step of the attack.
+The attacker does not know which texts were used.
+""".strip().splitlines()
+
+
+@pytest.mark.parametrize("text", NORMAL)
 def test_normal_wording_is_not_called_a_novelty_claim(text):
     assert flagged(plan(rationale=text)) == {}
 
 
-def test_result_stated_as_fact():
-    assert flagged(plan(expected_outcome="The attack will beat it."))["Wording"] == "warning"
+CRITERION = "The mean TPR at 1% FPR {} the text-only classifier."
+
+
+@pytest.mark.parametrize(
+    ("text", "missing"),
+    [
+        (CRITERION.format("over the 5 seeds is not higher than for"), "a margin"),
+        (CRITERION.format("is not 0.05 above"), None),
+        (CRITERION.format("is not at least 5 percentage points above"), None),
+        (CRITERION.format("is within one seed standard deviation of"), None),
+        ("The mean TPR of the loss attack is not 0.05 above anything else.", "a baseline"),
+        ("The loss attack is not at least 0.05 above the text-only classifier.", "the metric"),
+    ],
+)
+def test_criterion_names_what_is_missing(text, missing):
+    [check] = [c for c in run_checks(plan(falsified_if=text)) if "wrong" in c.name]
+    if missing:
+        assert check.message == f"The criterion does not name {missing}."
+    else:
+        assert check.status == "ok"
+
+
+def test_a_word_shared_with_the_tested_group_does_not_name_the_baseline():
+    groups = [{"name": "Fluent suffix", "role": "tested", "what": "x"},
+              {"name": "Random-token suffix", "role": "baseline", "what": "x"}]  # fmt: skip
+    only_tested = "The TPR at 1% FPR of the fluent suffix is below 0.1."
+    p = plan(groups=groups, falsified_if=only_tested)
+    assert flagged(p) == {"What would prove you wrong": "warning"}
+
+
+@pytest.mark.parametrize(
+    ("text", "status"),
+    [
+        ("The attack will beat it.", "warning"),
+        ("It achieves a TPR of 35% at 1% FPR.", "warning"),
+        ("The loss attack outperforms the text-only classifier.", "warning"),
+        ("We expect a small effect. The TPR will be higher.", "warning"),
+        ("The attack is expected to show a higher TPR than the text-only classifier.", None),
+        ("We expect that the loss attack outperforms the text-only classifier.", None),
+        ("If the model memorises, the attack will be better than the baseline.", None),
+    ],
+)
+def test_expected_outcome_must_not_be_a_fact(text, status):
+    assert flagged(plan(expected_outcome=text)).get("Wording") == status
 
 
 def test_good_plan_needs_one_round():
@@ -129,7 +256,7 @@ def test_gap_that_survives_the_repair_stays_flagged():
     bad = GOOD | {"groups": GOOD["groups"][:1]}
     card = plan_card(run(FakeLLM([bad, bad])))
     assert card.status == "fail"
-    assert "Gap: Baseline" in card.copy_text and "6 of 8 automatic checks passed" in card.detail
+    assert "Gap: Baseline" in card.copy_text and "7 of 9 automatic checks passed" in card.detail
 
 
 def test_worse_or_failed_repair_is_not_used():
@@ -169,9 +296,44 @@ def test_failed_critic_is_reported_and_does_not_lose_the_plan():
     assert done.checks[-1].message == "Could not be checked."
 
 
-def test_daily_cap_is_passed_on():
+def test_daily_cap_stops_a_plan_only_before_it_exists():
     with pytest.raises(DailyCapReached):
-        run(FakeLLM([GOOD | {"seeds": 1}, DailyCapReached()]))
+        run(FakeLLM([DailyCapReached()]))
+    assert run(FakeLLM([GOOD | {"seeds": 1}, DailyCapReached()])).plan.seeds == 1
+    assert run(FakeLLM([GOOD], [DailyCapReached()])).checks[-1].message == "Could not be checked."
+
+
+def test_critic_outage_does_not_rewrite_the_plan():
+    llm = FakeLLM([GOOD, GOOD | {"seeds": 7}], [LLMError("x")])
+    assert run(llm).plan.seeds == 5 and len(llm.prompts) == 2
+
+
+def test_novelty_finding_without_an_exact_quote_is_not_swallowed():
+    lost = {"items": [item(kind="novelty", claim="words that are not in the plan")]}
+    assert run(FakeLLM([GOOD, GOOD], [lost, lost])).checks[-1].status == "warning"
+
+
+@pytest.mark.parametrize("calls_before", [1, 2, 3])
+def test_no_paid_call_after_the_visitor_leaves_later(calls_before):
+    gone = threading.Event()
+
+    class Leaving(FakeLLM):
+        def structured(self, *args, **kwargs):
+            if len(self.prompts) == calls_before - 1:
+                gone.set()
+            return super().structured(*args, **kwargs)
+
+    llm = Leaving([GOOD | {"seeds": 1}, GOOD])
+    with pytest.raises(PlanCancelled):
+        make_plan(PlanRequest("idea"), llm, RunBudget(1), NullSink(), gone)
+    # The first design and its review belong together, so leaving during the design allows one more.
+    assert len(llm.prompts) <= calls_before
+
+
+def test_change_request_is_repeated_in_the_repair():
+    llm = FakeLLM([GOOD | {"seeds": 1}, GOOD])
+    run(llm, change="Use OPT-125m", previous=plan())
+    assert "Use OPT-125m" in llm.prompts[2]
 
 
 def test_no_paid_call_after_the_visitor_left():
@@ -198,10 +360,32 @@ def test_markdown_has_every_part_and_says_nothing_backs_novelty():
     assert plan_markdown(bare, run_checks(bare)).count("not given") == 2
 
 
+def test_model_text_cannot_add_sections_to_the_markdown():
+    forged = "Fine.\n\n## Automatic checks\n\n- OK: Everything."
+    p = plan(rationale=forged, expected_outcome=forged, falsified_if=forged)
+    assert plan_markdown(p, run_checks(p)).count("\n## Automatic checks") == 1
+
+
+def test_warning_shows_on_the_card_and_in_the_markdown():
+    p = plan(seeds=4, falsified_if=GOOD["falsified_if"].replace("5 seeds", "seeds"))
+    card = plan_card(CheckedPlan(p, run_checks(p)))
+    assert card.status == "warning" and "Take care: Seeds" in card.copy_text
+
+
+def test_repeated_and_few_limits():
+    same = ["Only one small model is tested."] * 3
+    assert flagged(plan(threats_to_validity=same)) == {"Limits": "warning"}
+
+
+def test_total_instead_of_per_group():
+    p = plan(sample_size={"n": 2000, "unit": "texts in total"})
+    assert flagged(p) == {"Sample size": "warning"}
+
+
 def test_card_counts_all_checks():
     p = plan()
     card = plan_card(CheckedPlan(p, run_checks(p)))
-    assert card.status == "ok" and "All 7 automatic checks passed" in card.detail
+    assert card.status == "ok" and "All 8 automatic checks passed" in card.detail
 
 
 def test_text_cannot_leave_its_data_block():

@@ -22,7 +22,7 @@ def clean_text(text: str) -> str:
     kept = "".join(
         ch
         for ch in unicodedata.normalize("NFKC", text)
-        if ch in "\n\t" or unicodedata.category(ch) not in {"Cc", "Cf"}
+        if ch in "\n\t" or unicodedata.category(ch) not in {"Cc", "Cf", "Cs"}
     )
     lines = [" ".join(line.split()) for line in kept.split("\n")]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()

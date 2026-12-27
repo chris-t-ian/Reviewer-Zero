@@ -97,8 +97,10 @@ class RetentionGuard:
                 try:
                     reply = self._client.get(self._url, timeout=30)
                     reply.raise_for_status()
-                    self._endpoints, self._loaded = reply.json()["data"], now
-                except (httpx.HTTPError, ValueError, KeyError) as exc:
+                    data = reply.json()["data"]
+                    self._endpoints = [e for e in data if isinstance(e, dict)]
+                    self._loaded = now
+                except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
                     logger.error("retention list not loaded: %s", type(exc).__name__)
             if now - self._loaded > self.MAX_STALE_S:
                 return []
@@ -108,8 +110,8 @@ class RetentionGuard:
         flags = [
             e.get("safety_retention")
             for e in self._endpoints
-            if e.get("name", "").rsplit("| ", 1)[-1] == model_id
-            and e.get("tag", "").split("/", 1)[0] == provider
+            if str(e.get("name")).rsplit("| ", 1)[-1] == model_id
+            and str(e.get("tag")).split("/", 1)[0] == provider
         ]
         # A missing flag counts as unsafe: the field may be renamed one day.
         return bool(flags) and all(flag is False for flag in flags)
@@ -223,7 +225,7 @@ class LLMClient:
                 data = reply.json()
                 usage = data.get("usage") or {}
                 if isinstance(usage.get("cost"), int | float):
-                    cost = _micro(usage["cost"])
+                    cost = max(0, _micro(usage["cost"]))
                 if "error" in data or not data.get("choices"):
                     failure = "error in answer"
                     continue
@@ -231,7 +233,7 @@ class LLMClient:
                 return calls[0]["function"]["arguments"] if calls else ""
             except httpx.TransportError as exc:
                 failure = type(exc).__name__
-            except (ValueError, KeyError, IndexError, TypeError) as exc:
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
                 failure = type(exc).__name__
             finally:
                 budget.settle(worst, cost)

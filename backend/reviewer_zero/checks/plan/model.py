@@ -68,6 +68,7 @@ class Plan(_Strict):
             "rationale": self.rationale,
             "data": f"{self.data.name}. {self.data.what}",
             "groups": "\n".join(f"{g.name}: {g.what}" for g in self.groups),
+            "metric": self.metric.name,
             "expected outcome": self.expected_outcome,
             "what would prove you wrong": self.falsified_if,
             "threats": "\n".join(self.threats_to_validity),

@@ -64,7 +64,7 @@ async def novelty(body: NoveltyBody, request: Request) -> TicketedStream:
         ticket.join_line()
     except AlreadyRunning:
         raise HTTPException(
-            429, "Your last search is still running or stopping. Try again in a few seconds."
+            429, "Your last search is still running or stopping. Try again in half a minute."
         ) from None
     except Busy:
         raise HTTPException(503, "Too many searches are waiting. Try again in a minute.") from None
@@ -74,7 +74,11 @@ async def novelty(body: NoveltyBody, request: Request) -> TicketedStream:
 
     def run(sink: EventSink, cancelled: threading.Event) -> ResultCard:
         budget = RunBudget(cfg.run_cap_usd)
-        result = check_novelty(wanted, state.llm, budget, state.library, sink, cancelled)
+        try:
+            result = check_novelty(wanted, state.llm, budget, state.library, sink, cancelled)
+        except (LLMError, SearchDown):
+            state.novelty_window.give_back(visitor)
+            raise
         state.count("novelty")
         return novelty_card(result, warnings)
 

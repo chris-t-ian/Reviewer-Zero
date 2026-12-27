@@ -4,6 +4,7 @@ every day and lives in memory only, so hashes cannot be linked across days or re
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import math
 import os
 import secrets
@@ -18,6 +19,17 @@ from starlette.requests import Request
 from reviewer_zero.core.store import today
 
 
+def _network(ip: str) -> str:
+    """One household usually has a whole IPv6 /64, so that counts as one visitor."""
+    try:
+        address = ipaddress.ip_address(ip.strip())
+    except ValueError:
+        return ip
+    if address.version == 6 and not address.ipv4_mapped:
+        return str(ipaddress.ip_network((address, 64), strict=False))
+    return str(getattr(address, "ipv4_mapped", None) or address)
+
+
 class Visitors:
     def __init__(self) -> None:
         self._day, self._salt = "", b""
@@ -27,6 +39,7 @@ class Visitors:
         # Railway's proxy sets X-Real-IP itself. Anywhere else the header could be forged.
         ip = request.headers.get("x-real-ip") if os.environ.get("RAILWAY_ENVIRONMENT_ID") else None
         ip = ip or (request.client.host if request.client else "unknown")
+        ip = _network(ip)
         with self._lock:
             if (day := today()) != self._day:
                 self._day, self._salt = day, secrets.token_bytes(32)
@@ -41,19 +54,28 @@ class SlidingWindow:
     ) -> None:
         self._limit, self._window, self._clock = limit, window_s, clock
         self._hits: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
 
     def retry_after(self, key: str) -> int:
         """0 if the visitor may go on, else the seconds to wait."""
-        now = self._clock()
-        for k in [k for k, h in self._hits.items() if now - h[-1] >= self._window]:
-            del self._hits[k]
-        hits = self._hits.get(key, deque())
-        while hits and now - hits[0] >= self._window:
-            hits.popleft()
-        return math.ceil(self._window - (now - hits[0])) if len(hits) >= self._limit else 0
+        with self._lock:
+            now = self._clock()
+            for k in [k for k, h in self._hits.items() if not h or now - h[-1] >= self._window]:
+                del self._hits[k]
+            hits = self._hits.get(key, deque())
+            while hits and now - hits[0] >= self._window:
+                hits.popleft()
+            return math.ceil(self._window - (now - hits[0])) if len(hits) >= self._limit else 0
 
     def hit(self, key: str) -> None:
-        self._hits.setdefault(key, deque()).append(self._clock())
+        with self._lock:
+            self._hits.setdefault(key, deque()).append(self._clock())
+
+    def give_back(self, key: str) -> None:
+        """The run failed on our side, so it does not count. Called from worker threads."""
+        with self._lock:
+            if hits := self._hits.get(key):
+                hits.pop()
 
 
 def refuse_if_over(

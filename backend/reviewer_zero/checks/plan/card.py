@@ -54,7 +54,7 @@ def plan_markdown(plan: Plan, checks: list[PlanCheck]) -> str:
     marks = {"ok": "OK", "warning": "Take care", "fail": "Gap"}
     parts = [
         f"# {_line(plan.question)}",
-        plan.rationale,
+        _line(plan.rationale),
         "## Setup",
         f"- **Data:** {_line(plan.data.name)}. {_line(plan.data.what)}\n"
         f"- **Metric:** {_line(plan.metric.name) or 'not given'} ({plan.metric.better} is better)\n"
@@ -63,9 +63,9 @@ def plan_markdown(plan: Plan, checks: list[PlanCheck]) -> str:
         "## Groups",
         "\n".join(groups) or "None.",
         "## Expected outcome",
-        plan.expected_outcome,
+        _line(plan.expected_outcome),
         "## What would prove this wrong",
-        plan.falsified_if,
+        _line(plan.falsified_if),
         "## What could mislead",
         "\n".join(f"- {_line(t)}" for t in plan.threats_to_validity) or "None named.",
         "## Automatic checks",

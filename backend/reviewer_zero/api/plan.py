@@ -64,7 +64,7 @@ async def plan(body: PlanBody, request: Request) -> TicketedStream:
         ticket.join_line()
     except AlreadyRunning:
         raise HTTPException(
-            429, "Your last plan is still running or stopping. Try again in a few seconds."
+            429, "Your last plan is still running or stopping. Try again in half a minute."
         ) from None
     except Busy:
         raise HTTPException(503, "Too many plans are waiting. Try again in a minute.") from None
@@ -73,7 +73,11 @@ async def plan(body: PlanBody, request: Request) -> TicketedStream:
     warnings = [INJECTION] if looks_like_injection(f"{idea}\n{change}") else []
 
     def run(sink: EventSink, cancelled: threading.Event) -> ResultCard:
-        done = make_plan(wanted, state.llm, RunBudget(cfg.run_cap_usd), sink, cancelled)
+        try:
+            done = make_plan(wanted, state.llm, RunBudget(cfg.run_cap_usd), sink, cancelled)
+        except LLMError:
+            state.plan_window.give_back(visitor)
+            raise
         state.count("plan")
         return plan_card(done, warnings)
 
