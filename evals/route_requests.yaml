@@ -1,0 +1,26 @@
+# 20 test requests for the router (milestone 4: at least 18 of 20 reach the right check).
+# Written before the router's prompt was run on them.
+novelty:
+  - Has anyone tested whether quantized models leak more training data?
+  - Membership inference against LoRA adapters shared on Hugging Face
+  - Is my idea of attacking RAG retrievers with invisible unicode characters new?
+  - Which papers are closest to backdooring a reward model?
+  - Do steering vectors transfer between the base model and the chat version?
+plan:
+  - How would I test whether unlearning really removes a fact from a model?
+  - Which baselines do I need for a prompt injection defence?
+  - I want to show that my watermark survives paraphrasing. What experiment do I run?
+  - How many samples do I need to measure TPR at 0.1% FPR?
+  - Help me replicate the LiRA attack on a small language model
+split:
+  - My membership inference attack gets an AUC of 0.95 and I don't trust it
+  - I have a CSV with members and non-members, can you check it?
+  - Are the Pile members and my Wikipedia non-members comparable?
+  - Could my test set give away the answer without looking at the model?
+  - Is there a distribution shift between my training texts and held-out texts?
+label:
+  - Is feature 16689 in GPT-2 really about Fukushima?
+  - What does the SAE feature labelled "queue" fire on?
+  - I don't believe the auto-generated explanation of this neuron
+  - Check the Neuronpedia label for "archive"
+  - Are automatic feature explanations for GPT-2 small correct, for example the one about dogs?

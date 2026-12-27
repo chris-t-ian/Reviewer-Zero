@@ -62,6 +62,10 @@ novelty:
   arxiv_source: "https://export.arxiv.org/e-print"
   openalex_api: "https://api.openalex.org"
 
+chat:
+  per_day: 30            # messages per visitor, including requests on the start page
+  run_cap_usd: 0.01
+
 label:
   per_minute: 60         # per visitor
 

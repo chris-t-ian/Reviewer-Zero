@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from reviewer_zero.api import feedback, label, novelty, plan, split
+from reviewer_zero.api import chat, feedback, label, novelty, plan, split
 from reviewer_zero.api.gate import Gate
 from reviewer_zero.api.limits import SmallBodies
 from reviewer_zero.api.visitors import SlidingWindow, Visitors
@@ -103,6 +103,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     state.plan_gate = Gate(config.plan.waiting, uploads=1, running=config.plan.running)
     state.novelty_window = SlidingWindow(config.novelty.per_day, 86_400)
     state.novelty_gate = Gate(config.novelty.waiting, uploads=1)
+    state.chat_window = SlidingWindow(config.chat.per_day, 86_400)
     state.llm = LLMClient(config.llm, state.store)
     state.library = Library(config.novelty, data_dir())
     state.pool = ShufflePool(cpu_workers())
@@ -118,7 +119,7 @@ def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SmallBodies)
     app.add_middleware(HeadersAndLog)  # added last, so it also covers refused bodies
-    for part in (split, label, plan, novelty, feedback):
+    for part in (split, label, plan, novelty, chat, feedback):
         app.include_router(part.router)
 
     @app.get("/api/health")

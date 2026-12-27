@@ -1,0 +1,119 @@
+"""Runs the novelty check on the old planner's ideas and scores it like the old evaluation.
+
+Usage: uv run --env-file .env python evals/run_novelty.py out.json [runs] [workers] [id ...]
+Runs already in out.json are kept, so an interrupted evaluation can go on.
+"""
+
+import json
+import sys
+import tempfile
+import threading
+import time
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import yaml
+from reviewer_zero.checks.novelty.flow import Library, NoveltyRequest, check_novelty
+from reviewer_zero.core.config import ROOT, get_config
+from reviewer_zero.core.events import NullSink
+from reviewer_zero.core.llm import LLMClient, RunBudget
+from reviewer_zero.core.store import Store
+
+IDEAS = ROOT / "reference/planner/benchmarks/novelty"
+OLD = {"already_done": "done", "partially_done": "partial", "no_prior_work_found": "nothing"}
+# Expected paper outside the old planner's library (header of test.yaml).
+OUTSIDE = {f"test-{n:02d}" for n in (3, 4, 5, 9, 10, 12, 16)}
+
+
+def score(rows: list[dict], items: dict[str, dict]) -> str:
+    lines, by_id = [], defaultdict(list)
+    for r in rows:
+        by_id[r["id"]].append(r)
+    good = defaultdict(lambda: [0, 0])
+
+    def add(name: str, ok: bool) -> None:
+        good[name][0] += ok
+        good[name][1] += 1
+
+    for id_, runs in sorted(by_id.items()):
+        item = items[id_]
+        accepted = {OLD[v] for v in item["acceptable_verdicts"]}
+        expected = OLD[item["expected_verdict"]]
+        for r in runs:
+            if id_.startswith("test"):
+                group = "done" if expected == "done" else "other"
+                add(f"verdict accepted, expected {group}", r["verdict"] in accepted)
+                add("verdict exactly as expected", r["verdict"] == expected)
+                if item["expected_ids"]:
+                    where = "outside" if id_ in OUTSIDE else "inside"
+                    add(f"expected paper found, {where} the old library", r["rank"] > 0)
+                    add(f"expected paper compared, {where}", r["picked"])
+                    add(f"expected paper quoted, {where}", r["quoted"])
+        lines.append(
+            f"{id_:8s} {expected:8s} got {[r['verdict'] for r in runs]} rank "
+            f"{[r['rank'] for r in runs]} compared {[int(r['picked']) for r in runs]} quoted "
+            f"{[int(r['quoted']) for r in runs]}"
+        )
+    lines += [f"{name}: {a} of {b}" for name, (a, b) in sorted(good.items())]
+    usd, sec = [r["usd"] for r in rows], sorted(r["seconds"] for r in rows)
+    lines.append(f"cost ${sum(usd):.3f}, median time {sec[len(sec) // 2]:.0f} s, runs {len(rows)}")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    out = Path(sys.argv[1])
+    n_runs = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+    workers = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+    files = [yaml.safe_load((IDEAS / f"{f}.yaml").read_text()) for f in ("dev", "test")]
+    items = {i["id"]: i for f in files for i in f}
+    chosen = sys.argv[4:] or [i for i in items if i.startswith("test")]
+    rows = json.loads(out.read_text()) if out.exists() else []
+    have = {(r["id"], r["run"]) for r in rows}
+    config = get_config()
+    work = Path(tempfile.mkdtemp())
+    llm = LLMClient(config.llm, Store(work / "eval.sqlite3"))
+    library = Library(config.novelty, ROOT / "var")
+
+    def one(id_: str, run: int) -> dict:
+        budget, start = RunBudget(config.novelty.run_cap_usd), time.monotonic()
+        request = NoveltyRequest(items[id_]["idea"].strip())
+        r = check_novelty(request, llm, budget, library, NullSink(), threading.Event())
+        wanted = set(items[id_]["expected_ids"])
+        return {
+            "id": id_,
+            "run": run,
+            "verdict": r.verdict,
+            "rank": next((n for n, p in enumerate(r.found.values(), 1) if wanted & {*p.ids}), 0),
+            "picked": any(wanted & {*x.read.paper.ids} for x in r.reviewed),
+            "quoted": any(wanted & {*x.read.paper.ids} for x in r.reviewed if x.quotes),
+            "found": len(r.found),
+            "failed": sorted(r.failed),
+            "queries": r.queries,
+            "papers": [
+                {
+                    "id": x.read.paper.id,
+                    "title": x.read.paper.title,
+                    "full_text": x.read.full_text,
+                    "comparison": x.comparison.model_dump(),
+                    "quotes": x.quotes,
+                }
+                for x in r.reviewed
+            ],
+            "usd": budget.usd,
+            "seconds": round(time.monotonic() - start, 1),
+        }
+
+    todo = [(i, k) for k in range(1, n_runs + 1) for i in chosen if (i, k) not in have]
+    with ThreadPoolExecutor(workers) as pool:
+        for job in as_completed([pool.submit(one, *t) for t in todo]):
+            try:
+                rows.append(job.result())
+            except Exception as exc:
+                print("failed run:", type(exc).__name__, exc)
+                continue
+            out.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    print(score(rows, items))
+
+
+main()

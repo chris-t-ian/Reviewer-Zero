@@ -68,6 +68,11 @@ class NoveltyConfig(_Strict):
     openalex_api: str
 
 
+class ChatConfig(_Strict):
+    per_day: int
+    run_cap_usd: float
+
+
 class LabelConfig(_Strict):
     per_minute: int
 
@@ -85,6 +90,7 @@ class AppConfig(_Strict):
     llm: LLMConfig
     plan: PlanConfig
     novelty: NoveltyConfig
+    chat: ChatConfig
     label: LabelConfig
     feedback: FeedbackConfig
 
