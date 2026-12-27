@@ -41,6 +41,7 @@ _END_DOC_RE = re.compile(r"\\end\s*\{document\}")
 _INPUT_RE = re.compile(
     r"\\(?:input|include|subfile)(?![a-zA-Z])\s*(?:\{\s*([^{}]*?)\s*\}|([^\s{}\\%]+))"
 )
+_END_INPUT_RE = re.compile(r"\\endinput(?![a-zA-Z])")
 _HEADING_RE = re.compile(r"\\(section|subsection)(?![a-zA-Z])\s*\*?\s*")
 # Template-specific heading commands, e.g. \def\iccvsection{\@startsection{section}...}
 # or \newcommand{\mysec}[1]{\section{#1}}.
@@ -168,10 +169,11 @@ def flatten(files: dict[str, str], main: str) -> str:
         nonlocal size
         text = files[path]
         masked = mask_comments(text)
-        last, stop = 0, len(text)
+        ending = _END_INPUT_RE.search(masked)  # TeX reads nothing after it
+        last, stop = 0, ending.start() if ending else len(text)
         if stack and (begin := _BEGIN_DOC_RE.search(masked)):
             last = begin.end()  # an included standalone document adds only its body
-            stop = end.start() if (end := _END_DOC_RE.search(masked, last)) else stop
+            stop = end.start() if (end := _END_DOC_RE.search(masked, last, stop)) else stop
         parts = []
         for m in _INPUT_RE.finditer(masked, last, stop):
             parts.append(text[last : m.start()])

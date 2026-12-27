@@ -66,8 +66,8 @@ _GOBBLE = {
     "@gobble": 1, "@gobbletwo": 2, "todo": 1, "missingfigure": 1, "censor": 1, "blackout": 1,
     "typeout": 1, "message": 1, "wlog": 1, "write": 1, "special": 1, "pdfliteral": 1, "index": 1,
     "pdfinfo": 1, "hypersetup": 1, "pdfbookmark": 2, "PackageWarning": 2, "PackageInfo": 2,
-    "phantom": 1, "hphantom": 1, "vphantom": 1, "sbox": 2, "savebox": 2, "AtEndDocument": 1,
-    "AtBeginDocument": 1,
+    "clipbox": 2, "phantom": 1, "hphantom": 1, "vphantom": 1, "sbox": 2, "savebox": 2,
+    "AtEndDocument": 1, "AtBeginDocument": 1,
     # etoolbox and ifthen: which branch is shown is not worked out, so neither counts
     "ifthenelse": 3, "ifbool": 3, "iftoggle": 3, "ifdef": 3, "ifundef": 3, "ifblank": 3,
     "ifstrempty": 3, "ifdefempty": 3, "ifstrequal": 4, "ifdefstring": 4, "ifdefequal": 4,
@@ -231,6 +231,15 @@ def _far(spec: str) -> bool:
     return (d := _dim(spec)) is not None and abs(d[0]) >= (1.0 if d[1] else FAR_PT)
 
 
+def _shrinks(options: str) -> bool:
+    """Whether the options of an adjustbox make its text unreadable."""
+    pairs = re.findall(r"(\w+)\s*=\s*\{?\s*([^\s,{}]+)", options)
+    return any(
+        (k == "scale" and _tiny(v)) or (k in {"width", "height", "totalheight"} and _near_zero(v))
+        for k, v in pairs
+    ) or bool(re.search(r"\bclip\b", options))
+
+
 # --- definitions
 
 
@@ -304,7 +313,7 @@ def _work_out_effects(paper: Paper) -> None:
             effect = Effect()
             for macro in variants:
                 hidden, switch = _hidden_spans(macro.body, paper)
-                effect.switch |= switch
+                effect.switch |= switch or bool(macro.kinds and not _balanced(macro.body))
                 for k in range(len(macro.kinds)):
                     places = [m.start() for m in re.finditer(rf"#{k + 1}", macro.body)]
                     if macro.unclear or all(_inside(p, hidden) for p in places):
@@ -324,6 +333,13 @@ def _flags(text: str) -> dict[str, bool | None]:
         found = {v == "true" for v in re.findall(rf"\\{re.escape(m[1])}(true|false)\b", text)}
         flags[f"if{m[1]}"] = found.pop() if len(found) == 1 else None if found else False
     return flags
+
+
+def _balanced(text: str) -> bool:
+    """Whether every \\if in a macro ends inside it."""
+    words = [m[1] for m in _CONDITIONAL_RE.finditer(text)]
+    words = [w for w in words if not w.startswith("newif") and w not in _NOT_A_CONDITIONAL]
+    return sum(w.startswith("if") for w in words) == words.count("fi")
 
 
 def _truth(name: str, text: str, i: int, flags: dict[str, bool | None]) -> bool | None:
@@ -432,6 +448,20 @@ def _color_end(text: str, i: int, paper: Paper) -> int:
     return end
 
 
+def _hides(text: str, begin: re.Match[str], paper: Paper) -> bool:
+    """Whether the environment that begins here does not show its text. \\begin{x} calls \\x, so
+    colours and the paper's own macros work as environments too."""
+    name = begin[1]
+    if name == "color":
+        read = _read_color(text, begin.end(), paper)
+        return bool(read and _is_white(read[0]))
+    if name == "adjustbox":
+        options = read_group(text, begin.end())
+        return bool(options and _shrinks(text[options[0] : options[1]]))
+    effect = paper.effects.get(name)
+    return name in paper.hidden_envs or bool(effect and effect.switch)
+
+
 def _hidden_spans(text: str, paper: Paper) -> tuple[list[Span], bool]:
     """Hidden regions, and whether hiding goes on after the end of this text."""
     hidden: list[Span] = []
@@ -502,6 +532,17 @@ def _hidden_spans(text: str, paper: Paper) -> tuple[list[Span], bool]:
             args = _groups(text, by[2], 1) if by else None
             if args and _far(text[by[0] : by[1]].replace("\\height", "")):
                 hidden += args
+        elif name in {"caption", "captionof"}:  # the short form is for the list of figures
+            j = kind[2] if name == "captionof" and (kind := read_group(text, i)) else i
+            if option := read_optional(text, j):
+                hidden.append((option[0], option[1]))
+        elif name == "pdftooltip":
+            args = _groups(text, i, 2)
+            hidden += args[1:] if args else []
+        elif name == "adjustbox":
+            args = _groups(text, i, 2)
+            if args and len(args) == 2 and _shrinks(text[args[0][0] : args[0][1]]):
+                hidden.append(args[1])
         elif name in {"hspace", "vspace"}:
             by = read_group(text, i)
             if by and _far(text[by[0] : by[1]]):
@@ -532,7 +573,7 @@ def _hidden_spans(text: str, paper: Paper) -> tuple[list[Span], bool]:
                 hidden.append((m.start(), stop if stop >= 0 else enclosing_group_end(text, j)))
     past = 0
     for m in _BEGIN_RE.finditer(text):
-        if m[1] in paper.hidden_envs and m.start() >= past:
+        if m.start() >= past and _hides(text, m, paper):
             stop = re.compile(rf"\\end\s*\{{\s*{re.escape(m[1])}\s*\}}").search(text, m.end())
             past = stop.end() if stop else len(text)
             hidden.append((m.start(), past))
@@ -575,7 +616,8 @@ def visible(latex: str, keep: set[str] = frozenset()) -> str:
     spans = _collect_macros(text, paper)
     for variants in paper.macros.values():
         for macro in variants:
-            macro.body = _drop_branches(macro.body, flags)
+            if _balanced(macro.body):  # else the condition ends in the text, see below
+                macro.body = _drop_branches(macro.body, flags)
     plain = _plain_macros(paper, keep)
     for variants in paper.macros.values():
         for macro in variants:
@@ -584,5 +626,5 @@ def visible(latex: str, keep: set[str] = frozenset()) -> str:
     _work_out_effects(paper)
     spans += _collect_environments(text, paper)
     text = _drop_branches(blank(text, _merged(spans)), flags)
-    text = _expand(text, plain)
+    text = _drop_branches(_expand(text, plain), flags)  # macros can start a condition
     return blank(text, _hidden_spans(text, paper)[0])

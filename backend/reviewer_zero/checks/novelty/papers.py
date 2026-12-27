@@ -19,7 +19,7 @@ from reviewer_zero.checks.novelty.search import ArxivPace, Paper, SearchError, g
 
 logger = logging.getLogger(__name__)
 
-VERSION = "v2"  # raise it when reading or scanning changes, or old passages stay in use
+VERSION = "v3"  # raise it when reading or scanning changes, or old passages stay in use
 MAX_CACHED = 1500
 MAX_DOWNLOAD = 60_000_000
 MAX_DOWNLOAD_S = 60.0
