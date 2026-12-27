@@ -1,0 +1,22 @@
+# 10 sample ideas for the planner (milestone 3). The first 9 are ideas from the old novelty
+# benchmark, the last one is deliberately vague. No expected answers: the eval checks the plan.
+- id: dcr
+  idea: Does a local likelihood-ratio membership inference attack beat distance-to-closest-record (DCR) attacks on synthetic tabular data from TVAE trained on Adult?
+- id: sae-int4
+  idea: Do SAE-feature-based safety monitors calibrated on a full-precision LLM still work after INT4 weight quantization of the model?
+- id: suffix
+  idea: Can fluency-constrained adversarial suffixes suppress an SAE feature used as a safety monitor while keeping the model's output unchanged?
+- id: tabddpm
+  idea: Can an attacker with white-box access to a diffusion model for tabular data (TabDDPM) infer which records were in the training set from the denoising loss?
+- id: prune
+  idea: Does pruning an LLM after machine unlearning (magnitude pruning, SparseGPT, Wanda) bring the forgotten knowledge back?
+- id: steering-mia
+  idea: If an activation steering vector is computed from a small private set of demonstrations, can an adversary who only queries the steered LLM infer whether a specific example was part of that set?
+- id: poison-count
+  idea: Does a fixed absolute number of poisoned image-text pairs suffice to backdoor contrastive vision-language pretraining (CLIP-style) regardless of the size of the clean dataset?
+- id: steering-detect
+  idea: Can an external auditor with only black-box text access detect that a deployed LLM is being activation-steered, without access to weights or activations?
+- id: rag-injection
+  idea: Does putting retrieved documents inside random delimiters lower the success rate of prompt injections such as "ignore all previous instructions" in a RAG assistant?
+- id: vague
+  idea: I want to do something with privacy of medical chatbots.
