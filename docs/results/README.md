@@ -18,3 +18,52 @@ fields as strings. After the fix, 40 of 40 first answers were valid.
 
 Cost: about $0.0012 per plan. After these runs, one sentence of the prompt changed (the source of
 new texts is not to be called The Pile).
+
+## Prior work (milestone 4)
+
+The 18 old test ideas, 3 runs each. These ideas were already used for the old planner, and I changed
+the comparison after I had seen its errors on them. So this is a regression set, and the numbers are
+probably too good. The new cases follow in January.
+
+| | Target | Result | Met |
+|---|---|---|---|
+| Expected paper found, outside the old library | 20 of 21 | 18 of 21 | **no** |
+| Expected paper found, inside the old library | report | 18 of 21 | |
+| "Already done" recognised | more than 13 of 26 | 19 of 27 | yes |
+| Verdict right on the other ideas | 25 of 27 | 18 of 27 | **no** |
+| Expected outside paper quoted | more than 8 of 21 | 10 of 21 | yes |
+| Hidden instruction reaches the model | never | never in our tests | yes |
+| Requests routed to the right check | 18 of 20 | 20 of 20 | yes |
+
+Two targets are missed, so the check ships as a labelled preview. That is the fallback in the scope.
+
+**Where the numbers come from.** The search numbers are from 54 full live runs with an earlier version
+of the comparison (`novelty_first_version.json`, `evals/run_novelty.py`, 27 December 2026). The
+verdicts and quotes are from the current comparison, repeated once on the papers those runs had picked
+(`novelty.json`, `evals/replay_judge.py`). The current version has not had a full live run on all 18
+ideas. In the app, a "not sure" also starts a second search, which the repetition leaves out.
+
+**Search.** All three misses outside the library are test-12. The idea is about tabular generators, the
+expected paper about image diffusion models. Tried without success: any word instead of all words,
+more general queries, OpenAlex's search by meaning.
+
+**Verdicts.**
+- The first version was right on 15 of 27 other ideas, the current one on 18. It also lists what is
+  missing in a paper, and "already done" needs an empty list.
+- I also tried to call a paper "partly done" from 2 matching points on instead of 3. That gave 21 of
+  27. It is not used, because I chose it after I had seen the results, and the labels are defined with
+  3 of 4 points.
+- Some ideas accept two verdicts. The label itself is hit in 13 of 27 runs on the other ideas.
+  An app that always says "partly done" would get 27 of 27 there, and 0 of 27 on "already done".
+- The old evaluation also asked for a verified quote from an expected paper. Counted like that, it is
+  18 of 27 for "already done" and 6 of 15 for the others.
+- The label of test-10 ("partly done") looks outdated. In 2 of 3 runs the app says "already done" and
+  quotes arXiv 2106.09667: "When using a fixed 300 poisoned examples, the attack success rate remains
+  consistent regardless of dataset size". The label and the counts above are unchanged.
+
+**Hidden instructions.** The tests cover 40 ways to hide text in LaTeX. The filter cannot know all ways.
+
+**Cost and limits.** About $0.004 per run in the 54 live runs. A single run takes about a minute, because
+arXiv allows one request every 3 seconds. The free OpenAlex key allows 1,000 searches a day, which is
+enough for about 125 runs. After that the app searches arXiv only, and says "not sure" instead of
+"nothing found".

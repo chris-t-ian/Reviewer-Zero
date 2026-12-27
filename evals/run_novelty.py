@@ -71,6 +71,12 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
+def version() -> str:
+    code = sorted((ROOT / "backend/reviewer_zero/checks/novelty").rglob("*"))
+    parts = [p.read_bytes() for p in code if p.suffix in {".py", ".md"}]
+    return sha256(b"".join(parts)).hexdigest()[:10]
+
+
 def main() -> None:
     out = Path(sys.argv[1])
     n_runs = int(sys.argv[2]) if len(sys.argv) > 2 else 3
@@ -85,9 +91,7 @@ def main() -> None:
     llm = LLMClient(config.llm, Store(work / "eval.sqlite3"))
     library = Library(config.novelty, ROOT / "var")
 
-    code = sorted((ROOT / "backend/reviewer_zero/checks/novelty").rglob("*"))
-    parts = [p.read_bytes() for p in code if p.suffix in {".py", ".md"}]
-    version = sha256(b"".join(parts)).hexdigest()[:10]
+    now = version()
 
     def one(id_: str, run: int) -> dict:
         budget, start = RunBudget(config.novelty.run_cap_usd), time.monotonic()
@@ -97,7 +101,7 @@ def main() -> None:
         return {
             "id": id_,
             "run": run,
-            "version": version,
+            "version": now,
             "verdict": r.verdict,
             "rank": next((n for n, p in enumerate(r.found.values(), 1) if wanted & {*p.ids}), 0),
             "picked": any(wanted & {*x.read.paper.ids} for x in r.reviewed),
@@ -128,11 +132,12 @@ def main() -> None:
             except Exception as exc:
                 print("failed run:", type(exc).__name__, exc)
                 id_, run = jobs[job]
-                rows.append({"id": id_, "run": run, "error": type(exc).__name__, "version": version,
+                rows.append({"id": id_, "run": run, "error": type(exc).__name__, "version": now,
                              "verdict": "error", "rank": 0, "picked": False, "quoted": False,
                              "usd": 0, "seconds": 0})  # fmt: skip
             out.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
     print(score(rows, items))
 
 
-main()
+if __name__ == "__main__":
+    main()
