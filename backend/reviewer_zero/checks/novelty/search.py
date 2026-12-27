@@ -17,7 +17,12 @@ from xml.etree import ElementTree as ET
 
 import httpx
 
-from reviewer_zero.core.text import addresses_a_model, clean_text, without_injections
+from reviewer_zero.core.text import (
+    WITHHELD_TITLE,
+    addresses_a_model,
+    clean_text,
+    without_injections,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +52,7 @@ class Paper:
     @property
     def model_title(self) -> str:
         """What a model gets to see. Papers about prompt injection quote it in their titles."""
-        return "(title withheld)" if addresses_a_model(self.title) else self.title
+        return WITHHELD_TITLE if addresses_a_model(self.title) else self.title
 
     @property
     def id(self) -> str:

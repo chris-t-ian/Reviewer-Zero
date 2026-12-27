@@ -100,7 +100,7 @@ export function NoveltyPage({ task, go }: PageProps) {
         onClick={() =>
           go('plan', {
             idea: (replicate
-              ? `Replicate the main result of the paper “${paper.title}”. ${sent}`
+              ? `Replicate the main result of the ${paper.title_withheld ? 'closest paper' : `paper “${paper.title}”`}. ${sent}`
               : sent
             ).slice(0, app.plan.max_idea_chars),
           })
@@ -118,9 +118,10 @@ export function NoveltyPage({ task, go }: PageProps) {
         quotes from them. This takes about a minute.
       </PageHeader>
       <p className="-mt-2 mb-8 max-w-prose rounded-lg bg-warn-soft p-4 text-sm">
-        <strong>Preview.</strong> This check still makes mistakes. In our tests it recognised 19 of 27
-        cases where the work had been done, and it was right in 18 of 27 other cases. Read the quotes,
-        and search yourself before you rely on it.
+        <strong>Preview.</strong> This check still makes mistakes. We tested it on 18 ideas, three times
+        each, and improved it with the same ideas. For the 9 ideas that had been done, it said so in 19
+        of 27 runs. For the other 9, its verdict was acceptable in 18 of 27 runs. Read the quotes, and
+        search yourself before you rely on it.
       </p>
       <div className="space-y-8">
         <IdeaForm

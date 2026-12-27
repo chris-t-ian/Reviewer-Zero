@@ -23,7 +23,7 @@ from reviewer_zero.checks.novelty.search import (
     SearchError,
     merge,
 )
-from reviewer_zero.checks.novelty.steps import pick_papers, write_queries
+from reviewer_zero.checks.novelty.steps import MAX_LISTED, pick_papers, write_queries
 from reviewer_zero.core.config import NoveltyConfig
 from reviewer_zero.core.events import EventSink
 from reviewer_zero.core.llm import LLMClient, RunBudget
@@ -55,6 +55,7 @@ class NoveltyResult:
     reviewed: list[Reviewed] = field(default_factory=list)  # best match first
     queries: list[str] = field(default_factory=list)
     found: dict[str, Paper] = field(default_factory=dict)
+    looked_at: set[str] = field(default_factory=set)  # papers shown to the model that picks
     failed: set[str] = field(default_factory=set)  # sources with a failed search
     silent: set[str] = field(default_factory=set)  # sources that missed most searches
     last_queries: list[str] = field(default_factory=list)  # of the last round
@@ -105,6 +106,8 @@ def _search(
     failures: Counter[str] = Counter()
 
     def ask(source: str, search, query: str) -> list[Paper]:
+        if cancelled.is_set():  # searches that still wait must not use up the daily quota
+            return []
         if failures[source] < GIVE_UP_AFTER:  # or a dead source holds the only place for minutes
             try:
                 return search(query)
@@ -157,7 +160,8 @@ def check_novelty(
         result.found |= {p.id: p for p in papers}
         if not result.found and len(result.failed) == 2:
             raise SearchDown
-        papers = [p for p in papers if p.abstract and p.id not in known]
+        papers = [p for p in papers if p.abstract and p.id not in known][:MAX_LISTED]
+        result.looked_at |= {p.id for p in papers}
 
         step("pick", "Pick the closest papers")
         picked = pick_papers(llm, budget, idea, papers)

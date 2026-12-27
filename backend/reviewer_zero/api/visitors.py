@@ -54,6 +54,7 @@ class SlidingWindow:
     ) -> None:
         self._limit, self._window, self._clock = limit, window_s, clock
         self._hits: dict[str, deque[float]] = {}
+        self._returned: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
 
     def retry_after(self, key: str) -> int:
@@ -72,10 +73,20 @@ class SlidingWindow:
             self._hits.setdefault(key, deque()).append(self._clock())
 
     def give_back(self, key: str) -> None:
-        """The run failed on our side, so it does not count. Called from worker threads."""
+        """A failed run does not count. At most `limit` times per window, because failed runs cost
+        money too, and a visitor may cause them on purpose. Called from worker threads."""
         with self._lock:
-            if hits := self._hits.get(key):
+            now = self._clock()
+            for k in [k for k, r in self._returned.items() if now - r[-1] >= self._window]:
+                del self._returned[k]
+            returned = self._returned.setdefault(key, deque())
+            while returned and now - returned[0] >= self._window:
+                returned.popleft()
+            if len(returned) < self._limit and (hits := self._hits.get(key)):
                 hits.pop()
+                returned.append(now)
+            if not returned:
+                del self._returned[key]
 
 
 def refuse_if_over(

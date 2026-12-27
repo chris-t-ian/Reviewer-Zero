@@ -6,7 +6,7 @@
  "numbers": [
   {
    "label": "Papers found",
-   "value": "218",
+   "value": "242",
    "note": "with 8 queries"
   },
   {
@@ -28,28 +28,29 @@
      "title": "Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples",
      "year": 2025,
      "authors": "Alexandra Souly et al.",
+     "title_withheld": false,
      "url": "https://arxiv.org/abs/2510.07192",
      "full_text": true,
      "points": [
       {
        "name": "Method",
        "same": true,
-       "text": "Pretrains models with a fixed absolute number of poisoned documents across dataset sizes and tests whether backdoor success depends on dataset size."
+       "text": "The paper pretrains models on chinchilla-optimal datasets of growing size while holding the absolute number of poisoned documents fixed, and measures backdoor success."
       },
       {
        "name": "Access",
        "same": true,
-       "text": "Data poisoning of training documents; access level for the attacker is training-data injection, not stated in terms of weights or logits."
+       "text": "Access is training-data poisoning with the attacker modifying documents; the idea leaves access open."
       },
       {
        "name": "Target",
        "same": true,
-       "text": "Pretrained LLMs from 600M to 13B parameters on chinchilla-optimal datasets, with the poison count held against clean set size."
+       "text": "Pretrained LLMs from 600M to 13B parameters, with datasets scaled accordingly, matching the idea's target."
       },
       {
        "name": "Measurement",
        "same": true,
-       "text": "Attack success of the backdoor as a function of poison count and clean dataset size."
+       "text": "Measures attack success (perplexity increase) against poisoned-document count across dataset sizes, directly answering whether the needed count grows with clean set size."
       }
      ],
      "open": "Nothing relevant.",
@@ -61,74 +62,76 @@
      ]
     },
     {
+     "title": "A Solvable Theory of Pre-training Data Poisoning: Regime-Dependent Scaling Exponents",
+     "year": 2026,
+     "authors": "Indranil Halder et al.",
+     "title_withheld": false,
+     "url": "https://arxiv.org/abs/2609.32288",
+     "full_text": true,
+     "points": [
+      {
+       "name": "Method",
+       "same": false,
+       "text": "Studies how clean-data perplexity degrades as a poison rate (a fraction) grows, deriving a power law in the poison rate."
+      },
+      {
+       "name": "Access",
+       "same": true,
+       "text": "Pretraining data poisoning; the attacker inserts poisoned sequences, consistent with the idea."
+      },
+      {
+       "name": "Target",
+       "same": true,
+       "text": "OLMo-style pretrained models, with training budgets scaled with model size."
+      },
+      {
+       "name": "Measurement",
+       "same": false,
+       "text": "Measures relative clean perplexity increase as a function of poison rate epsilon, not backdoor success or the absolute poison count required."
+      }
+     ],
+     "open": "It studies poison rate and clean perplexity degradation rather than the absolute poison count needed for a backdoor.",
+     "quotes": [
+      {
+       "section": "Introduction",
+       "text": "We do not measure attack success against a targeted backdoor, instead, our outcome is aggregate clean language-modeling quality."
+      }
+     ]
+    },
+    {
      "title": "Scaling Trends for Data Poisoning in LLMs",
      "year": 2025,
      "authors": "Dillon Bowen et al.",
+     "title_withheld": false,
      "url": "https://arxiv.org/abs/2408.02946",
      "full_text": true,
      "points": [
       {
        "name": "Method",
        "same": false,
-       "text": "Studies fine-tuning with poisoned data and how vulnerability scales with model size, not with clean dataset size."
+       "text": "The paper scales model size and studies how fast models learn from poisoned fine-tuning data, varying poisoning rate rather than absolute count."
       },
       {
        "name": "Access",
        "same": true,
-       "text": "Fine-tuning on poisoned data via API or open-weight fine-tuning, outputs assessed."
+       "text": "Fine-tuning data poisoning; the attacker controls fine-tuning data, which is consistent with the idea."
       },
       {
        "name": "Target",
        "same": false,
-       "text": "Varies model parameters across 24 LLMs rather than clean training set size."
+       "text": "Fine-tuned LLMs, with model size as the scaled variable rather than the clean training set size."
       },
       {
        "name": "Measurement",
        "same": false,
-       "text": "Learned harmful score as a function of model size and poisoning rate, not the poison count needed."
+       "text": "Measures learned harmful behaviour per poisoning rate against model size, not the poison count needed versus clean set size."
       }
      ],
-     "open": "Does not vary the clean dataset size or measure the absolute number of poisoned documents needed.",
+     "open": "It scales model size rather than clean dataset size and reports poisoning rates rather than absolute poison counts.",
      "quotes": [
       {
        "section": "Data poisoning scaling trends",
        "text": "Larger LLMs are generally more vulnerable to data poisoning."
-      }
-     ]
-    },
-    {
-     "title": "Backdoor learning curves: explaining backdoor poisoning beyond influence functions",
-     "year": 2024,
-     "authors": "Antonio Emanuele Ciná et al.",
-     "url": "https://arxiv.org/abs/2106.07214",
-     "full_text": true,
-     "points": [
-      {
-       "name": "Method",
-       "same": false,
-       "text": "Analyzes backdoor learning curves via regularization and trigger size, not dataset size scaling."
-      },
-      {
-       "name": "Access",
-       "same": true,
-       "text": "Training data poisoning, same general threat model."
-      },
-      {
-       "name": "Target",
-       "same": false,
-       "text": "Linear classifiers, SVMs and image neural networks on MNIST, CIFAR10 and Imagenette, not LLMs."
-      },
-      {
-       "name": "Measurement",
-       "same": false,
-       "text": "Backdoor accuracy as a function of complexity, poison fraction and trigger size."
-      }
-     ],
-     "open": "Studies image and convex models, not LLMs, and does not scale clean set size with fixed poison count.",
-     "quotes": [
-      {
-       "section": "Conclusions, Limitations and Future Work",
-       "text": "Our analysis shows that the effectiveness of backdoor attacks inherently depends on (i) the complexity of the target model, (ii) the fraction of backdoor samples in the training set, and (iii) the size and visibility of the backdoor trigger."
       }
      ]
     }
@@ -138,13 +141,13 @@
    "kind": "queries",
    "queries": [
     "backdoor poisoning LLM scaling",
-    "poisoning ratio backdoor language model",
-    "backdoor attack poisoning rate scaling",
-    "backdoor poisoning vs clean data size",
-    "backdoor attack scaling with dataset",
-    "data poisoning backdoor LLM benchmark",
-    "backdoor poisoning large language models",
-    "poisoned samples needed backdoor model"
+    "poisoning ratio clean data size",
+    "backdoor attack language model",
+    "backdoor poisoning scaling laws",
+    "poisoned documents LLM backdoor",
+    "backdoor attack pretraining data",
+    "data poisoning language model",
+    "backdoor robustness model size"
    ]
   }
  ],

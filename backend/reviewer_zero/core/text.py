@@ -11,6 +11,7 @@ import secrets
 import unicodedata
 
 MAX_WORD_CHARS = 200
+WITHHELD_TITLE = "(title withheld)"
 
 
 class TextError(ValueError):

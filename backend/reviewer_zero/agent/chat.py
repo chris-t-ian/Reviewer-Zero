@@ -15,7 +15,7 @@ from reviewer_zero.checks.plan.checks import run_checks
 from reviewer_zero.checks.plan.model import Plan
 from reviewer_zero.core.cards import CheckName, ComparedPaper, Status
 from reviewer_zero.core.llm import LLMClient, LLMError, RunBudget
-from reviewer_zero.core.text import data_block, new_boundary
+from reviewer_zero.core.text import WITHHELD_TITLE, addresses_a_model, data_block, new_boundary
 
 
 class _Strict(BaseModel):
@@ -99,7 +99,12 @@ def describe(facts: Facts, labels: dict[int, dict]) -> str:
         return f"Check: plan. {facts.plan.model_dump_json()}\nAutomatic checks:\n{checks}"
     verdict = {"fail": "already done", "warning": "partly done", "ok": "nothing found",
                "unsure": "not sure"}[facts.status]  # fmt: skip
-    papers = "\n".join(p.model_dump_json(exclude={"url", "authors"}) for p in facts.papers)
+    papers = "\n".join(
+        p.model_copy(
+            update={"title": WITHHELD_TITLE} if addresses_a_model(p.title) else {}
+        ).model_dump_json(exclude={"url", "authors", "title_withheld"})
+        for p in facts.papers
+    )
     return f"Check: novelty. Result: {verdict}.\nIdea: {facts.idea}\nClosest papers:\n{papers}"
 
 

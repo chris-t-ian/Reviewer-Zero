@@ -81,6 +81,7 @@ class ComparedPaper(_Strict):
     title: str
     year: int | None
     authors: str
+    title_withheld: bool = False  # it reads like an instruction, so models must not get it
     url: str
     full_text: bool  # false: only the abstract was available
     points: list[ComparedPoint]  # empty if no quote could be verified

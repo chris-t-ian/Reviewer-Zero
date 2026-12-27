@@ -11,6 +11,7 @@
 - **Per run:** plan $0.03, novelty $0.10, chat message $0.01.
 - **Visitor limits:** split 10 per hour, 1 at a time, 20 MB per file; labels 60 per minute;
   plans 10, novelty 5, chat 30 per day. One split and one novelty run at a time, 5 waiting each.
+  Failed runs do not count, but only as often as the limit itself, because they cost money too.
 - **Split verdict:** p > 0.05 no shift found; else AUC < 0.60 small shift (words hidden); else fail.
   0.60 is a proposal, not a measured value.
 - **Benchmark texts:** no licence in the source repository, so only the Gutenberg excerpts are bundled.

@@ -39,6 +39,7 @@ export interface ComparedPaper {
   year: number | null
   authors: string
   url: string
+  title_withheld: boolean
   full_text: boolean
   points: { name: string; same: boolean; text: string }[]
   open: string

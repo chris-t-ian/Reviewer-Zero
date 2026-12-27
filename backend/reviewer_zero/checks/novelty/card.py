@@ -35,8 +35,7 @@ _NEXT = {
     ),
     "partial": NextStep(
         title="Test the open part",
-        text="Read the closest paper first. Then plan an experiment for the point it does not "
-        "cover.",
+        text="Read the closest paper first. Then plan an experiment for the part it leaves open.",
     ),
     "nothing": NextStep(
         title="Read the closest papers, then plan",
@@ -54,7 +53,7 @@ def _n(n: int, word: str) -> str:
 
 
 def _texts(result: NoveltyResult) -> tuple[str, str]:
-    n = _n(len(result.found), "paper")
+    n = _n(len(result.looked_at), "paper")
     best = result.reviewed[0] if result.reviewed else None
     title = f"“{best.read.paper.title}”" if best else ""
     if result.verdict == "done":
@@ -66,14 +65,18 @@ def _texts(result: NoveltyResult) -> tuple[str, str]:
         rest = (
             f"What differs: {' and '.join(differs)}."
             if differs
-            else "But a part of your idea is missing in it."
+            else f"But it does not show this: {'; '.join(best.comparison.missing)}."
+            if best.comparison.missing
+            else "But the model that compared them sees a difference that matters. Read the paper "
+            "to judge this yourself."
         )
         return "Part of this has been done.", (
             f"{title} covers {len(best.same)} of the four points of your idea. {rest}"
         )
     if result.verdict == "nothing":
         return f"We found nothing like this among {n}.", (
-            f"We compared the {_n(len(result.reviewed), 'closest paper')} with your idea on "
+            f"A model read their abstracts. We compared the "
+            f"{_n(len(result.reviewed), 'closest paper')} with your idea on "
             "method, access, target and measurement. None covers more than two of these four "
             "points. This does not prove that the idea is new."
         )
@@ -102,6 +105,7 @@ def _paper(r: Reviewed) -> ComparedPaper:
         title=paper.title,
         year=paper.year,
         authors=f"{names[0]} et al." if len(names) > 2 else " and ".join(names),
+        title_withheld=paper.model_title != paper.title,
         url=paper.url,
         full_text=r.read.full_text,
         points=[
@@ -131,8 +135,8 @@ def novelty_card(result: NoveltyResult, warnings: list[str] | None = None) -> Re
         )
     if full < compared:
         warnings.append(
-            f"For {_n(compared - full, 'paper')} we could only read the abstract, because the "
-            "full text is not available as LaTeX on arXiv."
+            f"For {_n(compared - full, 'paper')} we could only read the abstract, because we "
+            "could not get or read its LaTeX source from arXiv."
         )
     if withheld := sum(r.read.withheld > 0 for r in result.reviewed):
         warnings.append(
@@ -153,7 +157,7 @@ def novelty_card(result: NoveltyResult, warnings: list[str] | None = None) -> Re
             Number(label="Papers compared", value=str(compared), note=f"{full} in full text"),
             Number(
                 label="Best match",
-                value=f"{len(shown[0].same) if shown else 0} of 4",
+                value=f"{max((len(r.same) for r in result.reviewed), default=0)} of 4",
                 note="points of your idea",
             ),
         ],

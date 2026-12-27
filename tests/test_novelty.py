@@ -174,7 +174,7 @@ class World:
     def __init__(self, latex, papers=3, arxiv=200, openalex=200, abstract=ABSTRACT):
         self.latex, self.arxiv, self.openalex = latex, arxiv, openalex
         self.entries = [
-            entry(f"2501.0000{i}", f"Paper number {i} on loss attacks", abstract)
+            entry(f"2501.{i:05d}", f"Paper number {i} on loss attacks", abstract)
             for i in range(1, papers + 1)
         ]
         self.asked = []
@@ -271,6 +271,30 @@ def test_nothing_found_names_the_number_of_papers(run):
     assert "does not prove" in card.detail and "the 3 closest papers" in card.detail
 
 
+def test_only_papers_the_model_saw_are_counted(run):
+    world = World(paper(""), papers=130)
+    card = novelty_card(run(world, Model([])))
+    assert card.verdict == "We found nothing like this among 100 papers."
+    assert card.numbers[0].value == "131"
+
+
+@pytest.mark.parametrize(
+    ("change", "words"),
+    [({"missing": ["after unlearning"]}, "does not show this: after unlearning."),
+     ({"relation": "part"}, "sees a difference that matters")],
+)  # fmt: skip
+def test_partly_done_with_four_points_says_why(run, change, words):
+    model = Model([compared(4, [ANYWHERE]) | change])
+    card = novelty_card(run(World(paper("")), model))
+    assert card.status == "warning" and words in card.detail
+
+
+def test_best_match_is_the_highest_number_of_points(run):
+    model = Model([compared(0, [ANYWHERE]), compared(2, n=2)])
+    card = novelty_card(run(World(paper("")), model))
+    assert card.status == "ok" and card.numbers[2].value == "2 of 4"
+
+
 def test_papers_the_model_leaves_out_are_asked_for_again(run):
     model = Model([compared(2)], [compared(3, [ANYWHERE])], leaves_out=(3,))
     result = run(World(paper("")), model)
@@ -314,6 +338,7 @@ def test_papers_with_instructions_in_the_title_can_be_found(run):
     model = Model([compared(4, [ANYWHERE])])
     card = novelty_card(run(world, model))
     assert card.evidence[0].papers[0].title == title
+    assert [p.title_withheld for p in card.evidence[0].papers] == [True, False, False]
     assert any("instructions to a language model" in w for w in card.warnings)
     assert not any("Ignore Previous" in user for _, user in model.prompts)
 
@@ -399,7 +424,15 @@ def test_instruction_in_a_paper_never_reaches_the_model(run, how):
 
 
 def test_no_more_requests_after_the_visitor_left(run):
-    gone, world, model = threading.Event(), World(paper("")), Model()
+    gone, model = threading.Event(), Model()
+
+    class Slow(World):
+        def __call__(self, request):
+            if "openalex" in request.url.host:
+                assert gone.wait(10)
+            return super().__call__(request)
+
+    world = Slow(paper(""))
 
     class Leaves(NullSink):
         def step_progress(self, step_id, done, total):
@@ -407,7 +440,9 @@ def test_no_more_requests_after_the_visitor_left(run):
 
     with pytest.raises(NoveltyCancelled):
         run(world, model, sink=Leaves(), cancelled=gone)
-    assert sum("arxiv" in r.url.host for r in world.asked) == 1 and len(model.prompts) == 1
+    assert sum("arxiv" in r.url.host for r in world.asked) == 0 and len(model.prompts) == 1
+    # At most those already on their way: 4 threads.
+    assert sum("openalex" in r.url.host for r in world.asked) <= 4
 
 
 # --- the route
@@ -443,8 +478,8 @@ def test_route_limits_and_input(client):
     state.llm = Model()  # has no answer for the judge: an error that must be explained
     reply = client.post("/api/novelty", json={"idea": IDEA})
     assert json.loads(reply.text.splitlines()[-1])["type"] == "error"
-    assert json.loads(reply.text.splitlines()[-1])["type"] == "error"  # the first did not count
     state.llm = Model([])
-    client.post("/api/novelty", json={"idea": IDEA})
+    reply = client.post("/api/novelty", json={"idea": IDEA})  # the failed run did not count
+    assert json.loads(reply.text.splitlines()[-1])["type"] == "result"
     reply = client.post("/api/novelty", json={"idea": IDEA})
     assert reply.status_code == 429 and "midnight UTC" in reply.json()["detail"]
