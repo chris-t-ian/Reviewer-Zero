@@ -132,7 +132,7 @@ def compared(same, quotes=(), n=1):
     point = {"comparison": "c", "same": True}
     points = {k: point | {"same": i < same}
               for i, k in enumerate(("method", "access", "target", "measured"))}  # fmt: skip
-    return {"paper": n, **points, "open": "Not on tables.",
+    return {"paper": n, "change": "x", **points, "open": "Not on tables.",
             "quotes": [{"passage": p, "text": t} for p, t in quotes]}  # fmt: skip
 
 

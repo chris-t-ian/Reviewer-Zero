@@ -48,6 +48,9 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
                 add(f"verdict accepted, expected {group}", r["verdict"] in accepted)
                 add(f"verdict exactly as expected, {group}", r["verdict"] == expected)
                 if item["expected_ids"]:
+                    # The old evaluation also asked for a verified quote of an expected paper.
+                    cited = r["verdict"] in accepted and r["quoted"]
+                    add(f"verdict accepted and expected paper quoted, expected {group}", cited)
                     where = "outside" if id_ in OUTSIDE else "inside"
                     seen = 0 < r["rank"] <= MAX_LISTED  # the model that picks sees no more
                     add(f"expected paper found, {where} the old library", seen)

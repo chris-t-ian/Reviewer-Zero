@@ -49,6 +49,10 @@ class Quote(_Strict):
 
 class Comparison(_Strict):
     paper: int = Field(description="Number of the paper")
+    change: str = Field(
+        max_length=500,
+        description="What would have to change in the paper so that it answers the idea",
+    )
     method: Point
     access: Point
     target: Point
