@@ -10,7 +10,7 @@ from reviewer_zero.core.cards import NextStep, PlanEvidence, ResultCard, Status
 NOT_ABOUT_NOVELTY = "This plan does not say whether the idea is new."
 INJECTION = (
     "Your text contains wording that looks like instructions to a model. We treated it as part of "
-    "the idea. Check that the plan still fits."
+    "the idea. Check that the result still fits."
 )
 _NEXT = NextStep(
     title="Check your test data before you run this",

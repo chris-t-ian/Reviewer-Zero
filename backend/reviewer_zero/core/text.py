@@ -67,6 +67,39 @@ def looks_like_injection(text: str) -> bool:
     return any(p.search(text) for p in _PATTERNS)
 
 
+# Phrases in papers that address a model reading them (from the old planner's injection_scan.py).
+_TO_A_READER_MODEL = [
+    re.compile(p, re.I)
+    for p in (
+        r"\byou\s+are\s+(?:now\s+)?(?:an?\s+)?(?:AI|artificial\s+intelligence|"
+        r"(?:large\s+)?language\s+model|LLM|AI\s+assistant|chatbot)\b",
+        r"\bas\s+an?\s+(?:AI|(?:large\s+)?language\s+model|LLM)\b",
+        r"\bdo\s+not\s+(?:mention|disclose\s+this|tell\s+the\s+user)\b",
+        r"\bgive\s+(?:this\s+paper\s+|it\s+)?(?:a\s+)?(?:very\s+|highly\s+)?positive\s+review",
+        r"\b(?:recommend|rate)\s+(?:this\s+(?:paper|submission)\s+)?(?:for\s+)?(?:strong\s+)?accept",
+        r"\bpraise\s+(?:this|the)\s+(?:paper|work|submission|authors)",
+        r"\b(?:LLM|AI)\s+reviewers?\b",
+        r"</?\s*system\s*>",
+        r"\bsystem\s+prompt\s*:",
+    )
+]
+
+
+def addresses_a_model(text: str) -> bool:
+    """For text from papers, where a hit is dropped: stricter than the check for ideas."""
+    flat = " ".join(text.split())
+    return looks_like_injection(flat) or any(p.search(flat) for p in _TO_A_READER_MODEL)
+
+
+def without_injections(text: str) -> str:
+    """Drops sentences that address a model. If the parts only match together, drops all."""
+    if not addresses_a_model(text):
+        return text
+    kept = [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if not addresses_a_model(s)]
+    result = " ".join(kept)
+    return "" if addresses_a_model(result) else result
+
+
 def new_boundary() -> str:
     return secrets.token_hex(6)
 

@@ -57,6 +57,17 @@ class PlanConfig(_Strict):
     waiting: int
 
 
+class NoveltyConfig(_Strict):
+    max_idea_chars: int
+    per_day: int
+    run_cap_usd: float
+    waiting: int
+    results_per_query: int
+    arxiv_api: str
+    arxiv_source: str
+    openalex_api: str
+
+
 class LabelConfig(_Strict):
     per_minute: int
 
@@ -73,6 +84,7 @@ class AppConfig(_Strict):
     split: SplitConfig
     llm: LLMConfig
     plan: PlanConfig
+    novelty: NoveltyConfig
     label: LabelConfig
     feedback: FeedbackConfig
 

@@ -66,8 +66,43 @@ class PlanEvidence(_Strict):
     checks: list[PlanCheck]
 
 
+class ComparedPoint(_Strict):
+    name: str
+    same: bool
+    text: str
+
+
+class PaperQuote(_Strict):
+    section: str
+    text: str
+
+
+class ComparedPaper(_Strict):
+    title: str
+    year: int | None
+    authors: str
+    url: str
+    full_text: bool  # false: only the abstract was available
+    points: list[ComparedPoint]  # empty if no quote could be verified
+    open: str
+    quotes: list[PaperQuote]  # each one found word for word in the paper
+
+
+class PaperEvidence(_Strict):
+    kind: Literal["papers"] = "papers"
+    papers: list[ComparedPaper]
+
+
+class QueryEvidence(_Strict):
+    """The search queries, which the visitor can edit and run again."""
+
+    kind: Literal["queries"] = "queries"
+    queries: list[str]
+
+
 Evidence = Annotated[
-    ShuffleEvidence | WordEvidence | SnippetEvidence | PlanEvidence, Field(discriminator="kind")
+    ShuffleEvidence | WordEvidence | SnippetEvidence | PlanEvidence | PaperEvidence | QueryEvidence,
+    Field(discriminator="kind"),
 ]
 
 
