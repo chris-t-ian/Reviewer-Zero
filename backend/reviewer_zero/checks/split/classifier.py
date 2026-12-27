@@ -24,6 +24,9 @@ from reviewer_zero.core.events import EventSink, NullSink
 from reviewer_zero.core.logs import no_core_dumps
 
 CHUNK = 10
+FOLDS = 5
+MIN_TEXTS = 2  # a word must occur in this many texts
+MAX_FEATURES = 20000
 MAX_WORDS = 8
 MIN_SHARE_GAP = 0.05  # a listed word is at least 5 points more common on one side
 
@@ -55,7 +58,7 @@ class SplitResult:
 
 
 def cv_auc(x: csr_matrix, y: np.ndarray, seed: int) -> float:
-    folds = StratifiedKFold(5, shuffle=True, random_state=seed)
+    folds = StratifiedKFold(FOLDS, shuffle=True, random_state=seed)
     scores = cross_val_predict(
         RidgeClassifier(alpha=1.0), x, y, cv=folds, method="decision_function"
     )
@@ -172,7 +175,7 @@ def check_split(
     cancelled = cancelled or threading.Event()
     sink.step_started("classifier", "Train a text classifier on your split")
     y = np.r_[np.ones(len(members)), np.zeros(len(nonmembers))]
-    vectorizer = TfidfVectorizer(sublinear_tf=True, min_df=2, max_features=20000)
+    vectorizer = TfidfVectorizer(sublinear_tf=True, min_df=MIN_TEXTS, max_features=MAX_FEATURES)
     try:
         x = vectorizer.fit_transform(members + nonmembers)
     except ValueError:  # empty vocabulary; the original message is not needed

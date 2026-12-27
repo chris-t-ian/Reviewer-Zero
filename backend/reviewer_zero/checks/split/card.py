@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from reviewer_zero.checks.split.classifier import SplitResult
+from reviewer_zero.checks.split.classifier import (
+    FOLDS,
+    MAX_FEATURES,
+    MIN_TEXTS,
+    SplitResult,
+)
 from reviewer_zero.checks.split.parse import Split
 from reviewer_zero.core.cards import (
     Evidence,
@@ -36,7 +41,7 @@ _ONE_ROW_PER_DOCUMENT = (
 
 _TEXT = {
     "fail": (
-        "Text alone separates your members from your non-members.",
+        "Text alone predicts who is a member in your split.",
         "A simple word classifier that never sees a model tells the two groups apart better than "
         "chance. An attack can score above chance on this split without detecting membership.",
         NextStep(
@@ -72,10 +77,10 @@ _TEXT = {
 
 
 _CONCLUSION = {
-    "fail": "Text alone therefore separates the two groups, and an attack on this split has to be "
-    "compared with this AUC rather than with 0.50.",
-    "warning": "The two groups therefore differ slightly in their text, and an attack on this "
+    "fail": "Text alone therefore predicts membership better than chance, and an attack on this "
     "split has to be compared with this AUC rather than with 0.50.",
+    "warning": "Text alone therefore predicts membership slightly better than chance, and an "
+    "attack on this split has to be compared with this AUC rather than with 0.50.",
     "ok": "We therefore found no clear difference in word use between the two groups, which does "
     "not rule out small or other differences.",
 }
@@ -83,30 +88,36 @@ _CONCLUSION = {
 
 def methods_paragraph(result: SplitResult, split: Split, cfg: SplitConfig, status: Status) -> str:
     """Ready to paste into a paper. Uses the same formatted numbers as the card, and no words."""
-    size = f"{result.n_members} members and {result.n_nonmembers} non-members"
-    if (split.n_members_total, split.n_nonmembers_total) != (result.n_members, result.n_nonmembers):
-        size += f" (sampled at random from {split.n_members_total} and {split.n_nonmembers_total})"
-    both = split.n_in_both
-    shared = f" We left out {_n(both, 'text')} that occurred in both groups." if both else ""
-    copies = f" We left out {_n(split.n_repeated, 'repeated text')}." if split.n_repeated else ""
+
+    def group(used: int, total: int, noun: str) -> str:
+        return f"{used} {noun}" + (f" (a random sample of {total})" if total > used else "")
+
+    members = group(result.n_members, split.n_members_total, "members")
+    nonmembers = group(result.n_nonmembers, split.n_nonmembers_total, "non-members")
+    left_out = []
+    if split.n_repeated:
+        left_out.append(f"{_n(split.n_repeated, 'repeated text')}")
+    if split.n_in_both:
+        left_out.append(f"{_n(split.n_in_both, 'text')} that occurred in both groups")
+    before = f"After leaving out {' and '.join(left_out)}, we used " if left_out else "We used "
     n = len(result.shuffled)
+    p = format_p(result.p, n)
     return (
         "We tested whether members and non-members can be told apart from their text alone, "
-        f"without access to the target model. On {size}, we trained a ridge classifier on TF-IDF "
-        "word features (at most 20,000 words that occur in at least two texts, first "
-        f"{cfg.max_chars} characters of each text) and measured its AUC with 5-fold "
-        f"cross-validation.{copies}{shared} It reached an AUC of {result.auc:.2f}. "
-        f"We repeated this with {n} random shuffles of the membership labels, of which {result.as_high} reached at least "
-        f"this AUC (p {_with_sign(format_p(result.p, n))}). {_CONCLUSION[status]}"
+        f"without access to the target model. {before}{members} and {nonmembers}. We trained a "
+        f"ridge classifier on TF-IDF word features (at most {MAX_FEATURES:,} words that occur in "
+        f"at least {MIN_TEXTS} texts, first {cfg.max_chars:,} characters of each text) and "
+        f"measured its AUC with {FOLDS}-fold cross-validation. Vocabulary and IDF weights were "
+        "computed on all texts, without the membership labels. The classifier reached an AUC of "
+        f"{result.auc:.2f}. We repeated the cross-validation with {n} random shuffles of the "
+        f"membership labels, of which {result.as_high} reached at least this AUC "
+        f"(p {p if p.startswith('≤') else f'= {p}'}, computed as (k + 1) / (n + 1)). "
+        f"{_CONCLUSION[status]}"
     )
 
 
 def _n(count: int, noun: str) -> str:
     return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
-
-
-def _with_sign(p: str) -> str:
-    return p if p.startswith("≤") else f"= {p}"
 
 
 def split_card(result: SplitResult, split: Split, cfg: SplitConfig) -> ResultCard:
@@ -116,7 +127,7 @@ def split_card(result: SplitResult, split: Split, cfg: SplitConfig) -> ResultCar
     if min(result.n_members, result.n_nonmembers) < cfg.small_per_group:
         warnings.append(
             f"Small sample: with fewer than {cfg.small_per_group} texts per group, the AUC is "
-            "imprecise and the check can miss a real shift."
+            "imprecise, the check can miss a real shift, and listed words can be accidental."
         )
     if (split.n_members_total, split.n_nonmembers_total) != (result.n_members, result.n_nonmembers):
         warnings.append(

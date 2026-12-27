@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 
 from reviewer_zero.api.visitors import refuse_if_over
 from reviewer_zero.checks.label.lookup import label_card, label_index
@@ -12,12 +12,15 @@ router = APIRouter()
 
 
 @router.get("/api/labels")
-def labels(request: Request) -> list[dict]:
+def labels(request: Request, response: Response) -> list[dict]:
+    response.headers["Cache-Control"] = "public, max-age=3600"
     return label_index(request.app.state.labels)
 
 
 @router.get("/api/labels/{feature}")
-async def label(feature: int, request: Request, auto: bool = False) -> ResultCard:
+async def label(
+    feature: int, request: Request, tasks: BackgroundTasks, auto: bool = False
+) -> ResultCard:
     state = request.app.state
     visitor = state.visitors.key(request)
     refuse_if_over(state.label_window, visitor, "You are looking up labels very quickly.")
@@ -25,5 +28,5 @@ async def label(feature: int, request: Request, auto: bool = False) -> ResultCar
     if (record := state.labels.get(feature)) is None:
         raise HTTPException(404, "There is no finished check for this feature.")
     if not auto:  # the page opens with one label, which nobody asked for
-        state.count("label")
+        tasks.add_task(state.count, "label")
     return label_card(record)

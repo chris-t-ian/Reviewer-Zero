@@ -3,11 +3,15 @@
 A record: i feature, l label, w word the label names, v verdict, n recorded snippets, hit snippets
 with the word anywhere, s and k [hits, firings] among strong (at least half of the maximum
 activation) and weak firings (under a quarter), ex [strength, before, token, after, hit].
+
+"With the word" means that its letters occur within three tokens of the peak, also inside a longer
+word: "our" counts in "Bourbon". The cards say so, and warn if no shown hit is the word itself.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from reviewer_zero.core.cards import (
@@ -31,7 +35,7 @@ _NEXT = {
     "top": NextStep(
         title="Use a threshold",
         text="Read this feature as the word only when it fires strongly, and say so when you "
-        "report it. Its weak firings mean something else.",
+        "report it. Its weak firings often do not involve the word.",
     ),
     "mixed": NextStep(
         title="Read the snippets before you use this label",
@@ -62,29 +66,57 @@ def _of(pair: list[int]) -> str:
     return f"{pair[0]} of {pair[1]}"
 
 
+TOO_FEW_WEAK = NextStep(
+    title="Use the label for strong firings only",
+    text="The word is there when the feature fires strongly. Collect weak firings yourself before "
+    "you rely on them.",
+)
+
+
+def _too_few_weak(r: dict) -> bool:
+    """Unclear only because nearly no weak firings were recorded."""
+    return r["v"] == "mixed" and r["s"][0] / r["s"][1] >= 0.9
+
+
 def _texts(r: dict) -> tuple[str, str]:
-    word, strong, weak = f"“{r['w']}”", _of(r["s"]), _of(r["k"])
+    strong, weak = _of(r["s"]), _of(r["k"])
+    letters = f"The letters “{r['w']}” appear within three tokens of the peak in"
     if r["v"] == "wrong":
-        return "This label is wrong.", (
-            f"The label names {word}, but the word is there in only {strong} strong firings."
-        )
+        return "This label is wrong.", f"{letters} only {strong} strong firings."
     if r["v"] == "top":
         return "This label holds only when the feature fires strongly.", (
-            f"{word} is there in {strong} strong firings, but in only {weak} weak ones."
+            f"{letters} {strong} strong firings, but in only {weak} weak ones."
         )
     if r["v"] == "holds":
-        return "This label holds.", (
-            f"{word} is there in {strong} strong firings and {weak} weak ones."
-        )
-    if r["s"][0] / r["s"][1] >= 0.9:  # clear when strong, but nearly no weak firings on record
-        return "It is unclear whether this label holds.", (
-            f"{word} is there in {strong} strong firings, but only {r['k'][1]} weak firings were "
-            "recorded, too few to judge those."
+        return "This label holds.", f"{letters} {strong} strong firings and {weak} weak ones."
+    if _too_few_weak(r):
+        return "It is unclear whether this label holds for weak firings.", (
+            f"{letters} {strong} strong firings. Recorded weak firings: {r['k'][1]}, which is too "
+            "few to judge them."
         )
     return "It is unclear whether this label holds.", (
-        f"{word} is there in {strong} strong firings, too many to call the label wrong and too few "
-        "to call it right."
+        f"{letters} {strong} strong firings, too many to call the label wrong and too few to call "
+        "it right."
     )
+
+
+def _is_word_itself(word: str, before: str, token: str, after: str) -> bool:
+    """The word stands alone in the snippet, allowing for simple endings."""
+    ending = r"(?:s|es|d|ed|ing|'s|’s)?"
+    return bool(re.search(rf"(?<!\w){re.escape(word)}{ending}(?!\w)", before + token + after, re.I))
+
+
+def _warnings(r: dict) -> list[str]:
+    out = []
+    hits = [e for e in r["ex"] if e[4]]
+    if hits and not any(_is_word_itself(r["w"], e[1], e[2], e[3]) for e in hits):
+        out.append(
+            f"In every snippet below that counts, “{r['w']}” is only part of a longer word or "
+            "name. The feature may fire on these letters, not on the word."
+        )
+    if r["v"] != "wrong" and r["s"][1] < 5:
+        out.append(f"This verdict rests on only {r['s'][1]} strong firings.")
+    return out
 
 
 def label_card(r: dict) -> ResultCard:
@@ -126,5 +158,6 @@ def label_card(r: dict) -> ResultCard:
                 ],
             )
         ],
-        next_step=_NEXT[r["v"]],
+        warnings=_warnings(r),
+        next_step=TOO_FEW_WEAK if _too_few_weak(r) else _NEXT[r["v"]],
     )

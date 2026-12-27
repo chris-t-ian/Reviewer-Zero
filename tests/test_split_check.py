@@ -10,9 +10,12 @@ from reviewer_zero.checks.split.classifier import (
     SplitResult,
     Word,
     check_split,
+    telling_words,
 )
 from reviewer_zero.checks.split.parse import parse_split
 from reviewer_zero.core.config import ROOT, get_config
+from scipy.sparse import csr_matrix
+from sklearn.linear_model import RidgeClassifier
 from splits import texts, to_csv
 
 CFG = get_config().split
@@ -36,6 +39,53 @@ def test_planted_leak_fails(pool):
     card, result = card_for(to_csv(texts(150, 1, " zzmember"), texts(150, 2)), pool)
     assert card.status == "fail" and result.auc > 0.99
     assert card.numbers[1].value == "≤ 0.005"
+    first = card.evidence[1].words[0]
+    assert (first.word, first.members, first.nonmembers) == ("zzmember", 100, 0)
+
+
+def test_telling_words_are_ranked_by_their_part_of_the_score_gap():
+    """Takes each word out of the matrix and measures how much the gap between the groups shrinks.
+    The matrix is built so that rankings by weight, by mean gap and by share gap all differ."""
+    rng = np.random.default_rng(0)
+    y = np.repeat([1.0, 0.0], 200)
+    shares = [(0.9, 0.5), (0.75, 0.25), (0.2, 0.05), (0.5, 0.5), (0.3, 0.7), (0.1, 0.35)]
+    sizes = [0.2, 0.4, 3.0, 1.0, 0.7, 2.0]
+    x = np.column_stack(
+        [
+            (rng.random(400) < np.where(y == 1, a, b)) * size * rng.uniform(0.5, 1.5, 400)
+            for (a, b), size in zip(shares, sizes, strict=True)
+        ]
+    )
+    x[:, 1] = x[:, 0] * 0.5 + x[:, 1]  # correlated words, so weights and gaps disagree
+    model = RidgeClassifier(alpha=1.0).fit(x, y)
+
+    def gap(matrix):
+        score = model.decision_function(matrix)
+        return score[y == 1].mean() - score[y == 0].mean()
+
+    without = [np.where(np.arange(6) == i, 0, x) for i in range(6)]
+    part = np.array([gap(x) - gap(m) for m in without])
+    share = np.array([(x[y == 1, i] > 0).mean() - (x[y == 0, i] > 0).mean() for i in range(6)])
+    mean = np.array([x[y == 1, i].mean() - x[y == 0, i].mean() for i in range(6)])
+    order = [i for i in np.argsort(-part) if part[i] > 0 and abs(share[i]) >= 0.05]
+    for wrong in (np.abs(model.coef_.ravel()), np.abs(mean), np.abs(share)):
+        assert [i for i in np.argsort(-wrong) if i in order] != order
+    names = np.array(list("abcdef"))
+    assert [w.text for w in telling_words(csr_matrix(x), y, names)] == [names[i] for i in order]
+
+
+@pytest.mark.parametrize(
+    ("auc", "p", "says", "not_says"),
+    [(0.97, 0.005, "predicts membership better than chance", "no clear difference"),
+     (0.55, 0.02, "slightly better than chance", "no clear difference"),
+     (0.51, 0.4, "no clear difference", "better than chance")],
+)  # fmt: skip
+def test_methods_paragraph_draws_the_conclusion_of_its_status(auc, p, says, not_says):
+    split = parse_split(to_csv(texts(150, 1), texts(150, 2)), CFG)
+    text = split_card(SplitResult(auc, p, 0, [0.5] * 200, 150, 150, []), split, CFG).copy_text
+    assert says in text and not_says not in text
+    assert "5-fold" in text and "at most 20,000 words that occur in at least 2 texts" in text
+    assert "leaving out" not in text
 
 
 def test_identical_source_passes(pool):
@@ -71,10 +121,10 @@ def test_methods_paragraph_repeats_the_numbers_on_the_card():
         text, value = card.copy_text, {n.label: n.value for n in card.numbers}
         assert f"AUC of {value['AUC']}." in text
         shown_p = value["p-value"]
-        assert (f"(p {shown_p})" if "≤" in shown_p else f"(p = {shown_p})") in text
+        assert (f"(p {shown_p}, " if "≤" in shown_p else f"(p = {shown_p}, ") in text
         assert f"of which {as_high} reached" in text
-        assert "On 1000 members and 150 non-members" in text
-        assert "from 1200 and 150" in text and "left out 1 repeated text." in text
+        assert "1000 members (a random sample of 1200) and 150 non-members." in text
+        assert "After leaving out 1 repeated text, we used" in text
 
 
 def test_p_value_and_count_match_a_hand_count():

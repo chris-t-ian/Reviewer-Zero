@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from functools import partial
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
@@ -17,6 +18,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from reviewer_zero.api import feedback, label, split
 from reviewer_zero.api.gate import Gate
+from reviewer_zero.api.limits import SmallBodies
 from reviewer_zero.api.visitors import SlidingWindow, Visitors
 from reviewer_zero.checks.label.lookup import load_labels
 from reviewer_zero.checks.split.classifier import ShufflePool
@@ -104,13 +106,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(HeadersAndLog)
+    app.add_middleware(SmallBodies)
+    app.add_middleware(HeadersAndLog)  # added last, so it also covers refused bodies
     for part in (split, label, feedback):
         app.include_router(part.router)
 
     @app.get("/api/health")
     def health(request: Request) -> dict[str, object]:
         return {"ok": True, "checks_run": request.app.state.store.totals()}
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
+        # FastAPI's default repeats the input in the reply.
+        return JSONResponse({"detail": "This request is not valid."}, status_code=422)
 
     @app.exception_handler(Exception)
     async def failed(request: Request, exc: Exception) -> JSONResponse:

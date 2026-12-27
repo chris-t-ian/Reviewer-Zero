@@ -26,27 +26,30 @@ const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 export function LabelPage() {
   const [labels, setLabels] = useState<LabelEntry[] | null>(null)
-  const [error, setError] = useState('')
+  const [listError, setListError] = useState('')
+  const [cardError, setCardError] = useState('')
   const [group, setGroup] = useState<Status | null>('fail')
   const [query, setQuery] = useState('')
-  const [{ id: chosen, auto }, choose] = useState({ id: FUKUSHIMA, auto: true })
+  // A new object on every click, so that clicking a label again retries it.
+  const [choice, choose] = useState({ id: FUKUSHIMA, auto: true })
+  const chosen = choice.id
   const [card, setCard] = useState<{ id: number; data: ResultCardData } | null>(null)
 
   useEffect(() => {
-    getLabels().then(setLabels, (e) => setError(message(e)))
+    getLabels().then(setLabels, (e) => setListError(message(e)))
   }, [])
 
   useEffect(() => {
     const controller = new AbortController()
-    getLabel(chosen, auto, controller.signal).then(
+    getLabel(choice.id, choice.auto, controller.signal).then(
       (data) => {
-        setCard({ id: chosen, data })
-        setError('')
+        setCard({ id: choice.id, data })
+        setCardError('')
       },
-      (e) => controller.signal.aborted || setError(message(e)),
+      (e) => controller.signal.aborted || setCardError(message(e)),
     )
     return () => controller.abort()
-  }, [chosen, auto])
+  }, [choice])
 
   const shown = useMemo(() => {
     const word = query.trim().toLowerCase()
@@ -114,11 +117,14 @@ export function LabelPage() {
             </li>
           )}
         </ul>
-        {error && (
+        {(listError || cardError) && (
           <p role="alert" className="rounded-lg bg-fail-soft p-4 font-medium text-fail">
-            {error}
+            {listError || cardError}
           </p>
         )}
+        <p role="status" className="sr-only">
+          {card && current && `${capital(current.label)}: ${card.data.verdict}`}
+        </p>
         {card && current && (
           <section aria-label="Result" className="space-y-3 pt-4">
             <p className="text-lg">

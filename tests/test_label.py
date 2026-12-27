@@ -4,7 +4,7 @@ from collections import Counter
 import pytest
 from fastapi.testclient import TestClient
 from reviewer_zero.api.main import create_app
-from reviewer_zero.checks.label.lookup import STATUS, label_card, load_labels
+from reviewer_zero.checks.label.lookup import STATUS, _is_word_itself, label_card, load_labels
 from reviewer_zero.core.config import ROOT
 
 LABELS = load_labels(ROOT / "data/labels.json")
@@ -47,6 +47,27 @@ def test_card_text_names_the_counts_it_rests_on():
         assert f"{r['s'][0]} of {r['s'][1]}" in detail and r["w"] in detail
         if r["v"] == "mixed" and r["s"][0] / r["s"][1] >= 0.9:
             assert r["k"][1] < 3 and "too few" in detail
+
+
+def test_each_status_has_its_own_sentence_and_counts():
+    start = {"wrong": "This label is wrong.", "top": "This label holds only when",
+             "holds": "This label holds.", "mixed": "It is unclear"}  # fmt: skip
+    for r in LABELS.values():
+        card = label_card(r)
+        assert card.verdict.startswith(start[r["v"]])
+        if r["v"] in ("top", "holds"):
+            assert f"{r['k'][0]} of {r['k'][1]} weak" in card.detail
+
+
+def test_letters_inside_longer_words_are_named():
+    def warned(feature):
+        return any("longer word" in w for w in label_card(LABELS[feature]).warnings)
+
+    assert warned(22489) and warned(11194)  # "our" in "Bourbon", "ang" in "Orang"
+    assert sum(warned(f) for f in LABELS) < 60
+    assert _is_word_itself("our", "in ", "our", " house")
+    assert _is_word_itself("top", "the ", "tops", ".")
+    assert not _is_word_itself("our", "B", "our", "bon")
 
 
 @pytest.fixture(scope="module")
@@ -102,3 +123,23 @@ def test_overlong_comment_is_refused(client):
     key = client.post("/api/feedback", json={"check": "label", "useful": True}).json()["id"]
     r = client.post(f"/api/feedback/{key}/comment", content=json.dumps({"comment": "x" * 1001}))
     assert r.status_code == 422
+
+
+@pytest.mark.parametrize("path", ["/api/feedback", "/api/feedback/nope/comment", "/api/plan"])
+def test_large_bodies_are_cut_off_while_they_arrive(client, path):
+    sent = 0
+
+    def chunks():  # no content-length
+        nonlocal sent
+        for _ in range(500):
+            sent += 10_000
+            yield b"x" * 10_000
+
+    r = client.post(path, content=chunks())
+    assert r.status_code == 413 and len(r.content) < 200
+
+
+def test_refused_input_is_not_repeated(client):
+    for body in ('{"comment": "MARKER", "extra": 1}', '{"comment": "\\ud800MARKER"}', "MARKER"):
+        r = client.post("/api/feedback/nope/comment", content=body)
+        assert r.status_code in (409, 422) and "MARKER" not in r.text

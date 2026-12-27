@@ -22,7 +22,7 @@ export function TellingWords({ words }: { words: TellingWord[] }) {
     <div>
       <h3 className="font-semibold">Words that give the groups away</h3>
       <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-        How many texts of each group contain them. We do not keep these words.
+        How many texts of each group contain them. Very common words here often mean that one group has longer texts. We do not keep these words.
       </p>
       <table className="mt-3 w-full text-left">
         <thead className="text-sm text-muted-foreground">

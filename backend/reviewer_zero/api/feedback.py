@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Request
@@ -38,11 +39,13 @@ async def answer(body: Answer, request: Request) -> dict[str, str]:
     visitor = state.visitors.key(request)
     refuse_if_over(state.feedback_window, visitor, "Thank you, that is a lot of feedback.")
     state.feedback_window.hit(visitor)
-    return {"id": state.store.add_feedback(body.check, body.useful)}
+    key = await asyncio.to_thread(state.store.add_feedback, body.check, body.useful)
+    return {"id": key}
 
 
 @router.post("/api/feedback/{key}/comment")
-def comment(key: str, body: Comment, request: Request) -> dict[str, bool]:
-    if not request.app.state.store.add_comment(key, body.comment):
-        raise HTTPException(409, "This answer already has a comment.")
+async def comment(key: str, body: Comment, request: Request) -> dict[str, bool]:
+    store = request.app.state.store
+    if not await asyncio.to_thread(store.add_comment, key, body.comment):
+        raise HTTPException(409, "This comment could not be added. It may already be saved.")
     return {"ok": True}
