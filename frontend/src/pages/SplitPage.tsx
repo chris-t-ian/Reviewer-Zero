@@ -1,45 +1,25 @@
-import { useRef, useState } from 'react'
+import { useEffect, useEffectEvent } from 'react'
+import { ErrorNote } from '@/components/ErrorNote'
+import { PageHeader } from '@/components/PageHeader'
 import { ResultCard } from '@/components/ResultCard'
 import { RunProgress } from '@/components/RunProgress'
 import { UploadForm } from '@/components/UploadForm'
-import { CheckError, runSplitCheck, type CheckEvent, type ResultCardData } from '@/lib/api'
-import { PageHeader } from '@/components/PageHeader'
+import { CheckError, splitCheck, type RunCheck } from '@/lib/api'
+import type { PageProps } from '@/lib/pages'
+import { useRun } from '@/lib/useRun'
 
-type Run =
-  | { state: 'idle' }
-  | { state: 'running'; event: CheckEvent | null }
-  | { state: 'failed'; message: string }
-  | { state: 'done'; card: ResultCardData; example: boolean }
+const example: RunCheck = async (onEvent, signal) => {
+  const response = await fetch('/examples/gutenberg.csv', { signal }).catch(() => null)
+  if (!response?.ok) throw new CheckError('The example could not be loaded. Please try again.')
+  return splitCheck(await response.blob(), { text: '', member: '' })(onEvent, signal)
+}
 
-const NO_COLUMNS = { text: '', member: '' }
-
-export function SplitPage() {
-  const [run, setRun] = useState<Run>({ state: 'idle' })
-  const abort = useRef<AbortController | null>(null)
-
-  async function start(getFile: () => Promise<Blob>, columns: typeof NO_COLUMNS, example: boolean) {
-    const controller = new AbortController()
-    abort.current = controller
-    setRun({ state: 'running', event: null })
-    const show = (event: CheckEvent) => {
-      if (event.type !== 'alive' && !controller.signal.aborted) setRun({ state: 'running', event })
-    }
-    try {
-      const card = await runSplitCheck(await getFile(), columns, show, controller.signal)
-      if (!controller.signal.aborted) setRun({ state: 'done', card, example })
-    } catch (error) {
-      if (controller.signal.aborted) return
-      const message =
-        error instanceof CheckError ? error.message : 'Something went wrong. Please try again.'
-      setRun({ state: 'failed', message })
-    }
-  }
-
-  async function example(): Promise<Blob> {
-    const response = await fetch('/examples/gutenberg.csv')
-    if (!response.ok) throw new CheckError('The example could not be loaded. Please try again.')
-    return response.blob()
-  }
+export function SplitPage({ task }: PageProps) {
+  const { run, start, stop } = useRun()
+  const begin = useEffectEvent(() => start(example, true))
+  useEffect(() => {
+    if (task?.example) begin()
+  }, [task])
 
   return (
     <>
@@ -50,23 +30,13 @@ export function SplitPage() {
       <div className="space-y-8">
         <UploadForm
           busy={run.state === 'running'}
-          onCheck={(file, columns) => start(async () => file, columns, false)}
-          onExample={() => start(example, NO_COLUMNS, true)}
+          onCheck={(file, columns) => start(splitCheck(file, columns))}
+          onExample={() => start(example, true)}
         />
         {run.state === 'running' && (
-          <RunProgress
-            event={run.event}
-            onStop={() => {
-              abort.current?.abort()
-              setRun({ state: 'idle' })
-            }}
-          />
+          <RunProgress event={run.event} begin="Uploading and reading your file" onStop={stop} />
         )}
-        {run.state === 'failed' && (
-          <p role="alert" className="rounded-lg bg-fail-soft p-4 font-medium text-fail">
-            {run.message}
-          </p>
-        )}
+        {run.state === 'failed' && <ErrorNote>{run.message}</ErrorNote>}
         {run.state === 'done' && (
           <section aria-label="Result" className="space-y-3">
             {run.example && (

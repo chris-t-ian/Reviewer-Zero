@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { ErrorNote } from '@/components/ErrorNote'
 import { PageHeader } from '@/components/PageHeader'
 import { ResultCard } from '@/components/ResultCard'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,7 @@ import {
   type ResultCardData,
   type Status,
 } from '@/lib/api'
+import type { PageProps } from '@/lib/pages'
 
 const FUKUSHIMA = 16689
 const GROUPS: { status: Status; name: string }[] = [
@@ -24,7 +26,7 @@ const message = (error: unknown) =>
   error instanceof CheckError ? error.message : 'Something went wrong. Please try again.'
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
 
-export function LabelPage() {
+export function LabelPage({ task }: PageProps) {
   const [labels, setLabels] = useState<LabelEntry[] | null>(null)
   const [listError, setListError] = useState('')
   const [cardError, setCardError] = useState('')
@@ -34,6 +36,15 @@ export function LabelPage() {
   const [choice, choose] = useState({ id: FUKUSHIMA, auto: true })
   const chosen = choice.id
   const [card, setCard] = useState<{ id: number; data: ResultCardData } | null>(null)
+
+  const showExample = useEffectEvent(() => {
+    setGroup('fail')
+    setQuery('')
+    choose({ id: FUKUSHIMA, auto: true })
+  })
+  useEffect(() => {
+    if (task?.example) showExample()
+  }, [task])
 
   useEffect(() => {
     getLabels().then(setLabels, (e) => setListError(message(e)))
@@ -117,11 +128,7 @@ export function LabelPage() {
             </li>
           )}
         </ul>
-        {(listError || cardError) && (
-          <p role="alert" className="rounded-lg bg-fail-soft p-4 font-medium text-fail">
-            {listError || cardError}
-          </p>
-        )}
+        {(listError || cardError) && <ErrorNote>{listError || cardError}</ErrorNote>}
         <p role="status" className="sr-only">
           {card && current && `${capital(current.label)}: ${card.data.verdict}`}
         </p>

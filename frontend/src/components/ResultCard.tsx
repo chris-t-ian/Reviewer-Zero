@@ -1,18 +1,26 @@
 import { CircleCheck, CircleHelp, CircleX, TriangleAlert } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { CopyButton } from '@/components/CopyButton'
 import { Feedback } from '@/components/Feedback'
+import { PlanView } from '@/components/PlanView'
 import { ShufflePlot } from '@/components/ShufflePlot'
 import { Snippets } from '@/components/Snippets'
 import { TellingWords } from '@/components/TellingWords'
 import { Card } from '@/components/ui/card'
 import type { Evidence, ResultCardData, Status } from '@/lib/api'
 
-const LOOK: Record<Status, { icon: typeof CircleX; label: string; tone: string }> = {
-  ok: { icon: CircleCheck, label: 'Passed', tone: 'bg-ok-soft text-ok' },
-  warning: { icon: TriangleAlert, label: 'Take care', tone: 'bg-warn-soft text-warn' },
-  fail: { icon: CircleX, label: 'Failed', tone: 'bg-fail-soft text-fail' },
-  unsure: { icon: CircleHelp, label: 'Not sure', tone: 'bg-muted text-muted-foreground' },
+const LOOK: Record<Status, { icon: typeof CircleX; tone: string }> = {
+  ok: { icon: CircleCheck, tone: 'bg-ok-soft text-ok' },
+  warning: { icon: TriangleAlert, tone: 'bg-warn-soft text-warn' },
+  fail: { icon: CircleX, tone: 'bg-fail-soft text-fail' },
+  unsure: { icon: CircleHelp, tone: 'bg-muted text-muted-foreground' },
+}
+const USUAL = { ok: 'Passed', warning: 'Take care', fail: 'Failed', unsure: 'Not sure' }
+const BADGE: Record<ResultCardData['check'], Record<Status, string>> = {
+  split: USUAL,
+  novelty: USUAL,
+  label: { ok: 'Holds', warning: 'Only when strong', fail: 'Wrong', unsure: 'Unclear' },
+  plan: { ...USUAL, ok: 'Checks passed', fail: 'Has a gap' },
 }
 
 function EvidenceBlock({ item }: { item: Evidence }) {
@@ -23,12 +31,21 @@ function EvidenceBlock({ item }: { item: Evidence }) {
       return <TellingWords words={item.words} />
     case 'snippets':
       return <Snippets word={item.word} snippets={item.snippets} />
+    case 'plan':
+      return <PlanView plan={item.plan} checks={item.checks} />
   }
 }
 
+interface Props {
+  card: ResultCardData
+  takeFocus?: boolean
+  nextButton?: ReactNode
+  children?: ReactNode // what else the visitor can do with this result
+}
+
 /** One layout for every check: verdict, numbers, evidence, next step. */
-export function ResultCard({ card, takeFocus }: { card: ResultCardData; takeFocus?: boolean }) {
-  const { icon: Icon, label, tone } = LOOK[card.status]
+export function ResultCard({ card, takeFocus, nextButton, children }: Props) {
+  const { icon: Icon, tone } = LOOK[card.status]
   const heading = useRef<HTMLHeadingElement>(null)
   // After a long check, bring the visitor to the result.
   useEffect(() => {
@@ -40,7 +57,7 @@ export function ResultCard({ card, takeFocus }: { card: ResultCardData; takeFocu
       <div className="p-5 sm:p-7">
         <p className={`mb-3 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold ${tone}`}>
           <Icon className="size-4" aria-hidden />
-          {label}
+          {BADGE[card.check][card.status]}
         </p>
         <h2
           ref={heading}
@@ -52,15 +69,17 @@ export function ResultCard({ card, takeFocus }: { card: ResultCardData; takeFocu
         <p className="mt-3 max-w-prose text-muted-foreground">{card.detail}</p>
       </div>
 
-      <dl className="grid grid-cols-1 gap-px border-y bg-border sm:grid-cols-3">
-        {card.numbers.map((number) => (
-          <div key={number.label} className="bg-card px-5 py-4 sm:px-7">
-            <dt className="text-sm text-muted-foreground">{number.label}</dt>
-            <dd className="m-0 text-2xl font-semibold tabular-nums">{number.value}</dd>
-            {number.note && <dd className="m-0 text-sm text-muted-foreground">{number.note}</dd>}
-          </div>
-        ))}
-      </dl>
+      {card.numbers.length > 0 && (
+        <dl className="grid grid-cols-1 gap-px border-y bg-border sm:grid-cols-3">
+          {card.numbers.map((number) => (
+            <div key={number.label} className="bg-card px-5 py-4 sm:px-7">
+              <dt className="text-sm text-muted-foreground">{number.label}</dt>
+              <dd className="m-0 text-2xl font-semibold tabular-nums">{number.value}</dd>
+              {number.note && <dd className="m-0 text-sm text-muted-foreground">{number.note}</dd>}
+            </div>
+          ))}
+        </dl>
+      )}
 
       {card.evidence.map((item) => (
         <div key={item.kind} className="border-b p-5 last:border-b-0 sm:p-7">
@@ -82,9 +101,16 @@ export function ResultCard({ card, takeFocus }: { card: ResultCardData; takeFocu
       <div className="border-t bg-muted p-5 sm:p-7">
         <h3 className="font-semibold">Next step: {card.next_step.title}</h3>
         <p className="mt-1 max-w-prose">{card.next_step.text}</p>
+        {nextButton}
       </div>
 
-      {card.copy_text && (
+      {children}
+      {card.copy_text && card.check === 'plan' && (
+        <div className="border-t px-5 pt-2 pb-5 sm:px-7">
+          <CopyButton text={card.copy_text} label="Copy as Markdown" />
+        </div>
+      )}
+      {card.copy_text && card.check === 'split' && (
         <div className="border-t p-5 sm:p-7">
           <h3 className="font-semibold">Methods paragraph for your paper</h3>
           <p className="mt-2 max-w-prose">{card.copy_text}</p>

@@ -3,29 +3,41 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import type { CheckEvent } from '@/lib/api'
 
+const STEPS: Record<string, string> = {
+  classifier: 'Training a text classifier on your split',
+  shuffles: 'Repeating the check with shuffled labels',
+  design: 'Designing the experiment',
+  checks: 'Checking the plan',
+  repair: 'Repairing what the checks found',
+}
+
+interface Props {
+  event: CheckEvent | null
+  begin: string // shown until the first event arrives
+  onStop: () => void
+}
+
 /** What the check is doing right now, from the latest event. */
-export function RunProgress({ event, onStop }: { event: CheckEvent | null; onStop: () => void }) {
+export function RunProgress({ event, begin, onStop }: Props) {
   const box = useRef<HTMLDivElement>(null)
   // The button that started the check is disabled now, so take over its keyboard focus.
   useEffect(() => box.current?.focus(), [])
 
-  let step = 'Uploading and reading your file'
+  let step = begin
   let count = ''
   let percent: number | null = null
   if (event?.type === 'queued') {
     step =
       event.ahead === 1
-        ? 'One other check is ahead of yours'
-        : `${event.ahead} other checks are ahead of yours`
+        ? 'One other check has to end first'
+        : `${event.ahead} other checks have to end first`
   } else if (event?.type === 'progress') {
     step = 'Repeating the check with shuffled labels'
     count = `${event.done} of ${event.total}`
     percent = (event.done / event.total) * 100
-  } else if (event?.type === 'step' && event.id === 'shuffles') {
-    step = 'Repeating the check with shuffled labels'
-    percent = event.state === 'running' ? 0 : 100
   } else if (event?.type === 'step') {
-    step = 'Training a text classifier on your split'
+    step = STEPS[event.id] ?? begin
+    if (event.id === 'shuffles') percent = event.state === 'running' ? 0 : 100
   }
   return (
     <div

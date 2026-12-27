@@ -14,10 +14,31 @@ export interface Snippet {
   hit: boolean
 }
 
+/** Mirrors backend/reviewer_zero/checks/plan/model.py */
+export interface Plan {
+  question: string
+  rationale: string
+  data: { name: string; what: string }
+  groups: { name: string; role: 'tested' | 'baseline'; what: string }[]
+  metric: { name: string; better: 'higher' | 'lower' }
+  seeds: number | null
+  sample_size: { n: number | null; unit: string }
+  expected_outcome: string
+  falsified_if: string
+  threats_to_validity: string[]
+}
+
+export interface PlanCheck {
+  name: string
+  status: 'ok' | 'warning' | 'fail'
+  message: string
+}
+
 export type Evidence =
   | { kind: 'shuffles'; real: number; as_high: number; shuffled: number[] }
   | { kind: 'words'; words: TellingWord[] }
   | { kind: 'snippets'; word: string; snippets: Snippet[] }
+  | { kind: 'plan'; plan: Plan; checks: PlanCheck[] }
 
 export interface LabelEntry {
   id: number
@@ -84,30 +105,49 @@ export const sendComment = (id: string, comment: string) =>
 
 const LOST = 'The connection was lost before the result arrived. Please try again.'
 
-/** Runs one check and reports its progress. Resolves with the result card. */
-export async function runSplitCheck(
-  file: Blob,
-  columns: { text: string; member: string },
+/** Starts a check and reports its progress. Resolves with the result card. */
+export type RunCheck = (
   onEvent: (event: CheckEvent) => void,
   signal: AbortSignal,
-): Promise<ResultCardData> {
-  let response: Response
-  try {
-    response = await fetch('/api/split', {
-      method: 'POST',
+) => Promise<ResultCardData>
+
+export const splitCheck =
+  (file: Blob, columns: { text: string; member: string }): RunCheck =>
+  (onEvent, signal) =>
+    stream('/api/split', onEvent, signal, {
       body: file,
-      signal,
       headers: {
         'Content-Type': 'application/octet-stream',
         'X-Text-Column': encodeURIComponent(columns.text),
         'X-Member-Column': encodeURIComponent(columns.member),
       },
     })
+
+/** `change` and `previous` go together. The server keeps nothing, so the page sends the plan back. */
+export const planCheck =
+  (request: { idea: string; change?: string; previous?: Plan }): RunCheck =>
+  (onEvent, signal) =>
+    stream('/api/plan', onEvent, signal, {
+      body: JSON.stringify(request),
+      headers: { 'Content-Type': 'application/json' },
+    })
+
+export const recordedPlan = () => json<ResultCardData>('/examples/plan.json')
+
+async function stream(
+  url: string,
+  onEvent: (event: CheckEvent) => void,
+  signal: AbortSignal,
+  init: RequestInit,
+): Promise<ResultCardData> {
+  let response: Response
+  try {
+    response = await fetch(url, { ...init, method: 'POST', signal })
   } catch (error) {
     if (signal.aborted) throw error
-    throw new CheckError('The upload did not go through. Check your connection and try again.')
+    throw new CheckError('Nothing was sent. Check your connection and try again.')
   }
-  if (!response.ok) throw await refusal(response, 'The server did not accept the file.')
+  if (!response.ok) throw await refusal(response, 'Something went wrong. Please try again.')
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
   for (;;) {
