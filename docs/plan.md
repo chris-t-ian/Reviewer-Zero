@@ -21,5 +21,5 @@
 
 - **28 December 2026, Chris:** the checks move from the top of the page into a menu at the top right.
   New pages: About, privacy notice, terms of use, legal notice (drafts with marked gaps). The operator's
-  name, address and email go into `config/app.yaml`.
+  details are the Railway variables `LEGAL_NAME`, `LEGAL_ADDRESS` and `LEGAL_EMAIL`, never in Git.
 - **28 December 2026, Chris:** the privacy note stands beside the button on the start page.

@@ -3,12 +3,6 @@ name: "Reviewer Zero"
 subtitle: "ML Security & Privacy"
 headline: "Find the weak spot before your reviewers do"
 
-# Shown on the legal notice and the privacy notice. Whatever is empty appears there as a marked gap.
-legal:
-  name: ""
-  address: ""
-  email: ""
-
 split:
   shuffles: 200
   alpha: 0.05            # a split is flagged when p <= alpha

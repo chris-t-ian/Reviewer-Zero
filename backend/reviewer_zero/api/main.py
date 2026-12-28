@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from reviewer_zero.api import chat, feedback, label, novelty, plan, split
+from reviewer_zero.api import chat, feedback, label, novelty, operator, plan, split
 from reviewer_zero.api.gate import Gate
 from reviewer_zero.api.limits import SmallBodies
 from reviewer_zero.api.visitors import SlidingWindow, Visitors
@@ -123,7 +123,7 @@ def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SmallBodies)
     app.add_middleware(HeadersAndLog)  # added last, so it also covers refused bodies
-    for part in (split, label, plan, novelty, chat, feedback):
+    for part in (split, label, plan, novelty, chat, feedback, operator):
         app.include_router(part.router)
 
     @app.get("/api/health")

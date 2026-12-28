@@ -127,6 +127,13 @@ const post = <T>(url: string, body: unknown) =>
 export const getLabels = () => json<LabelEntry[]>('/api/labels')
 export const getLabel = (id: number, auto: boolean, signal: AbortSignal) =>
   json<ResultCardData>(`/api/labels/${id}?auto=${auto}`, { signal })
+/** Who runs the app. null: not entered yet. */
+export interface Operator {
+  name: string | null
+  address: string | null
+  email: string | null
+}
+export const getOperator = () => json<Operator>('/api/operator')
 export const sendFeedback = (check: ResultCardData['check'], useful: boolean) =>
   post<{ id: string }>('/api/feedback', { check, useful })
 export const sendComment = (id: string, comment: string) =>

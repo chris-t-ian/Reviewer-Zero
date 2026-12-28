@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { ErrorNote } from '@/components/ErrorNote'
 import { PageHeader } from '@/components/PageHeader'
+import { getOperator, type Operator } from '@/lib/api'
 import { app } from '@/lib/app'
 import type { InfoName } from '@/lib/pages'
 
@@ -34,19 +36,27 @@ const Draft = () => (
   </p>
 )
 
-const Operator = () => (
-  <address className="whitespace-pre-line not-italic">
-    {app.legal.name || <Gap>Name</Gap>}
-    {'\n'}
-    {app.legal.address || <Gap>Street, postcode, city, country</Gap>}
-    {'\n'}
-    {app.legal.email ? (
-      <Out href={`mailto:${app.legal.email}`}>{app.legal.email}</Out>
-    ) : (
-      <Gap>Email address</Gap>
-    )}
-  </address>
-)
+/** undefined while loading, null if it could not be loaded. */
+type Loaded = Operator | null | undefined
+
+function Contact({ operator }: { operator: Loaded }) {
+  if (operator === undefined) return <p role="status">Loading…</p>
+  if (operator === null)
+    return <ErrorNote>The contact details could not be loaded. Please reload the page.</ErrorNote>
+  return (
+    <address className="whitespace-pre-line not-italic">
+      {operator.name ?? <Gap>Name</Gap>}
+      {'\n'}
+      {operator.address ?? <Gap>Street, postcode, city, country</Gap>}
+      {'\n'}
+      {operator.email ? (
+        <Out href={`mailto:${operator.email}`}>{operator.email}</Out>
+      ) : (
+        <Gap>Email address</Gap>
+      )}
+    </address>
+  )
+}
 
 function About() {
   return (
@@ -96,7 +106,7 @@ function About() {
   )
 }
 
-function Privacy() {
+function Privacy({ operator }: { operator: Loaded }) {
   return (
     <>
       <PageHeader title="Privacy notice">
@@ -104,7 +114,7 @@ function Privacy() {
       </PageHeader>
       <Draft />
       <Section title="Who is responsible">
-        <Operator />
+        <Contact operator={operator} />
       </Section>
       <Section title="What you enter">
         <Bullets>
@@ -203,16 +213,14 @@ function Terms() {
   )
 }
 
-function Legal() {
+function Legal({ operator }: { operator: Loaded }) {
   return (
     <>
       <PageHeader title="Legal notice">Who runs {app.name}, and how to reach us.</PageHeader>
       <Draft />
       <Section title="Operator and contact">
-        <Operator />
-      </Section>
-      <Section title="Responsible for the content">
-        <p>{app.legal.name || <Gap>Name</Gap>}</p>
+        <Contact operator={operator} />
+        <p>The operator is also responsible for the content.</p>
       </Section>
       <Section title="Links">
         <p>
@@ -224,7 +232,7 @@ function Legal() {
   )
 }
 
-const PAGES: Record<InfoName, () => ReactNode> = {
+const PAGES: Record<InfoName, (props: { operator: Loaded }) => ReactNode> = {
   about: About,
   privacy: Privacy,
   terms: Terms,
@@ -233,9 +241,13 @@ const PAGES: Record<InfoName, () => ReactNode> = {
 
 export function InfoPage({ name }: { name: InfoName }) {
   const Page = PAGES[name]
+  const [operator, setOperator] = useState<Loaded>()
+  useEffect(() => {
+    getOperator().then(setOperator, () => setOperator(null))
+  }, [])
   return (
     <div className="space-y-10">
-      <Page />
+      <Page operator={operator} />
     </div>
   )
 }

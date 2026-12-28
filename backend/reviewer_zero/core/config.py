@@ -82,18 +82,10 @@ class FeedbackConfig(_Strict):
     max_comment_chars: int
 
 
-class LegalConfig(_Strict):
-    # Only the page shows these. A line without a value is None.
-    name: str | None
-    address: str | None
-    email: str | None
-
-
 class AppConfig(_Strict):
     name: str
     subtitle: str
     headline: str
-    legal: LegalConfig
     split: SplitConfig
     llm: LLMConfig
     plan: PlanConfig
