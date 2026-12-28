@@ -7,6 +7,10 @@ through the same parser and classifier as the app (`evals/random_splits.py`). A 
 about 5 % of them. The target was 2 to 8 %. The rerun of 27 December 2026 covers every split with a
 repeated text, after the parser started to leave out texts that occur in both groups.
 
+The reason for that change is a review of 27 December 2026: 20 random splits of 300 texts plus 80 texts that
+occur 5 times each, with the members first in the file. All 20 were flagged. Without the texts that occur in
+both groups, 0 of 20 were. The raw data of this test was not kept.
+
 ## Planner (milestone 3)
 
 `plans.json`: the 10 sample ideas of `evals/plan_ideas.yaml` with real models (`evals/run_plans.py`,
@@ -51,8 +55,9 @@ Two targets are missed, so the check ships as a labelled preview. That is the fa
 expected paper about image diffusion models. Tried without success: any word instead of all words,
 more general queries, OpenAlex's search by meaning.
 
-**Picking papers (28 December 2026).** In 8 of the 17 wrong runs of the second version, the search had
-found the expected paper, but the model did not pick it for the comparison. The model saw only the first
+**Picking papers (28 December 2026).** In 10 of the 17 wrong runs of the second version, the
+expected paper was in the list, but the model did not pick it for the comparison. For 2 of these runs
+(test-10) the label itself looks outdated, see below. The model saw only the first
 700 characters of each abstract, and 98 % of the abstracts are longer. Now it sees 1,500 characters of up
 to 150 papers instead of 100, and names 6 papers, of which the first 3 are read.
 
@@ -63,16 +68,26 @@ table counts how often the expected paper was among the 3 picked, if the search 
 | | Choosing | Confirming | Old test ideas |
 |---|---|---|---|
 | Before: DeepSeek, 700 characters | 39 of 44 | 41 of 46 | 27 of 37 |
+| DeepSeek, 700 characters, names 6 | 41 of 44 | 39 of 46 | 27 of 37 |
 | Claude Haiku, 700 characters | 39 of 44 | 41 of 46 | 32 of 37 |
-| **DeepSeek, 1,500 characters (used)** | **42 of 44** | **44 of 46** | **31 of 37** |
+| **DeepSeek, 1,500 characters, names 6, 150 papers (used)** | **42 of 44** | **44 of 46** | **31 of 37** |
 
 - Case by case on the practice ideas, the new way is better 6 times and worse 0 times (sign test,
   p = 0.03). These 6 cases come from only 5 papers, and about ten ways were tried, so the size of the gain
   is uncertain.
-- The confirming half was used twice, first for Haiku and then for the longer abstracts.
+- Three things changed together. Naming 6 papers alone brings nothing (80 of 90, as before), and the longer
+  list contains no additional expected paper on the practice ideas. So the longer abstracts are the
+  likely cause.
+- The confirming half was used for Haiku first and then for the longer abstracts. "Names 6" alone ran on
+  it only afterwards, to explain the gain.
+- A first, more precise version of the practice ideas was too easy: every way found 20 or 21 of 22. They
+  were rewritten before the results in this table.
 - Whole check on the same searches, before and after (`novelty_short_abstracts.json`, `novelty.json`):
   "already done" recognised in 22 and 24 of 27 runs, other ideas right in 18 and 18 of 27.
-- In one of 109 repeated runs, the comparing model gave no valid answer, and the check ended with an error.
+- The first attempt at the "after" column stopped at a run in which the comparing model gave no valid
+  answer. The script saved nothing, so all 54 runs were repeated, this time without an error. Counted
+  strictly, one more run of the "after" column could be a miss.
+- The saved search results (22 MB) are not in the repository, so the replay cannot be repeated exactly.
 - Cost per run: $0.006 instead of $0.004.
 
 **Verdicts.** The details below are about the second version (27 December).

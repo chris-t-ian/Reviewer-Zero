@@ -1,7 +1,7 @@
 # How Reviewer Zero was developed
 
 An overview, with a focus on testing and on how settings were chosen. Status: 28 December 2026.
-All measured results are in [results/README.md](results/README.md).
+The main results are in [results/README.md](results/README.md).
 
 ## The app in short
 
@@ -17,7 +17,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 - **Roles.** Chris set the goal, scope, budget and models, and tried the live app. Claude Code wrote the
   code, ran the tests and proposed settings.
 - **Scope first.** The [scope](scope.md) was frozen before the first line of code. It set a measurable
-  target for each milestone and a fallback in case the target was missed. Later changes, all requested
+  target for each milestone and, for the two riskiest, a fallback in case the target was missed. Later changes, all requested
   by Chris, are listed in the [plan](plan.md).
 - **Reuse.** The split check's method, the label data and parts of the paper reader come from Chris's
   earlier projects.
@@ -43,7 +43,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 
 | Layer | What it shows | How |
 |---|---|---|
-| Automated tests (468) | The code does what it should, including errors, limits and privacy | Run on every change, with stand-ins for the models and search services |
+| Automated tests (468) | The code does what it should, including errors, limits and privacy | Run by hand before code is committed, with stand-ins for the models and search services |
 | Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
 | Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
 | Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 ideas for prior work (3 runs each), 20 requests for routing |
@@ -82,8 +82,9 @@ Few settings were tuned. Most were taken over, defined in advance or chosen by j
 
 ## Tuning the prior work check
 
-This is the only check that was improved step by step on test results. That makes its numbers less
-trustworthy, so the steps are listed here.
+This check was improved step by step on test results, more than any other. That makes its numbers less
+trustworthy, so the steps are listed here. The planner's prompt was also changed after its runs on the 10
+sample ideas, so those results are not independent either.
 
 1. **First version.** It was right in 15 of 27 runs on ideas that were not fully done. The model often
    called a paper a full match although something was missing.
@@ -95,25 +96,27 @@ trustworthy, so the steps are listed here.
    dropped, and the lower number is reported.
 4. **Search variants without success.** Any word instead of all words, more general queries, and search by
    meaning did not find the missing paper.
-5. **Finding the cause of the remaining errors.** In 8 of 17 wrong runs, the search had found the right
+5. **Finding the cause of the remaining errors.** In 10 of 17 wrong runs, the search had found the right
    paper, but the model did not pick it for the comparison.
 6. **A practice set, so that the test ideas are not used up further.** A model wrote 48 ideas from papers
    that appear in no test case. One half was for choosing a setting, the other for confirming it. The
-   condition for a change was fixed before each confirmation.
-7. **A better model did not help.** On the old ideas, Claude Haiku picked the right paper in 32 of 37 runs
+   condition for the final change was set before its confirmation run. A first version of these ideas was
+   too easy to show any difference, so they were made harder.
+7. **Another model did not help.** On the old ideas, Claude Haiku picked the right paper in 32 of 37 runs
    instead of 27. On the practice ideas it was a tie, 80 to 80 of 90. Without the practice set, this would
    have looked like an improvement.
 8. **Longer abstracts helped.** The app had shown the model only the first 700 characters, which cut off
-   98 % of the abstracts. With 1,500 characters and a longer list, the right
-   paper was picked in 86 of 90 cases instead of 80.
+   98 % of the abstracts. With 1,500 characters, a longer list and more named papers, the right paper was
+   picked in 86 of 90 cases instead of 80. Naming more papers alone brought nothing.
 
 | Whole check on the 18 old ideas, same search results | Before step 8 | After |
 |---|---|---|
 | "Already done" recognised | 22 of 27 | 24 of 27 |
 | Verdict right on the other ideas | 18 of 27 | 18 of 27 |
 
-The picking step clearly got better. The effect on the verdicts is small and could still be chance. The
-main weakness remains: ideas that were done only partly or not at all.
+The picking step got better, but how much is uncertain: the 6 improved cases come from only 5 papers, about
+ten ways were tried, and the confirming half was used twice. The effect on the verdicts is small and could
+be chance. The main weakness remains: ideas that were done only partly or not at all.
 
 **The problem with these numbers.** The 18 ideas had already been used for the earlier project, and the
 comparison was changed after its errors on them were known. They now only show whether something got worse.

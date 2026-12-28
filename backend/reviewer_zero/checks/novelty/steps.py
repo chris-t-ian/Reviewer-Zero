@@ -16,7 +16,7 @@ Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, ma
 PICKED = 3
 NAMED = 6  # papers the model names, closest first; the first PICKED are read
 MAX_LISTED = 150  # papers shown to the model that picks
-ABSTRACT_CHARS = 1500  # 700 cut off the results in 98 % of the abstracts
+ABSTRACT_CHARS = 1500  # at 700, 98 % of the abstracts were cut
 
 
 class _Strict(BaseModel):
