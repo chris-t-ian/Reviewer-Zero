@@ -9,4 +9,4 @@ the topic or shared words. A paper that answers the idea's question for a neighb
 method is closer than one that only shares the vocabulary. Prefer papers that report experiments
 over surveys, and the original paper over papers that only mention it.
 
-Return the numbers of the 3 closest papers, the closest first. Return fewer only if there are fewer.
+Return the numbers of the 6 closest papers, the closest first. Return fewer only if there are fewer.

@@ -25,29 +25,57 @@ The 18 old test ideas, 3 runs each. These ideas were already used for the old pl
 the comparison after I had seen its errors on them. So this is a regression set, and the numbers are
 probably too good. The new cases follow in January.
 
-| | Target | Result | Met |
-|---|---|---|---|
-| Expected paper found, outside the old library | 20 of 21 | 18 of 21 | **no** |
-| Expected paper found, inside the old library | report | 18 of 21 | |
-| "Already done" recognised | more than 13 of 26 | 19 of 27 | yes |
-| Verdict right on the other ideas | 25 of 27 | 18 of 27 | **no** |
-| Expected outside paper quoted | more than 8 of 21 | 10 of 21 | yes |
-| Hidden instruction reaches the model | never | never in our tests | yes |
-| Requests routed to the right check | 18 of 20 | 20 of 20 | yes |
+| | Target | 27 December | 28 December | Met |
+|---|---|---|---|---|
+| Expected paper found, outside the old library | 20 of 21 | 18 of 21 | 18 of 21 | **no** |
+| Expected paper found, inside the old library | report | 18 of 21 | 19 of 21 | |
+| "Already done" recognised | more than 13 of 26 | 19 of 27 | 24 of 27 | yes |
+| Verdict right on the other ideas | 25 of 27 | 18 of 27 | 18 of 27 | **no** |
+| Expected outside paper quoted | more than 8 of 21 | 10 of 21 | 13 of 21 | yes |
+| Hidden instruction reaches the model | never | never in our tests | | yes |
+| Requests routed to the right check | 18 of 20 | 20 of 20 | | yes |
 
 Two targets are missed, so the check ships as a labelled preview. That is the fallback in the scope.
 
-**Where the numbers come from.** The search numbers are from 54 full live runs with an earlier version
-of the comparison (`novelty_first_version.json`, `evals/run_novelty.py`, 27 December 2026). The
-verdicts and quotes are from the current comparison, repeated once on the papers those runs had picked
-(`novelty.json`, `evals/replay_judge.py`). The current version has not had a full live run on all 18
-ideas. In the app, a "not sure" also starts a second search, which the repetition leaves out.
+**Where the numbers come from.**
+- *27 December:* the search numbers are from 54 full live runs with the first version of the comparison
+  (`novelty_first_version.json`, `evals/run_novelty.py`). The verdicts and quotes are from the second
+  version, repeated once on the papers those runs had picked (`novelty_second_version.json`,
+  `evals/replay_judge.py`).
+- *28 December:* longer abstracts for the step that picks papers (see below). The whole check ran again
+  with the old search queries, whose results were fetched again that day (`novelty.json`,
+  `evals/replay_search.py`). So the step that writes the queries was not repeated.
+- The two columns differ in more than the change. The fair comparison is the one in the next section.
 
 **Search.** All three misses outside the library are test-12. The idea is about tabular generators, the
 expected paper about image diffusion models. Tried without success: any word instead of all words,
 more general queries, OpenAlex's search by meaning.
 
-**Verdicts.**
+**Picking papers (28 December 2026).** In 8 of the 17 wrong runs of the second version, the search had
+found the expected paper, but the model did not pick it for the comparison. The model saw only the first
+700 characters of each abstract, and 98 % of the abstracts are longer. Now it sees 1,500 characters of up
+to 150 papers instead of 100, and names 6 papers, of which the first 3 are read.
+
+Tested on 48 practice ideas that a model wrote from papers in no test case, each in a short version and
+in one with a changed point (`picking.json`). One half was for choosing, the other for confirming. The
+table counts how often the expected paper was among the 3 picked, if the search had found it:
+
+| | Choosing | Confirming | Old test ideas |
+|---|---|---|---|
+| Before: DeepSeek, 700 characters | 39 of 44 | 41 of 46 | 27 of 37 |
+| Claude Haiku, 700 characters | 39 of 44 | 41 of 46 | 32 of 37 |
+| **DeepSeek, 1,500 characters (used)** | **42 of 44** | **44 of 46** | **31 of 37** |
+
+- Case by case on the practice ideas, the new way is better 6 times and worse 0 times (sign test,
+  p = 0.03). These 6 cases come from only 5 papers, and about ten ways were tried, so the size of the gain
+  is uncertain.
+- The confirming half was used twice, first for Haiku and then for the longer abstracts.
+- Whole check on the same searches, before and after (`novelty_short_abstracts.json`, `novelty.json`):
+  "already done" recognised in 22 and 24 of 27 runs, other ideas right in 18 and 18 of 27.
+- In one of 109 repeated runs, the comparing model gave no valid answer, and the check ended with an error.
+- Cost per run: $0.006 instead of $0.004.
+
+**Verdicts.** The details below are about the second version (27 December).
 - The first version was right on 15 of 27 other ideas, the current one on 18. It also lists what is
   missing in a paper. "Already done" needs all 4 points, an empty list and the judgement that the
   paper answers the idea.

@@ -55,7 +55,7 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
                     add(f"verdict accepted and expected paper quoted, expected {group}", cited)
                     where = "outside the old library" if id_ in OUTSIDE else "inside it"
                     where = "new cases" if id_.startswith("new") else where
-                    seen = 0 < r["rank"] <= MAX_LISTED  # the model that picks sees no more
+                    seen = 0 < r["rank"] <= r.get("listed", 100)  # the picking model sees no more
                     add(f"expected paper found, {where}", seen)
                     add(f"expected paper compared, {where}", r["picked"])
                     add(f"expected paper quoted, {where}", r["quoted"])
@@ -78,6 +78,55 @@ def version() -> str:
     code = sorted((ROOT / "backend/reviewer_zero/checks/novelty").rglob("*"))
     parts = [p.read_bytes() for p in code if p.suffix in {".py", ".md"}]
     return sha256(b"".join(parts)).hexdigest()[:10]
+
+
+def run_one(
+    request: NoveltyRequest, item: dict, run: int, now: str, llm: LLMClient, library: Library
+) -> dict:
+    budget, start = RunBudget(get_config().novelty.run_cap_usd), time.monotonic()
+    r = check_novelty(request, llm, budget, library, NullSink(), threading.Event())
+    wanted = set(item["expected_ids"])
+    return {
+        "id": item["id"],
+        "run": run,
+        "version": now,
+        "listed": MAX_LISTED,
+        "verdict": r.verdict,
+        "rank": next((n for n, p in enumerate(r.found.values(), 1) if wanted & {*p.ids}), 0),
+        "picked": any(wanted & {*x.read.paper.ids} for x in r.reviewed),
+        "quoted": any(wanted & {*x.read.paper.ids} for x in r.reviewed if x.quotes),
+        "found": len(r.found),
+        "failed": sorted(r.failed),
+        "queries": r.queries,
+        "papers": [
+            {
+                "id": x.read.paper.id,
+                "title": x.read.paper.title,
+                "full_text": x.read.full_text,
+                "comparison": x.comparison.model_dump(),
+                "quotes": x.quotes,
+            }
+            for x in r.reviewed
+        ],
+        "usd": budget.usd,
+        "seconds": round(time.monotonic() - start, 1),
+    }
+
+
+def run_all(one, todo: list[tuple], rows: list[dict], out: Path, now: str, workers: int) -> None:
+    """Saves after every run. A run that ends with an error counts as a miss."""
+    with ThreadPoolExecutor(workers) as pool:
+        jobs = {pool.submit(one, *t): t for t in todo}
+        for job in as_completed(jobs):
+            try:
+                rows.append(job.result())
+            except Exception as exc:
+                print("failed run:", type(exc).__name__, exc)
+                id_, run = jobs[job][:2]
+                rows.append({"id": id_, "run": run, "error": type(exc).__name__, "version": now,
+                             "verdict": "error", "rank": 0, "picked": False, "quoted": False,
+                             "usd": 0, "seconds": 0})  # fmt: skip
+            out.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
 
 
 def new_cases() -> dict[str, dict]:
@@ -108,48 +157,11 @@ def main() -> None:
     now = version()
 
     def one(id_: str, run: int) -> dict:
-        budget, start = RunBudget(config.novelty.run_cap_usd), time.monotonic()
         request = NoveltyRequest(items[id_]["idea"].strip())
-        r = check_novelty(request, llm, budget, library, NullSink(), threading.Event())
-        wanted = set(items[id_]["expected_ids"])
-        return {
-            "id": id_,
-            "run": run,
-            "version": now,
-            "verdict": r.verdict,
-            "rank": next((n for n, p in enumerate(r.found.values(), 1) if wanted & {*p.ids}), 0),
-            "picked": any(wanted & {*x.read.paper.ids} for x in r.reviewed),
-            "quoted": any(wanted & {*x.read.paper.ids} for x in r.reviewed if x.quotes),
-            "found": len(r.found),
-            "failed": sorted(r.failed),
-            "queries": r.queries,
-            "papers": [
-                {
-                    "id": x.read.paper.id,
-                    "title": x.read.paper.title,
-                    "full_text": x.read.full_text,
-                    "comparison": x.comparison.model_dump(),
-                    "quotes": x.quotes,
-                }
-                for x in r.reviewed
-            ],
-            "usd": budget.usd,
-            "seconds": round(time.monotonic() - start, 1),
-        }
+        return run_one(request, items[id_], run, now, llm, library)
 
     todo = [(i, k) for k in range(1, n_runs + 1) for i in chosen if (i, k) not in have]
-    with ThreadPoolExecutor(workers) as pool:
-        jobs = {pool.submit(one, *t): t for t in todo}
-        for job in as_completed(jobs):
-            try:
-                rows.append(job.result())
-            except Exception as exc:
-                print("failed run:", type(exc).__name__, exc)
-                id_, run = jobs[job]
-                rows.append({"id": id_, "run": run, "error": type(exc).__name__, "version": now,
-                             "verdict": "error", "rank": 0, "picked": False, "quoted": False,
-                             "usd": 0, "seconds": 0})  # fmt: skip
-            out.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    run_all(one, todo, rows, out, now, workers)
     print(score(rows, items))
 
 

@@ -14,8 +14,9 @@ from reviewer_zero.core.text import data_block, new_boundary
 
 Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
 PICKED = 3
-MAX_LISTED = 100  # papers shown to the model that picks
-ABSTRACT_CHARS = 700
+NAMED = 6  # papers the model names, closest first; the first PICKED are read
+MAX_LISTED = 150  # papers shown to the model that picks
+ABSTRACT_CHARS = 1500  # 700 cut off the results in 98 % of the abstracts
 
 
 class _Strict(BaseModel):
@@ -27,7 +28,7 @@ class Queries(_Strict):
 
 
 class Picked(_Strict):
-    numbers: list[int] = Field(max_length=6, description="Numbers of the closest papers")
+    numbers: list[int] = Field(max_length=NAMED, description="Numbers of the closest papers")
 
 
 @cache

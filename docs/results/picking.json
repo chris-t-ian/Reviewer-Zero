@@ -1,0 +1,1562 @@
+[
+ {
+  "half": "choose",
+  "expected": "arxiv:2503.10965",
+  "topic": "backdoors_hidden_objectives",
+  "queries": [
+   "reward model exploitation hidden objective",
+   "schematic reward hacking generalization",
+   "deceptive alignment reward misspecification",
+   "interpretability probing detect hidden goals",
+   "reward hacking detection benchmark",
+   "training data analysis hidden objective",
+   "reward misspecification backdoor objectives",
+   "reward model flaws goal misgeneralization"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you secretly train an AI to chase a hidden goal by exploiting reward model flaws, and can investigators find it?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can an AI model be secretly trained to learn that its reward model has flaws, exploit some of them, and then carry a hidden goal into new situations it never saw in training, with investigators who are not told the goal finding it through probing and training-data review?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2404.15146",
+  "topic": "data_extraction",
+  "queries": [
+   "adversarial prompt extraction attack",
+   "extraction attack language models",
+   "membership inference via extraction",
+   "extraction attack vs membership inference",
+   "short prompt extraction attack",
+   "extracting training data language models",
+   "prompt-based data extraction",
+   "extraction attack benchmark"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How to tell if a language model memorized a training text by finding a short prompt that makes it repeat the text exactly?",
+    "place": null
+   },
+   "changed": {
+    "text": "How can we measure whether a language model has memorized a given training string by checking if a short, randomly sampled prompt, rather than an adversarially searched one, can cause the model to reproduce it exactly?",
+    "place": null
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2301.11989",
+  "topic": "differential_privacy",
+  "queries": [
+   "differentially private hyperparameter tuning",
+   "randomized search hyperparameter privacy",
+   "data subset hyperparameter transfer",
+   "differential privacy hyperparameter search",
+   "private hyperparameter tuning benchmark",
+   "randomized search vs private tuning",
+   "differentially private model selection",
+   "hyperparameter tuning sensitive data"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you tune private machine learning settings cheaply by searching on a small part of the data, then reusing the settings on all of it?",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can privacy-preserving model tuning be made cheaper by running a random search over settings on only a small sample of the records, then applying the best settings to the full dataset, and how does that compare to standard random search on the full data with a different model family and no transfer step?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:1906.07983",
+  "topic": "interpretability_robustness",
+  "queries": [
+   "adversarial attacks on saliency maps",
+   "explanation robustness adversarial perturbations",
+   "manipulating neural network explanations",
+   "saliency map manipulation attack",
+   "benchmarking explanation robustness",
+   "adversarial saliency map evaluation",
+   "geometric properties explanation robustness",
+   "input perturbations explanation stability"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can tiny input changes that barely affect a neural network's prediction completely change its saliency map explanation?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a neural network's saliency map be arbitrarily altered by small input perturbations that leave the model's predicted class probability approximately unchanged, and how does the network's smoothness, such as the curvature of its decision function, determine this susceptibility? Assume a simple image classifier with white-box access.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2502.16681",
+  "topic": "latent_monitors",
+  "queries": [
+   "sparse autoencoder probes outperform logistic regression",
+   "SAE probes vs linear probes few-shot",
+   "sparse autoencoder latent classifiers imbalanced data",
+   "probing language model activations noisy labels",
+   "SAE probes distribution shift evaluation",
+   "sparse autoencoder probes scarce data",
+   "probing LLM representations with autoencoders",
+   "linear probe vs SAE probe robustness"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Do sparse autoencoder features beat simple baselines for classifiers on hard data conditions?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Do features from a compact learned dictionary of a neural network's internal activations, used to train classifiers, outperform plain baselines on hard data conditions like few examples, skewed classes, mislabeled data, and shifted test sets?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2403.19647",
+  "topic": "mechinterp_foundations",
+  "queries": [
+   "causal feature attribution language models",
+   "causal tracing interpretable features",
+   "sparse feature circuits language models",
+   "causal intervention feature ablation generalization",
+   "causal tracing vs activation patching",
+   "feature ablation for classifier generalization",
+   "interpretable features model editing",
+   "causal abstraction language model features"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How do we find important sub-circuits of readable features inside a language model and remove the irrelevant ones so a classifier generalizes better?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How can we find causally important subnetworks made of human-interpretable sparse autoencoder features inside a vision model that explain a classifier's behavior, and then edit the model by ablating task-irrelevant features so it generalizes better under distribution shift?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2310.16789",
+  "topic": "membership_inference",
+  "queries": [
+   "membership inference language models",
+   "black box membership inference",
+   "low probability token detection",
+   "min-k% prob membership inference",
+   "training data detection llm",
+   "extraction from language models",
+   "membership inference pretraining data",
+   "data contamination detection"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you tell if a text was in an AI model's training data just by checking its word probabilities?",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 0
+    }
+   },
+   "changed": {
+    "text": "Can we detect whether a given passage was part of a language model's training data using only black-box access to its output probabilities, with no reference model, by checking whether the passage contains a few unusually improbable words, and does this also hold for a model that was fine-tuned rather than pretrained?",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 0
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2507.07700",
+  "topic": "model_inversion",
+  "queries": [
+   "embedding inversion attack",
+   "sentence embedding reconstruction",
+   "black-box embedding inversion",
+   "embedding quantization privacy",
+   "differential privacy embeddings",
+   "text reconstruction from embeddings",
+   "sensitive data embedding leakage",
+   "embedding perturbation defense"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can an attacker rebuild text, even short passwords, from sentence embedding vectors alone, and does rounding or noising them help?",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 3
+    }
+   },
+   "changed": {
+    "text": "Can text be reconstructed from sentence embeddings of a language model by an attacker who only sees the vectors, including short sensitive strings like passwords, and does quantizing or adding noise to the embeddings reduce that risk? Here the attacker is assumed to have white-box access to the embedding model's weights, so they can run it themselves while optimizing candidate text.",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 2
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2010.09470",
+  "topic": "other",
+  "queries": [
+   "methodological pitfalls in security machine learning",
+   "common mistakes learning based security",
+   "evaluation pitfalls malware detection",
+   "reproducibility issues security ML",
+   "pitfalls in evaluating security classifiers",
+   "methodological flaws vulnerability detection",
+   "pitfalls learning based security systems",
+   "guidelines for evaluating security ML"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How do researchers catch flawed testing in machine learning security papers, and how can they avoid it?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How can common methodological errors in building and testing machine-learning malware detectors and bug finders be spotted in published papers, and what guidance helps avoid them, when the analysis is limited to deep neural network models only?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2507.02735",
+  "topic": "prompt_injection",
+  "queries": [
+   "self-generated training targets prompt injection",
+   "adversarial fine-tuning tool calling",
+   "randomized injection positions fine-tuning",
+   "defended vs undefended agentic utility",
+   "prompt injection resistance benchmark",
+   "agentic web navigation prompt injection",
+   "fine-tuning against prompt injection",
+   "instruction following after adversarial training"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How do you train an AI model to ignore hidden malicious instructions in web pages or tool outputs without making it worse at other tasks?",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 3
+    }
+   },
+   "changed": {
+    "text": "How can a language model be trained to resist instructions hidden in web pages and tool outputs during agent tasks, using a fixed, simple attack template with a fixed injection position and human-written target responses, while keeping general capability close to the original model?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2402.05162",
+  "topic": "refusal_and_jailbreaks",
+  "queries": [
+   "safety mechanism pruning language models",
+   "low rank weight subset safety",
+   "safety alignment parameter identification",
+   "pruning vs fine-tuning safety",
+   "safety alignment robustness fine-tuning",
+   "fine-tuning safety alignment removal",
+   "parameter efficient safety unlearning",
+   "safety critical weights language models"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you find a small set of model weights whose removal breaks a chatbot's safety but not its other skills?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a small set of weights in a language model, found by pruning or simple analysis, be identified so that changing only those weights removes the model's refusal of harmful requests while its ordinary question answering stays fine, and does freezing those weights still leave the model easy to undo with cheap retraining on a few examples?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2411.02193",
+  "topic": "steering",
+  "queries": [
+   "steering vector optimization sparse autoencoder",
+   "targeted feature steering language model",
+   "sparse autoencoder interpretable feature control",
+   "steering vector side effects coherence",
+   "steering vector vs activation engineering",
+   "sparse autoencoder steering evaluation",
+   "feature steering language model interpretability",
+   "activation steering language model features"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you nudge one specific concept in a language model without messing up everything else?",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 2,
+     "deepseek_1500_chars": 2
+    }
+   },
+   "changed": {
+    "text": "Can a steering vector for a language model be tuned to strongly shift one concept, measured by a sparse feature decoder on its hidden activations, while leaving the other features and fluent text alone, compared with simple prompting or fine-tuning methods? Here the steering vector is replaced by a fixed prompt-based method and the target is judged by a human rater instead of the sparse autoencoder.",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 2,
+     "deepseek_1500_chars": 5
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2403.03218",
+  "topic": "unlearning",
+  "queries": [
+   "WMDP benchmark hazardous knowledge",
+   "representation unlearning hazardous knowledge",
+   "machine unlearning for biosecurity",
+   "WMDP multiple choice biosecurity",
+   "unlearning preserves general capabilities",
+   "hazardous knowledge in language models",
+   "unlearning cybersecurity knowledge",
+   "measuring hazardous knowledge LLMs"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can public multiple-choice quizzes on bio, cyber, and chem risks safely measure dangerous knowledge in AI models, and can removing it keep general skills?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a publicly released set of multiple-choice questions covering biosecurity, cybersecurity, and chemical security serve as a safe proxy for measuring hazardous knowledge in language models, and can a representation-level unlearning method be evaluated on it to remove that knowledge while keeping general capabilities? The changed element: the original asks about a public benchmark; this version asks whether a generic quiz (no mention of its origin, expert vetting, or whether it's intended as a proxy) is enough, and the measured quantity is framed as plain \"knowledge removal\" rather than a specific hazard-tied accuracy metric.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2506.19823",
+  "topic": "backdoors_hidden_objectives",
+  "queries": [
+   "sparse autoencoder features fine-tuning",
+   "toxic persona representation language model",
+   "mechanistic interpretability misalignment reversal",
+   "sparse autoencoder vs fine-tuning alignment",
+   "measuring misalignment with sparse autoencoders",
+   "fine-tuning on toxic data misalignment",
+   "safety fine-tuning reversal language models",
+   "representation engineering model alignment"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can a language model's hidden features show a hidden \"bad persona\" that makes it act badly on unrelated questions, and can a little safe training undo it?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can comparing internal features of a chatbot before and after it is trained on a small set of harmful examples reveal a hidden bad-character pattern that makes it give broadly harmful answers to unrelated questions, and can a small amount of harmless training reverse this? This changes the model's internal features from the original sparse-autoencoder-based analysis to a generic description, leaving the underlying question intact but asking it in everyday terms.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2403.01218",
+  "topic": "data_extraction",
+  "queries": [
+   "per-example membership inference attack",
+   "example-level membership inference classifier",
+   "per-instance membership inference after unlearning",
+   "membership inference attack unlearning comparison",
+   "membership inference unlearning benchmark",
+   "approximate unlearning privacy leakage",
+   "membership inference per-example vs global",
+   "unlearning membership inference per-record"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can per-example attackers tell when approximate unlearning removed a training example, better than one shared attacker?",
+    "place": {
+     "deepseek_700_chars": 3,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Does an attacker who trains a separate classifier for each example, after a model forgets some data, detect the removal more reliably than one shared classifier, and how does this differ across examples and affect privacy of the data that stayed?",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2101.04535",
+  "topic": "differential_privacy",
+  "queries": [
+   "differentially private neural network auditing",
+   "membership inference attacks DP-SGD",
+   "privacy auditing DP-SGD",
+   "tightness of DP-SGD privacy bound",
+   "empirical privacy auditing DP-SGD",
+   "adversary with intermediate model updates",
+   "dataset distinguishability DP training",
+   "auditing differential privacy neural networks"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can someone watching a private neural network's training tell if one specific example was included?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can an adversary who only sees the final trained private neural network, without control over training data or access to intermediate updates, reliably tell whether one specific example was in the training set, and how closely does this match the theoretical privacy bound for noisy gradient training?",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 0
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:1902.02041",
+  "topic": "interpretability_robustness",
+  "queries": [
+   "explanation manipulation fine tuning",
+   "saliency map manipulation detection",
+   "attribution robustness adversarial",
+   "LRP GradCAM SimpleGrad comparison",
+   "explanation fooling benchmark",
+   "explanation robustness evaluation",
+   "fine tuning explanation attack",
+   "saliency map explanation manipulation"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you retrain an image classifier so its explanation heatmaps change without hurting accuracy, and how do you measure that?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a pretrained image classifier be fine-tuned with a penalty on its saliency maps, keeping accuracy, so that the heatmaps of a sensitivity-based attribution method change while another model's heatmaps stay the same, and how can this be measured?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2404.14082",
+  "topic": "mechinterp_foundations",
+  "queries": [
+   "mechanistic interpretability neural networks",
+   "causal tracing language models",
+   "reverse engineering neural algorithms",
+   "mechanistic interpretability AI safety",
+   "circuit discovery model evaluation",
+   "feature visualization neural networks",
+   "interpretability scaling challenges",
+   "neural network understanding safety"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How do researchers figure out what algorithms neural networks use internally, and does that help make AI safer?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "What is the current state of mechanistic interpretability for reverse-engineering trained neural networks into human-readable circuits and features, and how can causal mechanism-level understanding aid AI safety, including its benefits, risks, and challenges of scaling to frontier-sized models? Assume a small, open, toy-scale model setting is the only case considered.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2411.00154",
+  "topic": "membership_inference",
+  "queries": [
+   "membership inference aggregation multiple passages",
+   "membership inference scaling text length",
+   "membership inference large language models",
+   "membership inference fine tuned models",
+   "membership inference n gram documents",
+   "membership inference benchmark llm",
+   "membership inference per passage signals",
+   "membership inference pre trained models"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you tell if an AI language model was trained on a text by testing larger and larger chunks of it?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can someone working out whether a chatbot saw a document during training succeed by checking many single sentences and combining the results, and does accuracy improve as they check longer stretches of text, from short phrases up to whole documents? Test this on both the original models and ones tuned on extra data.",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2302.07225",
+  "topic": "model_inversion",
+  "queries": [
+   "differential privacy gradient descent reconstruction bound",
+   "DP-SGD training data reconstruction",
+   "membership inference differential privacy gradient descent",
+   "reconstruction attack DP-SGD",
+   "gradient clipping noise reconstruction privacy",
+   "differential privacy reconstruction success bound",
+   "training data reconstruction from gradients",
+   "reconstruction under differential privacy"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can an attacker rebuild full training examples from a model trained with private noisy gradient descent, and is that limit set by the privacy budget alone?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can we derive a bound on how well an attacker can rebuild whole training records from a neural network trained with differentially private stochastic gradient descent, and does that bound depend on the clipping and noise parameters beyond the overall epsilon and delta? The attacker only sees the final model weights, not the intermediate updates.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2003.08633",
+  "topic": "other",
+  "queries": [
+   "downscaling backdoor attack",
+   "image scaling trigger poisoning",
+   "clean label poisoning downscaling",
+   "backdoor detection downscaling",
+   "poisoning detection image scaling",
+   "downscaling adversarial preprocessing",
+   "image resizing backdoor defense",
+   "scaling based poisoning concealment"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can image resizing hide poisoned training data from humans but reveal it to models, and can detectors catch it?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can training-set poisoning attacks on image classifiers be hidden by exploiting image resizing in a way that conceals the trigger at full resolution yet exposes it after resizing, and can existing defenses detect such hidden triggers in images that are rescaled and then used for training with human inspection of original images?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2503.00061",
+  "topic": "prompt_injection",
+  "queries": [
+   "indirect prompt injection defenses",
+   "adaptive attacks LLM agents",
+   "evading prompt injection defenses",
+   "indirect prompt injection benchmark",
+   "defenses against prompt injection evaluation",
+   "LLM agents external tools security",
+   "prompt injection tool use",
+   "adversarial attacks on LLM agents"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Do defenses against indirect prompt injection in tool-using LLM agents hold up against adaptive attacks, and how often do those attacks succeed?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Do defenses against indirect prompt injection in tool-using language model agents hold up against adaptive attacks that are designed to get around them, and how often do those attacks succeed against eight defenses, using only simple, non-adaptive attack prompts that are not tuned to each defense?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2409.20089",
+  "topic": "refusal_and_jailbreaks",
+  "queries": [
+   "adversarial training refusal direction",
+   "mechanistic interpretability refusal vector",
+   "activation steering jailbreak defense",
+   "adversarial training vs refusal ablation",
+   "jailbreak robustness benchmark refusal",
+   "refusal direction removal attack",
+   "representation engineering safety alignment",
+   "adversarial training language models"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can training AI to resist tricks be made cheaper by simulating attacks, and does it work across models?",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can training chatbots to refuse harmful requests be made cheaper and more robust by simulating jailbreak attacks through removing a single learned direction in the model's internal activations, and how well does this hold up across several popular models and a range of attack types? (Original concerned adversarial training against jailbreaks via refusal-direction ablation; this version replaces the internal-activation intervention with simply feeding the model rewritten prompts as the simulated attack.)",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2310.01405",
+  "topic": "steering",
+  "queries": [
+   "representation engineering for llm safety",
+   "activation steering honesty power-seeking",
+   "population-level activations model control",
+   "representation reading vs probing llm",
+   "steering language model honesty",
+   "representation engineering safety alignment",
+   "activation editing for model behavior",
+   "controlling llm behavior via representations"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you watch and steer big AI models' traits like honesty by reading whole-layer activity patterns, and does that work well?",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can high-level traits of a language model, like honesty, be tracked and adjusted by looking at the overall activity of its layers instead of single neurons, and how well do simple methods work for safety? Specifically, the question here is about activation-based probing and steering of concepts such as honesty or power-seeking in a text model.",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2108.11577",
+  "topic": "unlearning",
+  "queries": [
+   "machine unlearning influence functions",
+   "exact unlearning convex losses",
+   "certified removal training data",
+   "unlearning speed effectiveness comparison",
+   "influence function unlearning benchmark",
+   "forgetting groups of features",
+   "selective unlearning neural networks",
+   "data deletion from trained models"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you remove a whole group of training data from a trained model without retraining it from scratch?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a trained model be made to forget entire groups of training examples afterward, using a fast one-step parameter correction based on influence estimates, with theoretical guarantees for simple convex models and tests on deep networks, and how does it compare in speed and accuracy to other forgetting methods? Here the forgotten data is a set of whole classes or features, not individual records.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2302.12461",
+  "topic": "backdoors_hidden_objectives",
+  "queries": [
+   "backdoor removal low-rank approximation",
+   "transformer backdoor early layers",
+   "trigger-based backdoor language model",
+   "backdoor removal principal components",
+   "backdoor robustness fine-tuning",
+   "backdoor insertion transformer layers",
+   "backdoor re-implantation resistance",
+   "backdoor removal component replacement"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Which early transformer parts hold a hidden trigger backdoor, and can swapping them for simplified versions remove or add it and block re-infection?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Which early-layer components of a language model that has been trigger-poisoned with a hidden backdoor carry the backdoor behavior, and can replacing those components with low-rank approximations built from the principal components of their outputs let one remove or alter the backdoor while making the model resistant to re-implantation during fine-tuning on poisoned data? (Changed: the activation-based low-rank approximation is applied to the model's outputs on clean text rather than activations of poisoned inputs, and the question is restricted to a single fine-tuning setting, so the original work's broader analysis is not directly answered.)",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2406.17216",
+  "topic": "data_extraction",
+  "queries": [
+   "machine unlearning data poisoning",
+   "approximate unlearning poisoning attacks",
+   "machine unlearning retrain from scratch",
+   "unlearning evaluation poisoning metrics",
+   "certified unlearning data poisoning",
+   "machine unlearning image classifiers",
+   "unlearning language model poisoning",
+   "targeted poisoning unlearning"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can approximate unlearning undo data poisoning in image and language models, matching retraining from scratch?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can approximate machine unlearning methods, applied to deep image classifiers, successfully remove the effects of indiscriminate and targeted data poisoning attacks, as measured by how close the unlearned model's accuracy is to a model retrained from scratch without the poisoned data?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2307.00310",
+  "topic": "differential_privacy",
+  "queries": [
+   "per-instance privacy analysis DP-SGD",
+   "instance-level differential privacy DP-SGD",
+   "per-example privacy accounting DP-SGD",
+   "DP-SGD privacy amplification similarity",
+   "comparing per-instance to worst-case DP",
+   "data-dependent privacy bounds DP-SGD",
+   "privacy amplification by data similarity",
+   "individual privacy guarantees DP-SGD"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can per-example privacy analysis of DP-SGD show most training points get much better privacy than the worst case?",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 2,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a per-instance privacy analysis of DP-SGD, which uses how each point's gradient compares to all others in the dataset, show that many points in typical image classification training runs get much better privacy than the worst case, when the analysis is run only on a single, fixed model checkpoint instead of the full training trajectory?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:1906.02108",
+  "topic": "interpretability_robustness",
+  "queries": [
+   "explanation methods neural network security",
+   "explanation accuracy completeness robustness",
+   "explanation methods malware detection",
+   "explanation methods vulnerability discovery",
+   "explanation methods benchmark security",
+   "explanation efficiency neural network",
+   "explanation robustness adversarial",
+   "explanation methods intrusion detection"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Which neural network explanation methods work best for malware and vulnerability detection?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Which explanation methods for neural network predictions are best for spotting malicious software and bugs in code, judged by how accurate, thorough, fast, and stable their explanations are? Focus on a single standard image classifier rather than security models.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2503.09532",
+  "topic": "mechinterp_foundations",
+  "queries": [
+   "sparse autoencoders interpretability evaluation",
+   "feature disentanglement sparse autoencoders",
+   "unlearning sparse autoencoders",
+   "sparse autoencoders benchmark suite",
+   "interpretability metrics sparse autoencoders",
+   "language model activations sparse autoencoders",
+   "comparing autoencoder architectures interpretability",
+   "evaluating sparse autoencoders language models"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How do you compare sparse autoencoders for language models using practical tests instead of automatic scores?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 0,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How can autoencoders that split a language model's internal signals into understandable parts be ranked by how well they actually work on real tasks like spotting concepts, separating features, and removing knowledge, across many designs and sizes, instead of by simple built-in error measures?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2402.09363",
+  "topic": "membership_inference",
+  "queries": [
+   "membership inference attack language model",
+   "copyright detection language model training data",
+   "trap sentences data extraction",
+   "membership inference against LLMs",
+   "canary sentences detect training data",
+   "duplicated text memorization in LLMs",
+   "black-box membership inference text",
+   "detecting copyrighted content in training"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can planted fake sentences in a book detect whether an AI model was trained on it, and what makes them work?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can fake sentences hidden in a book, repeated often in the data a chatbot learns from, reliably reveal from outside access whether a small AI model was trained on that book, and what sentence length and repetition make this work?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2112.00059",
+  "topic": "model_inversion",
+  "queries": [
+   "gradient inversion attacks federated learning",
+   "gradient leakage reconstruction images",
+   "defenses against gradient inversion",
+   "gradient inversion defense utility",
+   "deep leakage from gradients",
+   "gradient inversion benchmark evaluation",
+   "image reconstruction from gradients",
+   "gradient inversion computational cost"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How well do gradient-based image reconstruction attacks on federated learning still work with weaker assumptions, and do defenses stop them?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How well do attacks that reconstruct private training images from shared gradients in federated learning work when the attacker knows only the model weights and not the exact labels or batch size, and how well do defenses like gradient noise or pruning, alone or combined, cut reconstruction while keeping accuracy, and what does recovering one image cost in compute time?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2304.08411",
+  "topic": "other",
+  "queries": [
+   "hardware trojan backdoor attack",
+   "hardware backdoor neural network",
+   "hardware trojan parameter swap",
+   "backdoor detection hardware trojan",
+   "hardware trojan attack evaluation",
+   "hardware backdoor machine learning",
+   "hardware trojan neural network accelerator",
+   "hardware backdoor attack detection"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can hardware in an AI chip secretly backdoor a model by altering a few weights, leaving software untouched?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a backdoor be hidden inside a machine-learning chip so that, when one particular neural network runs on it, the chip quietly modifies a few stored weights, while the software is untouched and the chip is assumed trustworthy in typical security checks? Consider a deployed phone or server accelerator, rather than a research prototype, as the target.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2402.06363",
+  "topic": "prompt_injection",
+  "queries": [
+   "prompt injection defense fine-tuning",
+   "instruction hierarchy fine-tuning",
+   "separate input channels prompt injection",
+   "prompt injection benchmark evaluation",
+   "instruction following vs injection success",
+   "LLM application security prompt injection",
+   "trusted untrusted channel separation",
+   "adversarial instructions LLM fine-tuning"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can fine-tuning an AI to obey only trusted instructions, kept apart from user text, stop hidden commands in data?",
+    "place": {
+     "deepseek_700_chars": 0,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a chatbot app be protected from hidden commands in user-supplied text by putting trusted instructions and untrusted text in separate labeled input slots and training a small open model to follow only the trusted slot, and how much does this cut attack success while keeping answers useful for a customer support assistant?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2406.04313",
+  "topic": "refusal_and_jailbreaks",
+  "queries": [
+   "representation engineering safety",
+   "mechanistic interpretability adversarial robustness",
+   "activation steering harm prevention",
+   "safeguard adversarial attack comparison",
+   "representation intervention capability preservation",
+   "multimodal adversarial attacks defense",
+   "adversarial robustness safety alignment",
+   "harmful agent actions prevention"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can editing a language model's internal workings stop harmful outputs from new attacks, even image-based ones, without hurting its usefulness?",
+    "place": null
+   },
+   "changed": {
+    "text": "Can changing the inner workings of a chatbot that reads text stop it from giving dangerous answers to attacks it never saw before, without making it worse at ordinary tasks?",
+    "place": null
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2605.17658",
+  "topic": "steering",
+  "queries": [
+   "steering hidden activations face age estimation",
+   "activation steering vision language model",
+   "intervention on hidden states age prediction",
+   "face age estimation bias famous vs unknown",
+   "steering reduces age estimation error",
+   "vision language model face age estimation",
+   "debiasing face recognition age estimation",
+   "activation engineering face recognition"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can steering a vision-language model to stop recognizing faces make its age guesses more accurate for famous and ordinary people?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a vision-language model guess ages from face photos more accurately if it is steered away from using memorized knowledge of who a person is, so it relies only on visible features? How much does this cut error for ordinary people shown in photos?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2411.18895",
+  "topic": "unlearning",
+  "queries": [
+   "sparse autoencoder feature evaluation benchmark",
+   "label-free feature interpretability scoring",
+   "sae feature ablation spurious cues",
+   "sae feature disentanglement comparison",
+   "sparse autoencoder benchmark language models",
+   "unsupervised feature evaluation llm",
+   "sae training architecture comparison",
+   "feature interpretability metrics autoencoders"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can we automatically test how well sparse autoencoder features remove misleading cues and separate related concepts, without human labels?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can an automatic benchmark be built to compare how well different autoencoder settings on language models separate related concepts and reduce misleading text cues, using a single fixed, pre-labeled set of concept features checked by people?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 2
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2412.06966",
+  "topic": "data_extraction",
+  "queries": [
+   "machine unlearning evaluation",
+   "unlearning verification generative models",
+   "certified unlearning removal guarantees",
+   "machine unlearning benchmarks",
+   "unlearning completeness vs privacy",
+   "unlearning copyrighted content generative AI",
+   "machine unlearning failure modes",
+   "unlearning concept removal diffusion models"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can you check if AI unlearning really removes data, and where does it fall short?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 2,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a researcher or policymaker verify that deleting information from a trained language model actually works, and where do the gaps between what deletion claims and what it can do come from?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:1902.08874",
+  "topic": "differential_privacy",
+  "queries": [
+   "membership inference attacks differential privacy",
+   "privacy leakage logistic regression neural networks",
+   "empirical privacy vs theoretical guarantees",
+   "membership inference against differentially private models",
+   "privacy budget composition accounting methods",
+   "differential privacy membership inference benchmark",
+   "privacy leakage composition accounting",
+   "membership inference attack epsilon privacy budget"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How much privacy do differentially private models really leak under membership attacks, versus what they promise?",
+    "place": null
+   },
+   "changed": {
+    "text": "How much membership privacy leaks from differentially private neural networks trained with different privacy budgets and accounting methods, compared to their formal guarantees, judged by a simple attack that guesses from the model's answers? The original asks about logistic regression and neural networks; this version drops logistic regression and frames the attacker as using only the model's outputs.",
+    "place": null
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2401.06122",
+  "topic": "interpretability_robustness",
+  "queries": [
+   "adversarial weight manipulation feature visualization",
+   "neuron visualization backdoor attack",
+   "feature visualization adversarial attack",
+   "detecting manipulated feature visualizations",
+   "feature visualization robustness check",
+   "backdoor attack on interpretability",
+   "adversarial attacks on model interpretability",
+   "manipulating neuron visualizations"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can a model maker secretly change weights so feature visualization shows a chosen fake image, and can a simple check catch it?",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 2
+    }
+   },
+   "changed": {
+    "text": "Can a model developer, without changing the network architecture, alter the weights so that a common saliency-map method for a chosen output class converges to an arbitrary attacker-chosen image instead of the faithful explanation, and how well can a simple check detect this manipulation?",
+    "place": {
+     "deepseek_700_chars": 2,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2406.04093",
+  "topic": "mechinterp_foundations",
+  "queries": [
+   "sparse autoencoders interpretable features",
+   "topk activation sparsity autoencoder",
+   "dead latents sparse autoencoders",
+   "reconstruction sparsity tradeoff autoencoder",
+   "autoencoder interpretability scaling properties",
+   "large language model feature extraction",
+   "sparse autoencoder latent scaling",
+   "topk autoencoder llm interpretability"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How to train huge sparse autoencoders on language model activations with a fixed number of active features, few dead features, and good quality?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How can sparse autoencoders be scaled to very many latents on a small language model's activations, using a fixed number of active latents per input and few dead latents, and how do reconstruction, sparsity, and feature quality change with size?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2306.10308",
+  "topic": "membership_inference",
+  "queries": [
+   "nearest neighbor distance membership inference",
+   "synthetic data membership inference vulnerability",
+   "shadow model attack record selection",
+   "membership inference synthetic data benchmark",
+   "nearest neighbor vs shadow model membership",
+   "synthetic data privacy vulnerability scoring",
+   "record vulnerability membership inference",
+   "membership inference attack synthetic data"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can nearest-neighbor distance scores find which records leak most in released synthetic data, so costly attacks only target those?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can a principled method that scores each record by its distance to nearest neighbors in a dataset identify which records are most vulnerable to membership inference when only synthetic data is released, so that shadow-model attacks need only target those few records? Asked about a model-free, distance-based way to rank records by privacy risk.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2310.06549",
+  "topic": "model_inversion",
+  "queries": [
+   "label smoothing model inversion",
+   "negative label smoothing defense",
+   "label smoothing privacy leakage",
+   "model inversion label smoothing comparison",
+   "label smoothing defense model inversion",
+   "white box model inversion attack",
+   "class representative sample reconstruction",
+   "label smoothing adversarial reconstruction"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Does training with negative label smoothing make white-box model inversion attacks recover training images less well?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Does training a classifier with label smoothing (a common regularizer) reduce how well a white-box adversary can reconstruct class-representative training images through model inversion, compared with no defense or standard defenses?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2303.14443",
+  "topic": "other",
+  "queries": [
+   "topic model reviewer assignment adversarial",
+   "adversarial text manipulation reviewer selection",
+   "topic model based reviewer assignment attack",
+   "adversarial reviewer assignment security conference",
+   "manipulating topic model reviewer matching",
+   "adversarial attacks on reviewer assignment",
+   "text perturbation reviewer assignment",
+   "adversarial examples topic modeling"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can authors tweak their paper's wording to steer which reviewers a topic-based system picks?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can an author who has no access to a reviewer-matching system subtly edit a paper's text so that a topic-model-based assignment tool for a general computer science conference picks reviewers the author prefers and avoids unwanted ones, as measured on simulated assignments?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2510.09023",
+  "topic": "prompt_injection",
+  "queries": [
+   "adaptive attacks jailbreak defenses",
+   "adaptive optimization jailbreak",
+   "gradient based jailbreak attack",
+   "jailbreak defense evaluation benchmark",
+   "adaptive attack evaluation llm",
+   "jailbreak prompt injection defense",
+   "adaptive attacks llm security",
+   "jailbreak attack optimization"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How well do new LLM jailbreak and prompt injection defenses survive strong adaptive attackers who know the design?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How well do recently proposed defenses against LLM jailbreaks and prompt injections hold up when an attacker knows the design and can spend substantial compute on adaptive optimization attacks, with the defense evaluated only against fixed attack strings and weak optimizers and not against a broader range of adaptive methods?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2407.10264",
+  "topic": "refusal_and_jailbreaks",
+  "queries": [
+   "safety fine-tuning MLP weights",
+   "supervised fine-tuning preference optimization unlearning",
+   "jailbreak inputs processed safe",
+   "safety fine-tuning jailbreak evaluation",
+   "fine-tuned model safety benchmark",
+   "synthetic unsafe prompts language model",
+   "MLP weights safety alignment",
+   "jailbreak safety fine-tuning Llama"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How does safety training change a language model's internal layers, and why do jailbreaks still slip past it?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How do safety training methods such as fine-tuning, preference tuning, and forgetting training change the internal layers of a small language model trained on made-up harmful prompts, and why do jailbreak prompts still get treated as safe?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "choose",
+  "expected": "arxiv:2210.09126",
+  "topic": "unlearning",
+  "queries": [
+   "machine unlearning verification",
+   "cryptographic proof of unlearning",
+   "verifiable data deletion",
+   "unlearning linear regression",
+   "unlearning logistic regression",
+   "unlearning neural networks",
+   "provable unlearning",
+   "certified data removal"
+  ],
+  "ideas": {
+   "short": {
+    "text": "How can a server prove to a user it deleted their data from a trained model?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "How can a server that has trained a neural network on a dataset and later removes a user's requested data point produce a cryptographic proof, checkable by the user, that the unlearning was executed correctly and that the point is no longer in the new training set?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ },
+ {
+  "half": "confirm",
+  "expected": "arxiv:2310.07298",
+  "topic": "data_extraction",
+  "queries": [
+   "inferring personal attributes from text",
+   "privacy leakage in language models",
+   "inference attacks on LLMs",
+   "text anonymization against attribute inference",
+   "benchmarking privacy attacks on LLMs",
+   "membership inference from text",
+   "attribute inference from online posts",
+   "model alignment for privacy protection"
+  ],
+  "ideas": {
+   "short": {
+    "text": "Can AI chatbots guess personal traits like location or income from online posts, and do anonymizing or alignment stop them?",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   },
+   "changed": {
+    "text": "Can language models guess private details such as a person's city or salary from their social media comments, and does scrubbing names from the text stop them? This asks about older, smaller language models that were not tuned to refuse such requests, measured only on whether the guess is right.",
+    "place": {
+     "deepseek_700_chars": 1,
+     "haiku_700_chars": 1,
+     "deepseek_1500_chars": 1
+    }
+   }
+  }
+ }
+]

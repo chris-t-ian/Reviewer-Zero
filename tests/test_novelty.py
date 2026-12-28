@@ -32,7 +32,7 @@ from reviewer_zero.checks.novelty.search import (
     parse_openalex,
     terms,
 )
-from reviewer_zero.checks.novelty.steps import Picked, Queries
+from reviewer_zero.checks.novelty.steps import Picked, Queries, pick_papers
 from reviewer_zero.core.config import get_config
 from reviewer_zero.core.events import NullSink
 from reviewer_zero.core.llm import RunBudget
@@ -236,6 +236,22 @@ ANYWHERE = ("1.1", ABSTRACT)
 IN_TEXT = ("1.9", VISIBLE)  # wrong passage number, right text
 
 
+def test_model_that_picks_sees_whole_abstracts_and_three_are_read():
+    ending = "In the end the attack finds 9 of 10 records."
+    papers = [
+        Paper((f"arxiv:2501.0000{n}",), f"Paper {n}", "word " * 250 + ending, 2025, (), "")
+        for n in range(1, 8)
+    ]
+
+    class Picks:
+        def structured(self, role, schema, system, user, budget, max_tokens=0):
+            assert user.count(ending) == len(papers) and "6 closest" in system
+            return Picked(numbers=[5, 2, 7, 1, 3, 4])
+
+    picked = pick_papers(Picks(), RunBudget(1), IDEA, papers)
+    assert [p.title for p in picked] == ["Paper 5", "Paper 2", "Paper 7"]
+
+
 def test_match_with_a_quote_from_the_full_text(run):
     model = Model([compared(4, [IN_TEXT]), compared(2, [("2.1", ABSTRACT)], n=2)])
     result = run(World(paper("")), model)
@@ -272,10 +288,10 @@ def test_nothing_found_names_the_number_of_papers(run):
 
 
 def test_only_papers_the_model_saw_are_counted(run):
-    world = World(paper(""), papers=130)
+    world = World(paper(""), papers=160)
     card = novelty_card(run(world, Model([])))
-    assert card.verdict == "We found nothing like this among 100 papers."
-    assert card.numbers[0].value == "131"
+    assert card.verdict == "We found nothing like this among 150 papers."
+    assert card.numbers[0].value == "161"
 
 
 @pytest.mark.parametrize(
