@@ -18,12 +18,16 @@ const LOOK: Record<Status, { icon: typeof CircleX; tone: string }> = {
   fail: { icon: CircleX, tone: 'bg-fail-soft text-fail' },
   unsure: { icon: CircleHelp, tone: 'bg-muted text-muted-foreground' },
 }
-const USUAL = { ok: 'Passed', warning: 'Take care', fail: 'Failed', unsure: 'Not sure' }
-const BADGE: Record<ResultCardData['check'], Record<Status, string>> = {
-  split: USUAL,
+const BADGE: Record<Exclude<ResultCardData['check'], 'plan'>, Record<Status, string>> = {
+  split: { ok: 'Passed', warning: 'Small shift', fail: 'Failed', unsure: 'Not sure' },
   novelty: { ok: 'Nothing found', warning: 'Partly done', fail: 'Already done', unsure: 'Not sure' },
   label: { ok: 'Holds', warning: 'Only when strong', fail: 'Wrong', unsure: 'Unclear' },
-  plan: { ...USUAL, ok: 'Checks passed', fail: 'Has a gap' },
+}
+
+function badge(card: ResultCardData): string {
+  if (card.check !== 'plan') return BADGE[card.check][card.status]
+  const checks = card.evidence.flatMap((item) => (item.kind === 'plan' ? item.checks : []))
+  return `${checks.filter((check) => check.status === 'ok').length} of ${checks.length} checks passed`
 }
 
 function EvidenceBlock({ item }: { item: Evidence }) {
@@ -66,7 +70,7 @@ export function ResultCard({ card, takeFocus, nextButton, children, facts, go }:
       <div className="p-5 sm:p-7">
         <p className={`mb-3 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold ${tone}`}>
           <Icon className="size-4" aria-hidden />
-          {BADGE[card.check][card.status]}
+          {badge(card)}
         </p>
         <h2
           ref={heading}

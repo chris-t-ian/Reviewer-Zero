@@ -2,7 +2,7 @@
  "check": "plan",
  "status": "ok",
  "verdict": "Can a loss-based membership inference attack identify fine-tuning texts of Pythia-160M?",
- "detail": "All 9 automatic checks passed. They look at the structure of the plan, so read it critically. This plan does not say whether the idea is new.",
+ "detail": "The checks look at the structure of the plan, so read it critically. This plan does not say whether the idea is new.",
  "numbers": [],
  "evidence": [
   {

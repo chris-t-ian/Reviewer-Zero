@@ -256,7 +256,8 @@ def test_gap_that_survives_the_repair_stays_flagged():
     bad = GOOD | {"groups": GOOD["groups"][:1]}
     card = plan_card(run(FakeLLM([bad, bad])))
     assert card.status == "fail"
-    assert "Gap: Baseline" in card.copy_text and "7 of 9 automatic checks passed" in card.detail
+    assert "Gap: Baseline" in card.copy_text and "found a gap" in card.detail
+    assert sum(c.status == "ok" for c in card.evidence[0].checks) == 7
 
 
 def test_worse_or_failed_repair_is_not_used():
@@ -369,7 +370,8 @@ def test_model_text_cannot_add_sections_to_the_markdown():
 def test_warning_shows_on_the_card_and_in_the_markdown():
     p = plan(seeds=4, falsified_if=GOOD["falsified_if"].replace("5 seeds", "seeds"))
     card = plan_card(CheckedPlan(p, run_checks(p)))
-    assert card.status == "warning" and "Take care: Seeds" in card.copy_text
+    assert card.status == "warning" and "Worth a look: Seeds" in card.copy_text
+    assert "has a remark" in card.detail
 
 
 def test_repeated_and_few_limits():
@@ -399,7 +401,7 @@ def test_sample_size_that_contradicts_itself(unit, status):
 def test_card_counts_all_checks():
     p = plan()
     card = plan_card(CheckedPlan(p, run_checks(p)))
-    assert card.status == "ok" and "All 8 automatic checks passed" in card.detail
+    assert card.status == "ok" and [c.status for c in card.evidence[0].checks] == ["ok"] * 8
 
 
 def test_text_cannot_leave_its_data_block():

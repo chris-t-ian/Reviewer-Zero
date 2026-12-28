@@ -25,14 +25,16 @@ def _status(checks: list[PlanCheck]) -> Status:
 
 
 def _detail(checks: list[PlanCheck]) -> str:
-    good = sum(c.status == "ok" for c in checks)
-    first = (
-        f"All {good} automatic checks passed."
-        if good == len(checks)
-        else f"{good} of {len(checks)} automatic checks passed. The rest is marked below."
-    )
-    return f"{first} They look at the structure of the plan, so read it critically. " + (
-        NOT_ABOUT_NOVELTY
+    """The page shows how many checks passed above this text."""
+    found = {
+        "ok": "",
+        "warning": "At least one automatic check has a remark, which is marked below. ",
+        "fail": "At least one automatic check found a gap, which is marked below. ",
+        "unsure": "",
+    }[_status(checks)]
+    return (
+        f"{found}The checks look at the structure of the plan, so read it critically. "
+        f"{NOT_ABOUT_NOVELTY}"
     )
 
 
@@ -51,7 +53,7 @@ def plan_markdown(plan: Plan, checks: list[PlanCheck]) -> str:
         f"- **{_line(g.name)}** ({'tested' if g.role == 'tested' else 'baseline'}): {_line(g.what)}"
         for g in plan.groups
     ]
-    marks = {"ok": "OK", "warning": "Take care", "fail": "Gap"}
+    marks = {"ok": "OK", "warning": "Worth a look", "fail": "Gap"}
     parts = [
         f"# {_line(plan.question)}",
         _line(plan.rationale),

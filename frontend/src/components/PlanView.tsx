@@ -3,7 +3,7 @@ import type { Plan, PlanCheck } from '@/lib/api'
 
 const MARK = {
   ok: { icon: CircleCheck, tone: 'text-ok', name: 'Passed' },
-  warning: { icon: TriangleAlert, tone: 'text-warn', name: 'Take care' },
+  warning: { icon: TriangleAlert, tone: 'text-warn', name: 'Worth a look' },
   fail: { icon: CircleX, tone: 'text-fail', name: 'Gap' },
 }
 
