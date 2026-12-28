@@ -1,5 +1,6 @@
 import { ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useId, useState } from 'react'
+import { FieldError } from '@/components/FieldError'
 import { TextArea } from '@/components/TextArea'
 import { Button } from '@/components/ui/button'
 import { CheckError, sendComment, sendFeedback, type ResultCardData } from '@/lib/api'
@@ -76,9 +77,9 @@ export function Feedback({ check }: { check: ResultCardData['check'] }) {
       )}
       <p role="status">{state.step === 'thanks' && 'Thank you, your comment was sent.'}</p>
       {error && (
-        <p role="alert" className="mt-2 text-sm font-medium text-fail">
+        <FieldError>
           {error}
-        </p>
+        </FieldError>
       )}
     </div>
   )

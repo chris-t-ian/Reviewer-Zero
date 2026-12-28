@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 interface Props {
@@ -15,9 +16,10 @@ export function ErrorNote({ children, takeFocus }: Props) {
       ref={note}
       tabIndex={-1}
       role="alert"
-      className="rounded-lg bg-fail-soft p-4 font-medium text-fail outline-none"
+      className="flex gap-2 rounded-lg border border-destructive p-4 font-medium outline-none"
     >
-      {children}
+      <CircleAlert className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
+      <span>{children}</span>
     </p>
   )
 }

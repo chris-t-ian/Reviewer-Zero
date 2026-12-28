@@ -1,4 +1,5 @@
 # Name and headline of the app: change them here only (used by the backend and the page build).
+# The logo files in frontend/public/reviewer-zero-logo/ also contain the name and the subtitle.
 name: "Reviewer Zero"
 subtitle: "ML Security & Privacy"
 headline: "Find the weak spot before your reviewers do"

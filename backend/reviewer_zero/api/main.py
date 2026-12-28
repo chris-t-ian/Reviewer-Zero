@@ -142,6 +142,8 @@ def create_app() -> FastAPI:
     dist = ROOT / "frontend/dist"
     if dist.is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+        logo = "reviewer-zero-logo"
+        app.mount(f"/{logo}", StaticFiles(directory=dist / logo, check_dir=False), name="logo")
         app.mount("/examples", StaticFiles(directory=ROOT / "data/examples"), name="examples")
 
         @app.get("/")

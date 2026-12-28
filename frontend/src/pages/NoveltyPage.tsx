@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useId, useState } from 'react'
 import { ErrorNote } from '@/components/ErrorNote'
+import { FieldError } from '@/components/FieldError'
 import { IdeaForm } from '@/components/IdeaForm'
 import { PageHeader } from '@/components/PageHeader'
 import { ResultCard } from '@/components/ResultCard'
@@ -41,9 +42,9 @@ function Queries({ queries, draft, onType, onSearch }: QueriesProps) {
         </label>
         <TextArea id={id} rows={8} value={text} onChange={(event) => onType(event.target.value)} />
         {tooMany && (
-          <p className="mt-2 text-sm font-medium text-fail">
+          <FieldError>
             Please delete {edited.length - MAX_QUERIES} of the {edited.length} queries.
-          </p>
+          </FieldError>
         )}
         <Button
           type="submit"
@@ -117,7 +118,7 @@ export function NoveltyPage({ task, go }: PageProps) {
         Describe your idea. We search arXiv and OpenAlex, read the three closest papers and show you
         quotes from them. This takes about a minute.
       </PageHeader>
-      <p className="-mt-2 mb-8 max-w-prose rounded-lg bg-warn-soft p-4 text-sm">
+      <p className="-mt-2 mb-8 max-w-prose rounded-lg bg-muted p-4 text-sm">
         <strong>Preview.</strong> This check still makes mistakes. We tested it on 18 ideas, three times
         each, and improved it with the same ideas. For the 9 ideas that had been done, it said so in 19
         of 27 runs. For the other 9, its verdict was acceptable in 18 of 27 runs. Read the quotes, and

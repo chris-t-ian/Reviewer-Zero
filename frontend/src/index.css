@@ -9,10 +9,9 @@
 @theme inline {
     --color-ok: var(--ok);
     --color-ok-soft: var(--ok-soft);
-    --color-warn: var(--warn);
-    --color-warn-soft: var(--warn-soft);
-    --color-fail: var(--fail);
-    --color-fail-soft: var(--fail-soft);
+    --color-brand: var(--brand);
+    --color-brand-text: var(--brand-text);
+    --color-brand-soft: var(--brand-soft);
     --font-heading: 'Spectral', Georgia, serif;
     --font-sans: 'Inter Variable', system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
@@ -55,14 +54,19 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Orange (brand) only marks weak spots a check found, the active step and the focus. Orange text is
+   brand-text, and there is never white text on brand. Errors are destructive, with an icon. */
 :root {
+    --brand: #F0431E;
+    --brand-text: #C8320F;
+    --brand-soft: #FFF0EB;
     --background: #fff;
     --foreground: #14110f;
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: #1d2bd8;
+    --primary: #15161A;
     --primary-foreground: #fff;
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -73,7 +77,7 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: #d9dae2;
     --input: #c3c5d1;
-    --ring: #1d2bd8;
+    --ring: #F0431E;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -89,22 +93,21 @@
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
     --ok: #1a6b45;
-    --warn: #8a5300;
-    --fail: #b3201a;
     --ok-soft: #e2f3ea;
-    --warn-soft: #fff0d6;
-    --fail-soft: #ffe3df;
 }
 
 .dark {
+    --brand: #FF5A36;
+    --brand-text: #FF5A36;
+    --brand-soft: #3A1A12;
     --background: #0d0e18;
     --foreground: #ecebf3;
     --card: #141626;
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: #97a2ff;
-    --primary-foreground: #0d0e18;
+    --primary: #F6F6F4;
+    --primary-foreground: #15161A;
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: #1a1c2c;
@@ -114,7 +117,7 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: #2c2e42;
     --input: #3b3e57;
-    --ring: #97a2ff;
+    --ring: #FF5A36;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -122,23 +125,19 @@
     --chart-5: oklch(0.269 0 0);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.922 0 0);
+    --sidebar-primary-foreground: oklch(0.205 0 0);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
     --ok: #7ed3a7;
-    --warn: #f2bd6b;
-    --fail: #ff968c;
     --ok-soft: #143526;
-    --warn-soft: #3d2a0c;
-    --fail-soft: #4a1b18;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
     }
   body {
     @apply bg-background text-foreground;

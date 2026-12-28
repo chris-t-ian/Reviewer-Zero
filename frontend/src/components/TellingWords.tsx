@@ -7,7 +7,7 @@ function Share({ percent, strong }: { percent: number; strong: boolean }) {
         <span className="w-10 text-right tabular-nums">{percent}%</span>
         <span className="h-2.5 w-full max-w-40 rounded-sm bg-muted" aria-hidden>
           <span
-            className={`block h-full rounded-sm ${strong ? 'bg-primary' : 'bg-muted-foreground/60'}`}
+            className={`block h-full rounded-sm ${strong ? 'bg-brand' : 'bg-muted-foreground/60'}`}
             style={{ width: `${percent}%` }}
           />
         </span>

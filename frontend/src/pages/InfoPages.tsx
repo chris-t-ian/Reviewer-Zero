@@ -7,7 +7,7 @@ import type { InfoName } from '@/lib/pages'
 
 /** Something only the operator can fill in. It is marked, so that it cannot be overlooked. */
 const Gap = ({ children }: { children: string }) => (
-  <mark className="rounded bg-warn-soft px-1 text-foreground">[{children}]</mark>
+  <mark className="rounded border border-dashed border-foreground/50 bg-muted px-1 text-foreground">[{children}]</mark>
 )
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -30,7 +30,7 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
 )
 
 const Draft = () => (
-  <p className="max-w-prose rounded-lg bg-warn-soft p-4 text-sm">
+  <p className="max-w-prose rounded-lg bg-muted p-4 text-sm">
     <strong>Draft.</strong> This text has not had a legal review yet. Missing parts are marked in
     [brackets].
   </p>

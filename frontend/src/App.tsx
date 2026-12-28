@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Logo } from '@/components/Logo'
 import { SiteMenu } from '@/components/SiteMenu'
 import { app } from '@/lib/app'
 import { CHECKS, INFO, type PageName, type Task } from '@/lib/pages'
@@ -50,8 +51,8 @@ export default function App() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-10 flex items-center justify-between gap-4">
-        <a href="#/" className="py-1 font-semibold underline-offset-8 hover:underline">
-          {app.name} <span className="font-normal text-muted-foreground">{app.subtitle}</span>
+        <a href="#/" className="min-w-0">
+          <Logo subtitle={current === 'home'} />
         </a>
         <SiteMenu current={current} main={main} />
       </header>

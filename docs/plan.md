@@ -22,4 +22,6 @@
 - **28 December 2026, Chris:** the checks move from the top of the page into a menu at the top right.
   New pages: About, privacy notice, terms of use, legal notice (drafts with marked gaps). The operator's
   details are the Railway variables `LEGAL_NAME`, `LEGAL_ADDRESS` and `LEGAL_EMAIL`, never in Git.
+- **28 December 2026, Chris:** Reviewer Zero brand. Orange only marks weak spots a check found, the active
+  step and the focus; errors are red with an icon. Logo files: `frontend/public/reviewer-zero-logo/`.
 - **28 December 2026, Chris:** the privacy note stands beside the button on the start page.

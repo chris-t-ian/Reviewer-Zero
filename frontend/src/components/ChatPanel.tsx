@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { FieldError } from '@/components/FieldError'
 import { TextArea } from '@/components/TextArea'
 import { Button } from '@/components/ui/button'
 import { askChat, CheckError, type ChatMessage, type CheckName, type Facts } from '@/lib/api'
@@ -122,9 +123,9 @@ export function ChatPanel({ facts, go }: { facts: Facts; go: PageProps['go'] }) 
         </p>
       </form>
       {error && (
-        <p role="alert" className="mt-2 text-sm font-medium text-fail">
+        <FieldError>
           {error}
-        </p>
+        </FieldError>
       )}
     </section>
   )

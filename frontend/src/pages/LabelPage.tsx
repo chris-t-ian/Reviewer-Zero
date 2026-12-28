@@ -118,7 +118,7 @@ export function LabelPage({ task, go }: PageProps) {
               <button
                 type="button"
                 aria-current={l.id === chosen}
-                className={`block min-h-11 w-full px-4 py-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset ${
+                className={`block min-h-11 w-full px-4 py-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset ${
                   l.id === chosen ? 'bg-muted font-semibold' : 'hover:bg-muted'
                 }`}
                 onClick={() => choose({ id: l.id, auto: false })}

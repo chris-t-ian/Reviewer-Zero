@@ -2,10 +2,11 @@ interface Props {
   real: number
   asHigh: number
   shuffled: number[]
+  weak: boolean // the check found a shift
 }
 
 /** The real AUC against the AUCs of shuffled labels, drawn as dots on one axis. */
-export function ShufflePlot({ real, asHigh, shuffled }: Props) {
+export function ShufflePlot({ real, asHigh, shuffled, weak }: Props) {
   const low = Math.min(0.4, real, ...shuffled) - 0.02
   const x = (auc: number) => ((auc - low) / (1.02 - low)) * 100
   const bins = new Map<number, number>()
@@ -40,11 +41,11 @@ export function ShufflePlot({ real, asHigh, shuffled }: Props) {
           />
         ))}
         <span
-          className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-primary"
+          className={`absolute inset-y-0 w-0.5 -translate-x-1/2 ${weak ? 'bg-brand' : 'bg-primary'}`}
           style={{ left: `${x(real)}%` }}
         >
           <span
-            className={`absolute top-0 text-sm font-semibold whitespace-nowrap text-primary ${labelSide}`}
+            className={`absolute top-0 text-sm font-semibold whitespace-nowrap ${weak ? 'text-brand-text' : ''} ${labelSide}`}
           >
             your split
           </span>

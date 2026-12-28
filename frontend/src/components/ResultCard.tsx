@@ -14,8 +14,8 @@ import type { PageProps } from '@/lib/pages'
 
 const LOOK: Record<Status, { icon: typeof CircleX; tone: string }> = {
   ok: { icon: CircleCheck, tone: 'bg-ok-soft text-ok' },
-  warning: { icon: TriangleAlert, tone: 'bg-warn-soft text-warn' },
-  fail: { icon: CircleX, tone: 'bg-fail-soft text-fail' },
+  warning: { icon: TriangleAlert, tone: 'border border-brand text-brand-text' },
+  fail: { icon: CircleX, tone: 'bg-brand-soft text-brand-text' },
   unsure: { icon: CircleHelp, tone: 'bg-muted text-muted-foreground' },
 }
 const BADGE: Record<Exclude<ResultCardData['check'], 'plan'>, Record<Status, string>> = {
@@ -30,10 +30,10 @@ function badge(card: ResultCardData): string {
   return `${checks.filter((check) => check.status === 'ok').length} of ${checks.length} checks passed`
 }
 
-function EvidenceBlock({ item }: { item: Evidence }) {
+function EvidenceBlock({ item, weak }: { item: Evidence; weak: boolean }) {
   switch (item.kind) {
     case 'shuffles':
-      return <ShufflePlot real={item.real} asHigh={item.as_high} shuffled={item.shuffled} />
+      return <ShufflePlot real={item.real} asHigh={item.as_high} shuffled={item.shuffled} weak={weak} />
     case 'words':
       return <TellingWords words={item.words} />
     case 'snippets':
@@ -96,7 +96,7 @@ export function ResultCard({ card, takeFocus, nextButton, children, facts, go }:
 
       {card.evidence.filter((item) => item.kind !== 'queries').map((item) => (
         <div key={item.kind} className="border-b p-5 last:border-b-0 sm:p-7">
-          <EvidenceBlock item={item} />
+          <EvidenceBlock item={item} weak={card.status === 'fail' || card.status === 'warning'} />
         </div>
       ))}
 
@@ -104,7 +104,7 @@ export function ResultCard({ card, takeFocus, nextButton, children, facts, go }:
         <ul className="m-0 list-none space-y-2 p-5 text-sm sm:p-7">
           {card.warnings.map((warning) => (
             <li key={warning} className="flex gap-2">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
               {warning}
             </li>
           ))}

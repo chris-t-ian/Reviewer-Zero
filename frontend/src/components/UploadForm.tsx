@@ -1,5 +1,6 @@
 import { FileText, LockKeyhole, Upload } from 'lucide-react'
 import { useId, useState, type DragEvent } from 'react'
+import { FieldError } from '@/components/FieldError'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -76,9 +77,9 @@ export function UploadForm({ busy, onCheck, onExample }: Props) {
           </span>
         </label>
         {tooLarge && (
-          <p role="alert" className="mt-2 text-sm font-medium text-fail">
+          <FieldError>
             This file is larger than {app.split.max_upload_mb} MB. Upload a random sample of it.
-          </p>
+          </FieldError>
         )}
         <p id={`${id}-format`} className="mt-2 text-sm text-muted-foreground">
           One row per text, with a <code>text</code> column and a <code>member</code> column (yes or

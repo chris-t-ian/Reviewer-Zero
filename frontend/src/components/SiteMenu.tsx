@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { CHECKS, INFO } from '@/lib/pages'
 
 const LINK =
-  'flex min-h-11 items-center rounded-md px-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:font-semibold aria-[current=page]:text-primary'
+  'flex min-h-11 items-center rounded-md px-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary'
 
 interface Props {
   current: string

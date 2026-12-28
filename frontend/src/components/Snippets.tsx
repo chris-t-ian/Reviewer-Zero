@@ -6,9 +6,9 @@ export function Snippets({ word, snippets }: { word: string; snippets: Snippet[]
     <div>
       <h3 className="font-semibold">The text this feature fired on</h3>
       <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-        Strongest first, in percent of the maximum activation. The token at the peak is marked: blue
-        if the letters “{word}” appear within three tokens of it, also inside a longer word, and red if
-        not.
+        Strongest first, in percent of the maximum activation. The token at the peak is marked: gray
+        if the letters “{word}” appear within three tokens of it, also inside a longer word, and orange
+        if not.
       </p>
       <ol className="mt-3 list-none p-0">
         {snippets.map((s, i) => (
@@ -26,7 +26,7 @@ export function Snippets({ word, snippets }: { word: string; snippets: Snippet[]
               {s.before.trimStart()}
               <mark
                 className={`rounded-sm px-0.5 font-semibold ${
-                  s.hit ? 'bg-primary/15 text-primary' : 'bg-fail-soft text-fail'
+                  s.hit ? 'bg-foreground/10 text-foreground' : 'bg-brand-soft text-brand-text'
                 }`}
               >
                 {s.token}
