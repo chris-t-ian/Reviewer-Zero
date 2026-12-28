@@ -130,7 +130,7 @@ export const getLabel = (id: number, auto: boolean, signal: AbortSignal) =>
 export const sendFeedback = (check: ResultCardData['check'], useful: boolean) =>
   post<{ id: string }>('/api/feedback', { check, useful })
 export const sendComment = (id: string, comment: string) =>
-  post<unknown>(`/api/feedback/${id}/comment`, { comment })
+  post<unknown>('/api/feedback/comment', { id, comment })
 
 const LOST = 'The connection was lost before the result arrived. Please try again.'
 

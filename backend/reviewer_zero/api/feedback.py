@@ -23,6 +23,8 @@ class Answer(BaseModel):
 
 class Comment(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    # Not in the URL: the host logs URLs with IP addresses, which would link it to a visitor.
+    id: Annotated[str, StringConstraints(max_length=64)]
     comment: Annotated[
         str,
         StringConstraints(
@@ -43,9 +45,9 @@ async def answer(body: Answer, request: Request) -> dict[str, str]:
     return {"id": key}
 
 
-@router.post("/api/feedback/{key}/comment")
-async def comment(key: str, body: Comment, request: Request) -> dict[str, bool]:
+@router.post("/api/feedback/comment")
+async def comment(body: Comment, request: Request) -> dict[str, bool]:
     store = request.app.state.store
-    if not await asyncio.to_thread(store.add_comment, key, body.comment):
+    if not await asyncio.to_thread(store.add_comment, body.id, body.comment):
         raise HTTPException(409, "This comment could not be added. It may already be saved.")
     return {"ok": True}

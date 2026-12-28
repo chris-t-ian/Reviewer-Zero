@@ -1,4 +1,3 @@
-import json
 from collections import Counter
 
 import pytest
@@ -101,10 +100,10 @@ def test_unknown_feature(client):
 
 def test_answer_then_one_comment_is_kept_across_a_restart(client):
     key = client.post("/api/feedback", json={"check": "split", "useful": False}).json()["id"]
-    url = f"/api/feedback/{key}/comment"
-    assert client.post(url, json={"comment": "  More tests ä "}).status_code == 200
-    assert client.post(url, json={"comment": "again"}).status_code == 409
-    assert client.post("/api/feedback/nope/comment", json={"comment": "x"}).status_code == 409
+    url = "/api/feedback/comment"  # the host logs URLs, so the id is not in there
+    assert client.post(url, json={"id": key, "comment": "  More tests ä "}).status_code == 200
+    assert client.post(url, json={"id": key, "comment": "again"}).status_code == 409
+    assert client.post(url, json={"id": "nope", "comment": "x"}).status_code == 409
     with TestClient(create_app()) as restarted:
         rows = restarted.app.state.store.feedback()
     assert [r[1:] for r in rows] == [("split", False, "More tests ä")]
@@ -121,11 +120,11 @@ def test_malformed_answers_are_refused(client, body):
 
 def test_overlong_comment_is_refused(client):
     key = client.post("/api/feedback", json={"check": "label", "useful": True}).json()["id"]
-    r = client.post(f"/api/feedback/{key}/comment", content=json.dumps({"comment": "x" * 1001}))
+    r = client.post("/api/feedback/comment", json={"id": key, "comment": "x" * 1001})
     assert r.status_code == 422
 
 
-@pytest.mark.parametrize("path", ["/api/feedback", "/api/feedback/nope/comment", "/api/plan"])
+@pytest.mark.parametrize("path", ["/api/feedback", "/api/feedback/comment", "/api/plan"])
 def test_large_bodies_are_cut_off_while_they_arrive(client, path):
     sent = 0
 
@@ -140,6 +139,7 @@ def test_large_bodies_are_cut_off_while_they_arrive(client, path):
 
 
 def test_refused_input_is_not_repeated(client):
-    for body in ('{"comment": "MARKER", "extra": 1}', '{"comment": "\\ud800MARKER"}', "MARKER"):
-        r = client.post("/api/feedback/nope/comment", content=body)
+    start = '{"id": "nope", "comment": '
+    for body in (start + '"MARKER", "extra": 1}', start + '"\\ud800MARKER"}', "MARKER"):
+        r = client.post("/api/feedback/comment", content=body)
         assert r.status_code in (409, 422) and "MARKER" not in r.text
