@@ -295,6 +295,16 @@ def test_critic_items_count_only_with_a_real_quote(found, kept):
 def test_failed_critic_is_reported_and_does_not_lose_the_plan():
     done = run(FakeLLM([GOOD, GOOD], [LLMError("x"), LLMError("x")]))
     assert done.checks[-1].message == "Could not be checked."
+    # Not a remark about the plan, and not a passed check either.
+    card = plan_card(done)
+    assert done.checks[-1].status == card.status == "unsure"
+    assert "could not run" in card.detail and "- Not checked: " in card.copy_text
+
+
+def test_skipped_review_does_not_make_a_repair_look_better():
+    flagged_once = {"items": [item(claim="Only one small model is tested.", kind="novelty")]}
+    done = run(FakeLLM([GOOD, GOOD | {"seeds": 7}], [flagged_once, LLMError("x")]))
+    assert done.plan.seeds == 5 and done.checks[-1].status == "warning"
 
 
 def test_daily_cap_stops_a_plan_only_before_it_exists():

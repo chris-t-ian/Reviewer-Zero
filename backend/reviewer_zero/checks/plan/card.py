@@ -21,7 +21,7 @@ _NEXT = NextStep(
 
 def _status(checks: list[PlanCheck]) -> Status:
     found = {c.status for c in checks}
-    return "fail" if "fail" in found else "warning" if "warning" in found else "ok"
+    return next((s for s in ("fail", "warning", "unsure") if s in found), "ok")
 
 
 def _detail(checks: list[PlanCheck]) -> str:
@@ -30,7 +30,7 @@ def _detail(checks: list[PlanCheck]) -> str:
         "ok": "",
         "warning": "At least one automatic check has a remark, which is marked below. ",
         "fail": "At least one automatic check found a gap, which is marked below. ",
-        "unsure": "",
+        "unsure": "One automatic check could not run, which is marked below. ",
     }[_status(checks)]
     return (
         f"{found}The checks look at the structure of the plan, so read it critically. "
@@ -53,7 +53,7 @@ def plan_markdown(plan: Plan, checks: list[PlanCheck]) -> str:
         f"- **{_line(g.name)}** ({'tested' if g.role == 'tested' else 'baseline'}): {_line(g.what)}"
         for g in plan.groups
     ]
-    marks = {"ok": "OK", "warning": "Worth a look", "fail": "Gap"}
+    marks = {"ok": "OK", "warning": "Worth a look", "fail": "Gap", "unsure": "Not checked"}
     parts = [
         f"# {_line(plan.question)}",
         _line(plan.rationale),

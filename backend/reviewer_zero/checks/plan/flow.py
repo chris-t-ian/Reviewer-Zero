@@ -91,7 +91,7 @@ def _all_checks(llm: LLMClient, budget: RunBudget, plan: Plan) -> list[PlanCheck
         return checks + review_claims(llm, budget, plan)
     except LLMError as exc:  # the plan and the fixed checks are still worth showing
         logger.warning("claim review failed: %s", type(exc).__name__)
-        return [*checks, PlanCheck(name=CLAIMS, status="warning", message=NOT_CHECKED)]
+        return [*checks, PlanCheck(name=CLAIMS, status="unsure", message=NOT_CHECKED)]
 
 
 def make_plan(
@@ -111,7 +111,7 @@ def make_plan(
     step("checks", "Check the plan")
     checks = _all_checks(llm, budget, plan)
     findings = [
-        f"{c.name}: {c.message}" for c in checks if c.status != "ok" and c.message != NOT_CHECKED
+        f"{c.name}: {c.message}" for c in checks if c.status in ("warning", "fail")
     ]
     if findings:
         step("repair", "Repair what the checks found")
@@ -130,4 +130,6 @@ def make_plan(
 
 
 def _badness(checks: list[PlanCheck]) -> tuple[int, int]:
-    return (sum(c.status == "fail" for c in checks), sum(c.status == "warning" for c in checks))
+    """A check that could not run counts like a remark, so that skipping it never looks better."""
+    fails = sum(c.status == "fail" for c in checks)
+    return (fails, sum(c.status in ("warning", "unsure") for c in checks))

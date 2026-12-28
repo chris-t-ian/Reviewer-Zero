@@ -1,10 +1,11 @@
-import { ArrowDown, CircleCheck, CircleX, TriangleAlert } from 'lucide-react'
+import { ArrowDown, CircleCheck, CircleHelp, CircleX, TriangleAlert } from 'lucide-react'
 import type { Plan, PlanCheck } from '@/lib/api'
 
 const MARK = {
   ok: { icon: CircleCheck, tone: 'text-ok', name: 'Passed' },
-  warning: { icon: TriangleAlert, tone: 'text-warn', name: 'Worth a look' },
-  fail: { icon: CircleX, tone: 'text-fail', name: 'Gap' },
+  warning: { icon: TriangleAlert, tone: 'text-brand-text', name: 'Worth a look' },
+  fail: { icon: CircleX, tone: 'text-brand-text', name: 'Gap' },
+  unsure: { icon: CircleHelp, tone: 'text-muted-foreground', name: 'Not checked' },
 }
 
 const Arrow = () => (

@@ -90,5 +90,5 @@ class ClaimReview(_Strict):
 
 class PlanCheck(_Strict):
     name: str
-    status: Literal["ok", "warning", "fail"]
+    status: Literal["ok", "warning", "fail", "unsure"]  # unsure: the check could not run
     message: str

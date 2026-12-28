@@ -30,7 +30,7 @@ export interface Plan {
 
 export interface PlanCheck {
   name: string
-  status: 'ok' | 'warning' | 'fail'
+  status: Status
   message: string
 }
 
