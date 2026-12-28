@@ -1,0 +1,128 @@
+# How Reviewer Zero was developed
+
+An overview, with a focus on testing and on how settings were chosen. Status: 28 December 2026.
+All measured results are in [results/README.md](results/README.md).
+
+## The app in short
+
+Reviewer Zero helps ML security researchers find weak spots before their reviewers do. It has four checks:
+
+1. **Has this been done?** Searches arXiv and OpenAlex and compares the idea with the closest papers.
+2. **How would I test this?** Writes an experiment plan and checks it for gaps.
+3. **Is my test data fair?** Tests whether text alone can tell members from non-members.
+4. **Is this label right?** Looks up finished checks of GPT-2 feature labels.
+
+## How we worked
+
+- **Roles.** Chris set the goal, scope, budget and models, and tried the live app. Claude Code wrote the
+  code, ran the tests and proposed settings.
+- **Scope first.** The [scope](scope.md) was frozen before the first line of code. It set a measurable
+  target for each milestone and a fallback in case the target was missed. Later changes, all requested
+  by Chris, are listed in the [plan](plan.md).
+- **Reuse.** The split check's method, the label data and parts of the paper reader come from Chris's
+  earlier projects.
+- **One milestone at a time.** Each one ended with its tests and a review by a separate AI agent that had
+  not written the code. The findings were fixed before the next step.
+
+| Milestone | Outcome |
+|---|---|
+| 1. Split check, hosted | Targets met |
+| 2. Label lookup, telling words, feedback | Targets met |
+| 3. Experiment planner | Targets met |
+| 4. Prior work, chat, routing | Two targets missed, so the prior work check is labelled a preview |
+| 5. New test cases, testers, README, CI | In progress |
+
+## Two design rules that shaped the testing
+
+- **Code computes every number and verdict. The language model only explains.** So most of the app can be
+  tested exactly, without a model.
+- **Private texts never reach a model, a log or a file.** This is tested too: a marker sentence in an
+  uploaded text must appear in none of them.
+
+## How it was tested
+
+| Layer | What it shows | How |
+|---|---|---|
+| Automated tests (468) | The code does what it should, including errors, limits and privacy | Run on every change, with stand-ins for the models and search services |
+| Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
+| Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
+| Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 ideas for prior work (3 runs each), 20 requests for routing |
+| Independent review | Mistakes that the author does not see | A separate agent per milestone |
+| Live test | The hosted app works | The main functions in a real browser after a deployment |
+
+**What this found.** Some examples:
+
+- *Statistical test:* 24 of 400 random splits were flagged (6.0 %). About 5 % is expected, and the target
+  was 2 to 8 %.
+- *Review:* with many repeated texts and a sorted file, 20 of 20 random splits were flagged by mistake. The
+  app now leaves out texts that occur in both groups, and 0 of 20 are flagged.
+- *Real models:* 5 of 40 plan requests ended without a plan. The causes were one provider that cut answers
+  off and another that sent a wrong format. After the fix, 40 of 40 worked.
+- *Review:* several ways to hide instructions in a paper got past the filter. They were added to the filter
+  and to the tests.
+
+## How settings were chosen
+
+Few settings were tuned. Most were taken over, defined in advance or chosen by judgement:
+
+| Setting | Value | Basis |
+|---|---|---|
+| Split classifier | TF-IDF, ridge, 5 folds | **Taken over** unchanged from the earlier project |
+| Comparison with shuffled labels | 200 shuffles | **Taken over.** The first method, a bootstrap interval, was too sure of itself |
+| Significance level | p ≤ 0.05 | **Convention,** confirmed by the 400 random splits |
+| "Small shift" or "fail" | AUC 0.60 | **Judgement, not measured.** Of the 24 false alarms, 6 were above it, all with 300 texts per group or fewer |
+| Smallest group | 100 texts, warning below 300 | **Judgement** |
+| Language models | DeepSeek V4 Flash, Claude Haiku 5.5 | **Requirement:** providers that keep no data. The earlier Gemini models did not meet it. Chris chose Haiku |
+| Model providers | Two per model | **Measured:** one was dropped because it was slow and cut answers off |
+| Randomness of the main model | Temperature 0 | **Taken over,** for answers that vary less |
+| Prior work: "already done", "partly done" | 4 of 4 points, 3 of 4 points | **Defined** by the labels of the test ideas |
+| Prior work: length of abstracts, papers listed | 1,500 characters, 150 | **Measured** on practice ideas (see below) |
+| Prior work: papers read in full | 3 | **Scope.** Each one costs a request to arXiv, which allows one every 3 seconds |
+| Visitor limits and spending caps | $1 per day for the whole app | **Budget,** agreed before the build |
+
+## Tuning the prior work check
+
+This is the only check that was improved step by step on test results. That makes its numbers less
+trustworthy, so the steps are listed here.
+
+1. **First version.** It was right in 15 of 27 runs on ideas that were not fully done. The model often
+   called a paper a full match although something was missing.
+2. **Changed comparison.** The model now has to list what a paper lacks, and code decides from that list.
+   Result: 18 of 27. The search numbers did not change, because only the comparison was repeated on the
+   papers already found.
+3. **A better number that was not used.** Accepting 2 of 4 points as "partly done" gave 21 of 27. That
+   rule was found by looking at the results, and it contradicts the definition of the labels. So it was
+   dropped, and the lower number is reported.
+4. **Search variants without success.** Any word instead of all words, more general queries, and search by
+   meaning did not find the missing paper.
+5. **Finding the cause of the remaining errors.** In 8 of 17 wrong runs, the search had found the right
+   paper, but the model did not pick it for the comparison.
+6. **A practice set, so that the test ideas are not used up further.** A model wrote 48 ideas from papers
+   that appear in no test case. One half was for choosing a setting, the other for confirming it. The
+   condition for a change was fixed before each confirmation.
+7. **A better model did not help.** On the old ideas, Claude Haiku picked the right paper in 32 of 37 runs
+   instead of 27. On the practice ideas it was a tie, 80 to 80 of 90. Without the practice set, this would
+   have looked like an improvement.
+8. **Longer abstracts helped.** The app had shown the model only the first 700 characters, which cut off
+   98 % of the abstracts. With 1,500 characters and a longer list, the right
+   paper was picked in 86 of 90 cases instead of 80.
+
+| Whole check on the 18 old ideas, same search results | Before step 8 | After |
+|---|---|---|
+| "Already done" recognised | 22 of 27 | 24 of 27 |
+| Verdict right on the other ideas | 18 of 27 | 18 of 27 |
+
+The picking step clearly got better. The effect on the verdicts is small and could still be chance. The
+main weakness remains: ideas that were done only partly or not at all.
+
+**The problem with these numbers.** The 18 ideas had already been used for the earlier project, and the
+comparison was changed after its errors on them were known. They now only show whether something got worse.
+The final number will come from 10 new ideas. Claude drafted them, Chris corrects them, and the app is not
+run on them before that.
+
+## What is not proven yet
+
+- How well the prior work check does on new ideas.
+- Whether researchers find the app useful. Two or three testers will use it in January.
+- Whether the AUC limit of 0.60 is a good one.
+- That the filter finds every way to hide instructions in a paper. It cannot know them all.
