@@ -5,7 +5,7 @@ import { IdeaForm } from '@/components/IdeaForm'
 import { PreviewTag } from '@/components/PreviewTag'
 import { CheckError, pickCheck } from '@/lib/api'
 import { app } from '@/lib/app'
-import { CHECKS, type PageName, type PageProps } from '@/lib/pages'
+import { CHECKS, INFO, type PageName, type PageProps } from '@/lib/pages'
 
 const EXAMPLES: Record<PageName, { text: string; action: string }> = {
   novelty: {
@@ -37,7 +37,7 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
     try {
       const { check, word } = await pickCheck(idea)
       // The visitor may have opened another page in the meantime. Do not pull them away.
-      if (window.location.hash.length > 2) return
+      if ([...CHECKS, ...INFO].some((p) => window.location.hash === `#/${p.page}`)) return
       if (check === 'label') go('label', { word })
       else go(check, check === 'split' ? undefined : { idea })
     } catch (e) {

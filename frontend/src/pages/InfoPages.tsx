@@ -129,8 +129,9 @@ function Privacy({ operator }: { operator: Loaded }) {
             please don’t paste your texts into the chat. We don’t store any of this.
           </li>
           <li>
-            <strong>Prior work:</strong> a language model turns your idea into search queries, which go
-            to arXiv and OpenAlex. We don’t store them, but these services may. We do keep passages of
+            <strong>Prior work:</strong> a language model turns your idea into search queries, which you
+            can edit. They go to arXiv and OpenAlex, and back to the language model if it has to search
+            again. We don’t store them, but arXiv and OpenAlex may. We do keep passages of
             the papers we read, without any link to you or your idea.
           </li>
           <li>
