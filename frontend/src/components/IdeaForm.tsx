@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { LockKeyhole } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { TextArea } from '@/components/TextArea'
@@ -37,20 +38,24 @@ export function IdeaForm({ label, button, value, busy, searches, onChange, onSen
         placeholder="For example: Can an attacker tell from the loss which texts a model was fine-tuned on?"
         onChange={(event) => onChange(event.target.value)}
       />
-      <div className="mt-3 flex flex-wrap items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
         <Button type="submit" disabled={busy || !value.trim()} className="h-11 px-5 text-base">
           {button}
         </Button>
         {children}
+        {/* Beside a single button if there is room for it, otherwise below. */}
+        <p
+          id={`${id}-note`}
+          className={cn('flex max-w-prose flex-1 gap-2 text-sm', children ? 'basis-full' : 'basis-72')}
+        >
+          <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            Your idea goes to a language model, at providers that promise not to keep it.
+            {searches && ' Search queries made from it go to arXiv and OpenAlex.'} We do not store any
+            of it.
+          </span>
+        </p>
       </div>
-      <p id={`${id}-note`} className="mt-4 flex max-w-prose gap-2 text-sm">
-        <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <span>
-          Your idea goes to a language model, at providers that promise not to keep it.
-          {searches && ' Search queries made from it go to arXiv and OpenAlex.'} We do not store any of
-          it.
-        </span>
-      </p>
     </form>
   )
 }

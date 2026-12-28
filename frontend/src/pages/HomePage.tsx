@@ -2,37 +2,29 @@ import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { ErrorNote } from '@/components/ErrorNote'
 import { IdeaForm } from '@/components/IdeaForm'
+import { PreviewTag } from '@/components/PreviewTag'
 import { CheckError, pickCheck } from '@/lib/api'
 import { app } from '@/lib/app'
-import type { PageName, PageProps } from '@/lib/pages'
+import { CHECKS, type PageName, type PageProps } from '@/lib/pages'
 
-const EXAMPLES: { page: PageName; title: string; text: string; action: string; preview?: true }[] = [
-  {
-    page: 'novelty',
-    title: 'Has this been done?',
-    preview: true,
+const EXAMPLES: Record<PageName, { text: string; action: string }> = {
+  novelty: {
     text: 'A verdict with checked quotes from the closest papers, or an honest “not sure”.',
     action: 'See an example search',
   },
-  {
-    page: 'plan',
-    title: 'How would I test this?',
+  plan: {
     text: 'An experiment plan with baselines, automatic checks and the result that would prove you wrong.',
     action: 'See an example plan',
   },
-  {
-    page: 'split',
-    title: 'Is my test data fair?',
+  split: {
     text: 'Can text alone tell your members from your non-members? Then your attack score means little.',
     action: 'Check a published split',
   },
-  {
-    page: 'label',
-    title: 'Is this label right?',
+  label: {
     text: 'What a GPT-2 feature is said to fire on, and the text it really fired on.',
     action: 'See a wrong label',
   },
-]
+}
 
 export function HomePage({ go }: Pick<PageProps, 'go'>) {
   const [idea, setIdea] = useState('')
@@ -71,7 +63,7 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
       />
       {error && (
         <div className="mt-4">
-          <ErrorNote>{`${error} You can also open a check from the menu above.`}</ErrorNote>
+          <ErrorNote>{`${error} You can also open a check from the menu at the top right.`}</ErrorNote>
         </div>
       )}
       <p role="status" className="mt-3 text-sm">
@@ -79,7 +71,7 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
       </p>
       <h2 className="mt-10 mb-4 font-semibold">Or try an example</h2>
       <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
-        {EXAMPLES.map(({ page, title, text, action, preview }) => (
+        {CHECKS.map(({ page, title, preview }) => (
           <li key={page}>
             <button
               type="button"
@@ -88,15 +80,11 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
             >
               <span className="font-heading text-xl leading-tight">
                 {title}
-                {preview && (
-                  <span className="ml-2 rounded bg-muted px-1.5 py-0.5 align-middle font-sans text-xs font-semibold">
-                    Preview
-                  </span>
-                )}
+                {preview && <PreviewTag />}
               </span>
-              <span className="mt-2 mb-4 text-sm text-muted-foreground">{text}</span>
+              <span className="mt-2 mb-4 text-sm text-muted-foreground">{EXAMPLES[page].text}</span>
               <span className="mt-auto flex items-center gap-1.5 text-sm font-semibold text-primary">
-                {action} <ArrowRight className="size-4" aria-hidden />
+                {EXAMPLES[page].action} <ArrowRight className="size-4" aria-hidden />
               </span>
             </button>
           </li>

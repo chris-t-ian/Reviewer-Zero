@@ -16,3 +16,10 @@
   0.60 is a proposal, not a measured value.
 - **Benchmark texts:** no licence in the source repository, so only the Gutenberg excerpts are bundled.
 - **Git:** small commits directly on `master`.
+
+## Changes after the freeze
+
+- **28 December 2026, Chris:** the checks move from the top of the page into a menu at the top right.
+  New pages: About, privacy notice, terms of use, legal notice (drafts with marked gaps). The operator's
+  name, address and email go into `config/app.yaml`.
+- **28 December 2026, Chris:** the privacy note stands beside the button on the start page.

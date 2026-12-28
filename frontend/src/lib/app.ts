@@ -3,6 +3,7 @@ interface AppInfo {
   name: string
   subtitle: string
   headline: string
+  legal: { name: string | null; address: string | null; email: string | null }
   feedback: { max_comment_chars: number }
   plan: { max_idea_chars: number; max_change_chars: number }
   novelty: { max_idea_chars: number }
