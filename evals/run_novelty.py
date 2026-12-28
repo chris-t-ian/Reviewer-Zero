@@ -1,6 +1,7 @@
 """Runs the novelty check on the old planner's ideas and scores it like the old evaluation.
 
 Usage: uv run --env-file .env python evals/run_novelty.py out.json [runs] [workers] [id ...]
+The word "new" instead of ids runs the cases of evals/new_ideas.yaml that Chris has checked.
 Runs already in out.json are kept, so an interrupted evaluation can go on.
 """
 
@@ -23,6 +24,7 @@ from reviewer_zero.core.llm import LLMClient, RunBudget
 from reviewer_zero.core.store import Store
 
 IDEAS = ROOT / "reference/planner/benchmarks/novelty"
+NEW = ROOT / "evals/new_ideas.yaml"
 OLD = {"already_done": "done", "partially_done": "partial", "no_prior_work_found": "nothing"}
 # Expected paper outside the old planner's library (header of test.yaml).
 OUTSIDE = {f"test-{n:02d}" for n in (3, 4, 5, 9, 10, 12, 16)}
@@ -43,7 +45,7 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
         accepted = {OLD[v] for v in item["acceptable_verdicts"]}
         expected = OLD[item["expected_verdict"]]
         for r in runs:
-            if id_.startswith("test"):
+            if id_.startswith(("test", "new")):
                 group = "done" if expected == "done" else "other"
                 add(f"verdict accepted, expected {group}", r["verdict"] in accepted)
                 add(f"verdict exactly as expected, {group}", r["verdict"] == expected)
@@ -51,9 +53,10 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
                     # The old evaluation also asked for a verified quote of an expected paper.
                     cited = r["verdict"] in accepted and r["quoted"]
                     add(f"verdict accepted and expected paper quoted, expected {group}", cited)
-                    where = "outside" if id_ in OUTSIDE else "inside"
+                    where = "outside the old library" if id_ in OUTSIDE else "inside it"
+                    where = "new cases" if id_.startswith("new") else where
                     seen = 0 < r["rank"] <= MAX_LISTED  # the model that picks sees no more
-                    add(f"expected paper found, {where} the old library", seen)
+                    add(f"expected paper found, {where}", seen)
                     add(f"expected paper compared, {where}", r["picked"])
                     add(f"expected paper quoted, {where}", r["quoted"])
         lines.append(
@@ -77,13 +80,24 @@ def version() -> str:
     return sha256(b"".join(parts)).hexdigest()[:10]
 
 
+def new_cases() -> dict[str, dict]:
+    """Drafts are left out: a result on a case must not influence its label."""
+    return {i["id"]: i for i in yaml.safe_load(NEW.read_text("utf-8")) if i["checked"] is True}
+
+
 def main() -> None:
     out = Path(sys.argv[1])
     n_runs = int(sys.argv[2]) if len(sys.argv) > 2 else 3
     workers = int(sys.argv[3]) if len(sys.argv) > 3 else 6
     files = [yaml.safe_load((IDEAS / f"{f}.yaml").read_text()) for f in ("dev", "test")]
-    items = {i["id"]: i for f in files for i in f}
+    new = new_cases()
+    items = {i["id"]: i for f in files for i in f} | new
     chosen = sys.argv[4:] or [i for i in items if i.startswith("test")]
+    if chosen == ["new"]:
+        chosen = list(new)
+    if not chosen or (unknown := set(chosen) - set(items)):
+        which = ", ".join(sorted(unknown)) if chosen else "all new cases"
+        sys.exit(f"Unknown, or not checked by Chris yet: {which}")
     rows = json.loads(out.read_text()) if out.exists() else []
     have = {(r["id"], r["run"]) for r in rows}
     config = get_config()

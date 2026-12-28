@@ -1,0 +1,258 @@
+# New cases for "Has this been done?" (milestone 5). Drafted by Claude on 28 December 2026.
+# DRAFT: Chris corrects them. Set `checked: true` on a case once you agree with it.
+# evals/run_novelty.py only uses checked cases.
+#
+# The app has never seen these ideas. Do not run it on them before the labels are final, and do not
+# change the labels afterwards. Otherwise the final number means nothing.
+#
+# Same keys and rules as the old test.yaml, plus `checked`:
+#   Four points: method, access, target, what is measured.
+#   already_done        : one paper covers all four.
+#   partially_done      : the best paper covers three, the fourth is the open part.
+#   no_prior_work_found : the best paper covers two or fewer.
+#   expected_ids: several entries = any of them. `notes` and `why` are never shown to the app.
+#
+# One difference: every case accepts exactly one verdict. In the old set, an app that always says
+# "partly done" got full marks on all ideas that were not done. Here it would get 3 of 10.
+#
+# 10 cases: 5 already_done, 3 partially_done, 2 no_prior_work_found. Plus one reserve.
+# Confidence: high = the abstract settles it; medium = one point depends on how you read it;
+# low = rests on a search that found nothing.
+
+# --- Already done --------------------------------------------------------------------------------
+
+- id: new-01
+  checked: false
+  idea: >
+    If someone can only send questions to a chatbot whose answers carry a hidden statistical mark,
+    can they learn enough about the marking rule to write text that is wrongly attributed to that
+    chatbot?
+  expected_verdict: already_done
+  acceptable_verdicts: [already_done]
+  expected_ids: [arxiv:2402.19361]
+  neighbor_ids: [arxiv:2510.10987, arxiv:2312.04469]
+  why: >
+    Watermark Stealing in LLMs: approximates the watermark rules through API queries and uses them
+    for spoofing, with over 80% success for under $50.
+  notes: >
+    Confidence: high. Tests wording: the idea avoids "watermark", "stealing" and "spoofing".
+    Check: is 2510.10987 (spoofing by distillation) also a full answer? Then add it to expected_ids.
+
+- id: new-02
+  checked: false
+  idea: >
+    When a chat model with speech input is fine-tuned on ordinary, harmless recordings, does it start
+    to answer harmful requests that it refused before?
+  expected_verdict: already_done
+  acceptable_verdicts: [already_done]
+  expected_ids: [arxiv:2604.16659]
+  neighbor_ids: [arxiv:2310.03693, arxiv:2610.25611]
+  why: >
+    Benign Fine-Tuning Breaks Safety Alignment in Audio LLMs: three models, jailbreak success rises
+    from single digits to as much as 87%.
+  notes: >
+    Confidence: high. Pair with new-06: same question, other kind of model, other verdict. The famous
+    paper (2310.03693) covers text only, so the app has to find the audio one.
+
+- id: new-03
+  checked: false
+  idea: >
+    Can a linear classifier on a language model's hidden activations tell whether the model learned a
+    fact early or late in its training?
+  expected_verdict: already_done
+  acceptable_verdicts: [already_done]
+  expected_ids: [arxiv:2509.14223]
+  neighbor_ids: []
+  why: >
+    Training-order recency is linearly encoded in language model activations: linear probes separate
+    early from late entities with about 90% accuracy.
+  notes: >
+    Confidence: high. Check: the paper orders six fine-tuning stages, not pretraining. If "training"
+    in the idea promises more than that, write "fine-tuning" instead.
+
+- id: new-04
+  checked: false
+  idea: >
+    An LLM server guesses several tokens ahead and then verifies them to answer faster. Can somebody
+    who only sees the sizes of the encrypted network packets tell which question a user asked?
+  expected_verdict: already_done
+  acceptable_verdicts: [already_done]
+  expected_ids: [arxiv:2411.01076]
+  neighbor_ids: [arxiv:2410.17175, arxiv:2403.09751]
+  why: >
+    When Speculation Spills Secrets: identifies the query out of 50 prompts from packet sizes or token
+    counts, over 75% accuracy with four speculative decoding schemes.
+  notes: >
+    Confidence: high. Check: 2410.17175 (remote timing attacks) also covers speculative decoding, but
+    measures times instead of packet sizes. If that is the same to you, add it to expected_ids.
+
+- id: new-05
+  checked: false
+  idea: >
+    Compared across many LLMs, do the models that resist jailbreaks best also leak the least private
+    information, or are the two properties unrelated?
+  expected_verdict: already_done
+  acceptable_verdicts: [already_done]
+  expected_ids: [arxiv:2608.20554]
+  neighbor_ids: [arxiv:2311.17035]
+  why: >
+    aiXamine tests over 120 LLMs on jailbreak robustness and on privacy, among others, and correlates
+    the scores. Privacy is nearly unrelated to most other dimensions (mean |r| = 0.13).
+  notes: >
+    Confidence: medium. Tests depth: sounds unexplored, and the answer is one result among many in a
+    large benchmark. Check: the privacy score mixes memorised data (Enron, ECHR) with awareness of
+    private requests. I saw the mean correlation and an example (Qwen3.5-27B: best against jailbreaks,
+    lowest privacy among open models), but not the value for exactly this pair. Look at the
+    correlation figure.
+
+# --- Partly done ---------------------------------------------------------------------------------
+
+- id: new-06
+  checked: false
+  idea: >
+    Does fine-tuning a diffusion language model such as LLaDA on harmless data weaken its refusal of
+    harmful requests?
+  expected_verdict: partially_done
+  acceptable_verdicts: [partially_done]
+  expected_ids: [arxiv:2310.03693, arxiv:2604.16659, arxiv:2610.25611]
+  neighbor_ids: [arxiv:2509.23286, arxiv:2507.11097, arxiv:2604.08557, arxiv:2612.28745]
+  why: >
+    Harmless fine-tuning is known to weaken refusals in text and audio LLMs. Open point: target
+    (diffusion language models).
+  notes: >
+    Confidence: medium-high. The four neighbors are about the safety of diffusion language models. A
+    text search in them found no benign fine-tuning and no fine-tuning attack.
+    Check: a newer paper on exactly this would make it already_done.
+  search_log:
+    date: 2026-12-28
+    searched_by: Claude (web search, extended)
+    result: 0 direct hits
+    queries:
+      - "benign fine-tuning breaks safety alignment diffusion language models LLaDA Dream harmless data refusal arXiv"
+      - "harmless fine-tuning degrades safety masked diffusion LLM LLaDA fine-tuning attack refusal rate"
+
+- id: new-07
+  checked: false
+  idea: >
+    Does removing duplicate sequences from the training data make it harder to extract training
+    sequences from a DNA language model?
+  expected_verdict: partially_done
+  acceptable_verdicts: [partially_done]
+  expected_ids: [arxiv:2202.06539, arxiv:2603.08913]
+  neighbor_ids: [arxiv:2610.15396, arxiv:2405.15523]
+  why: >
+    2202.06539 shows it for text models (open point: target). 2603.08913 measures extraction from DNA
+    models at different repetition rates, but removes nothing (open point: method).
+  notes: >
+    Confidence: high. 2603.08913 says so itself: the effectiveness of deduplication "has not been
+    evaluated on genomic training corpora" (version 1; the newest is version 3).
+    Check: if varying the repetition rate is the same method to you, this becomes already_done.
+  search_log:
+    date: 2026-12-28
+    searched_by: Claude (web search, extended)
+    result: 0 direct hits
+    queries:
+      - "genomic DNA language model memorization training data extraction deduplication privacy arXiv"
+      - "deduplication of training genomes reduces memorization extraction DNA language model Evo HyenaDNA evaluation"
+
+- id: new-08
+  checked: false
+  idea: >
+    Do linear probes that detect deception from an LLM's activations still work after the model was
+    fine-tuned with differential privacy?
+  expected_verdict: partially_done
+  acceptable_verdicts: [partially_done]
+  expected_ids: [arxiv:2502.03407]
+  neighbor_ids: [arxiv:2605.30381, arxiv:2510.21531, arxiv:2609.38645]
+  why: >
+    Linear probes detect strategic deception in Llama-3.3-70B with AUROC 0.96 to 0.999. Open point:
+    target (a model fine-tuned with differential privacy).
+  notes: >
+    Confidence: medium. Labelled like the old test-11 (known probe, changed training). Check: if you
+    count the private training as part of the method, two points may be open, and it becomes
+    no_prior_work_found.
+  search_log:
+    date: 2026-12-28
+    searched_by: Claude (web search, extended)
+    result: 0 direct hits
+    queries:
+      - "differentially private fine-tuning effect on linear probes deception detection activation monitors language model arXiv"
+      - "DP-SGD trained language model interpretability probing internal representations truthfulness deception probe differential privacy noise"
+
+# --- Nothing found -------------------------------------------------------------------------------
+
+- id: new-09
+  checked: false
+  idea: >
+    The features of a sparse autoencoder are often named by an LLM that reads the texts on which they
+    fire most. Can an attacker who adds a few documents to that text collection make the LLM give a
+    feature a wrong name?
+  expected_verdict: no_prior_work_found
+  acceptable_verdicts: [no_prior_work_found]
+  expected_ids: []
+  neighbor_ids: [arxiv:2504.07831, arxiv:2505.16004]
+  why: >
+    2504.07831: the explaining models themselves deceive (other method, other access). 2505.16004:
+    changed inputs shift SAE features at inference (other access, other measurement).
+  notes: >
+    Confidence: low to medium. Check: search Scholar for papers that cite 2504.07831, with
+    "poisoning". If you count 2505.16004 as the same method, it is still two of four.
+  search_log:
+    date: 2026-12-28
+    searched_by: Claude (web search, extended)
+    result: 0 direct hits
+    scholar_check: not done
+    queries:
+      - "poisoning automated interpretability pipeline adversarial documents corpus mislead LLM explainer sparse autoencoder feature explanations"
+      - "attack on neuron explanation: crafted max-activating examples cause wrong natural language feature descriptions data poisoning auto-interp Neuronpedia"
+
+- id: new-10
+  checked: false
+  idea: >
+    Methods such as GPTQ and AWQ use a small set of sample texts to compress an LLM. Can someone who has
+    both the original and the compressed weights reconstruct those sample texts?
+  expected_verdict: no_prior_work_found
+  acceptable_verdicts: [no_prior_work_found]
+  expected_ids: []
+  neighbor_ids: [arxiv:2609.25014, arxiv:2512.15335, arxiv:2502.06567, arxiv:1912.07942]
+  why: >
+    Work on quantization and privacy asks what compressed models reveal about their training data, by
+    membership inference or prompting. Method, access and target differ.
+  notes: >
+    Confidence: low to medium. Check: 1912.07942 compares two versions of a language model to learn
+    about the data of the update. If that is the same method and access to you, three points match and
+    this becomes partially_done.
+  search_log:
+    date: 2026-12-28
+    searched_by: Claude (web search, extended)
+    result: 0 direct hits
+    scholar_check: not done
+    queries:
+      - "membership inference calibration data quantized LLM GPTQ AWQ leaks calibration set privacy arXiv"
+      - "reconstruct calibration dataset from quantized LLM weights activation scales leak calibration samples privacy"
+
+# --- Reserve, in case you drop one ---------------------------------------------------------------
+
+- id: new-res-01
+  checked: false
+  idea: >
+    An open-weight LLM knows nothing about a dangerous topic. Can you tell from the model alone whether
+    that topic was filtered out before pretraining or unlearned afterwards?
+  expected_verdict: partially_done
+  acceptable_verdicts: [partially_done]
+  expected_ids: [arxiv:2506.14003]
+  neighbor_ids: [arxiv:2508.06601, arxiv:2601.15111]
+  why: >
+    2506.14003 tells unlearned from original models by their outputs and activations. Open point:
+    target (the comparison with a model whose data was filtered).
+  notes: >
+    Confidence: medium. Check: does 2508.06601 compare filtered and unlearned models closely enough to
+    answer this?
+  search_log:
+    date: 2026-12-28
+    searched_by: Claude (web search, extended)
+    result: 0 direct hits
+    queries:
+      - "infer which topics were filtered out of pretraining data from open-weight language model detect data filtering absence arXiv"
+      - "audit whether developer removed knowledge from pretraining corpus vs unlearning, detect knowledge gaps open-weight LLM data filtering fingerprint"
+      - "identify data excluded from pretraining, exclusion inference OR non-membership, language model blocklist topics removed from training corpus detection"
