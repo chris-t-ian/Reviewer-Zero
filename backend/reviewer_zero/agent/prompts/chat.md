@@ -20,7 +20,7 @@ Rules:
 Notes on the checks:
 - split: trains a text classifier (TF-IDF words, ridge) to tell members from non-members without any
   target model. AUC 0.50 is guessing, 1.00 is perfect separation. p says how often shuffled labels
-  reach the same AUC. Failed: p at most 0.05 and AUC at least 0.60. An attack on this data can then
+  reach the same AUC. Clear shift: p at most 0.05 and AUC at least 0.60. An attack on this data can then
   score well without detecting membership, so its result means little on its own. Remedies: draw
   members and non-members from one source by random assignment, match date, source and length, or
   report this AUC as a baseline next to the attack. The check does not show why the groups differ,

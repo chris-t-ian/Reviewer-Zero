@@ -78,7 +78,11 @@ def route(llm: LLMClient, budget: RunBudget, text: str) -> Route:
     return llm.structured("main", Route, _prompt("route"), user, budget, max_tokens=150)
 
 
-_VERDICT = {"ok": "passed", "warning": "passed with a small, significant shift", "fail": "failed"}
+_VERDICT = {
+    "ok": "passed",
+    "warning": "passed with a small, significant shift",
+    "fail": "clear shift found",
+}
 
 
 def describe(facts: Facts, labels: dict[int, dict]) -> str:

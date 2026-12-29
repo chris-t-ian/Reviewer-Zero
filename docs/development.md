@@ -70,7 +70,7 @@ Few settings were tuned. Most were taken over, defined in advance or chosen by j
 | Split classifier | TF-IDF, ridge, 5 folds | **Taken over** unchanged from the earlier project |
 | Comparison with shuffled labels | 200 shuffles | **Taken over.** The first method, a bootstrap interval, was too sure of itself |
 | Significance level | p ≤ 0.05 | **Convention,** confirmed by the 400 random splits |
-| "Small shift" or "fail" | AUC 0.60 | **Judgement, not measured.** Of the 24 false alarms, 6 were above it, all with 300 texts per group or fewer |
+| "Small shift" or "clear shift" | AUC 0.60 | **Judgement, not measured.** Of the 24 false alarms, 6 were above it, all with 300 texts per group or fewer |
 | Smallest group | 100 texts, warning below 300 | **Judgement** |
 | Language models | DeepSeek V4 Flash, Claude Haiku 5.5 | **Requirement:** providers that keep no data. The earlier Gemini models did not meet it. Chris chose Haiku |
 | Model providers | Two per model | **Measured:** one was dropped because it was slow and cut answers off |

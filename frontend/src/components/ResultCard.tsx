@@ -19,7 +19,7 @@ const LOOK: Record<Status, { icon: typeof CircleX; tone: string }> = {
   unsure: { icon: CircleHelp, tone: 'bg-muted text-muted-foreground' },
 }
 const BADGE: Record<Exclude<ResultCardData['check'], 'plan'>, Record<Status, string>> = {
-  split: { ok: 'Passed', warning: 'Small shift', fail: 'Failed', unsure: 'Not sure' },
+  split: { ok: 'Passed', warning: 'Small shift', fail: 'Clear shift', unsure: 'Not sure' },
   novelty: { ok: 'Nothing found', warning: 'Partly done', fail: 'Already done', unsure: 'Not sure' },
   label: { ok: 'Holds', warning: 'Only when strong', fail: 'Wrong', unsure: 'Unclear' },
 }

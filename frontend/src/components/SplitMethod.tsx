@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     title: 'Fixed rules give the verdict',
-    text: `If p is above ${alpha}, we report no clear shift. Otherwise the split fails at an AUC of ${limit} or more, and below that we report a small shift. The limit of ${limit} is our own choice, not a standard.`,
+    text: `If p is above ${alpha}, we report no clear shift. Otherwise we report a clear shift at an AUC of ${limit} or more, and a small shift below that. The limit of ${limit} is our own choice, not a standard.`,
   },
 ]
 
