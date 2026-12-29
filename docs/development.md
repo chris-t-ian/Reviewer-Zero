@@ -46,7 +46,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 | Automated tests (469) | The code does what it should, including errors, limits and privacy | Run by hand before code is committed, with stand-ins for the models and search services |
 | Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
 | Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
-| Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 ideas for prior work (3 runs each), 20 requests for routing |
+| Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 old and 10 new ideas for prior work (3 runs each), 20 requests for routing |
 | Independent review | Mistakes that the author does not see | A separate agent per milestone |
 | Live test | The hosted app works | The main functions in a real browser after a deployment |
 
@@ -132,7 +132,7 @@ committed before the first run, and nothing was tuned on them. Each idea ran 3 t
 | Nothing found | 6 of 6 runs |
 | **All** | **23 of 30 runs** |
 
-The check never called an idea "already done" by mistake. It missed prior work in 5 runs, and 2 runs ended
+The check never called an idea "already done" by mistake in the runs that finished. It missed prior work in 5 runs, and 2 runs ended
 with an error. The likely cause of these errors was found and fixed afterwards. The numbers were left as
 they are.
 

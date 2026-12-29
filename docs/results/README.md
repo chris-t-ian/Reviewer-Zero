@@ -38,18 +38,21 @@ labels were committed before the first run (`0538c44`), and nothing was tuned on
 
 - **The 7 misses:** 3 times "nothing found" for an idea that was done, 2 times "nothing found" for one that
   was partly done, and 2 runs that ended with an error.
-- **No false "already done":** in none of the 15 runs on the other ideas.
-- **Expected paper:** in the list for the picking model in 21 of 24 runs, picked and quoted in 18 of 24.
+- **No false "already done":** in none of the 14 finished runs on the other ideas.
+- **Expected paper:** in the list for the picking model in 21 of 24 runs, picked and quoted in 18 of 24. The 2 failed
+  runs count as misses here.
+- **Stricter count:** for "partly done", 5 of 9 if the app also has to quote an expected paper. For "already
+  done" it stays 11 of 15.
 - **Hardest idea:** new-05 (are jailbreak resistance and privacy leaks related across models?), 0 of 3.
-  Once the right paper was not picked, once the comparison said that a part was missing, once an error.
+  Once the right paper was not picked, once the comparison found that method and measurement differ, once an error.
 - **The errors:** the comparing model gave no valid answer three times in a row. A repetition on the same
   papers failed in 1 of 44 comparisons. There, the answer was complete but had one surplus field, and the
   model repeated it. The app now drops surplus fields from complete answers. After
   that, 0 of 44 failed, although the mistake came up once more. The answers of the two failed
   runs were not kept, so the same cause is likely but not certain. The numbers above are from before this fix.
-- **Limits:** 10 ideas are few, and the 3 runs of one idea are not independent. Ideas drafted by a language
+- **Limits:** for the two "nothing found" ideas, nobody can be sure that no such paper exists. 10 ideas are few, and the 3 runs of one idea are not independent. Ideas drafted by a language
   model may be easier or harder than real ones.
-- Cost: $0.18 for all 30 runs.
+- Cost: $0.18 for the 28 runs that finished. The cost of the 2 failed runs was not recorded.
 
 ## Prior work: old ideas (milestone 4)
 
