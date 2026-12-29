@@ -119,10 +119,9 @@ export function NoveltyPage({ task, go }: PageProps) {
         quotes from them. This takes about a minute.
       </PageHeader>
       <p className="-mt-2 mb-8 max-w-prose rounded-lg bg-muted p-4 text-sm">
-        <strong>Preview.</strong> This check still makes mistakes. We tested it on 18 ideas, three times
-        each, and improved it with the same ideas. For the 9 ideas that had been done, it said so in 24
-        of 27 runs. For the other 9, its verdict was acceptable in 18 of 27 runs. Read the quotes, and
-        search yourself before you rely on it.
+        <strong>Preview.</strong> This check still makes mistakes. We tested it on 10 new ideas, three
+        times each. Its verdict was right in 23 of 30 runs. In 3 of 15 runs, it missed that an idea had
+        already been done. Read the quotes, and search yourself before you rely on it.
       </p>
       <div className="space-y-8">
         <IdeaForm

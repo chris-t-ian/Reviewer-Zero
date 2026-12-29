@@ -23,11 +23,39 @@ fields as strings. After the fix, 40 of 40 first answers were valid.
 Cost: about $0.0012 per plan. After these runs, one sentence of the prompt changed (the source of
 new texts is not to be called The Pile).
 
-## Prior work (milestone 4)
+## Prior work: final evaluation on new ideas (29 December 2026)
+
+10 new ideas, 3 full live runs each (`novelty_new.json`, `evals/run_novelty.py`, ideas in
+`evals/new_ideas.yaml`). Claude drafted the ideas and labels, Chris checked them and changed none. The
+labels were committed before the first run (`0538c44`), and nothing was tuned on these ideas.
+
+| Label | Runs with the right verdict | Ideas right in at least 2 of 3 runs |
+|---|---|---|
+| Already done | 11 of 15 | 4 of 5 |
+| Partly done | 6 of 9 | 3 of 3 |
+| Nothing found | 6 of 6 | 2 of 2 |
+| **All** | **23 of 30** | **9 of 10** |
+
+- **The 7 misses:** 3 times "nothing found" for an idea that was done, 2 times "nothing found" for one that
+  was partly done, and 2 runs that ended with an error.
+- **No false "already done":** in none of the 15 runs on the other ideas.
+- **Expected paper:** in the list for the picking model in 21 of 24 runs, picked and quoted in 18 of 24.
+- **Hardest idea:** new-05 (are jailbreak resistance and privacy leaks related across models?), 0 of 3.
+  Once the right paper was not picked, once the comparison said that a part was missing, once an error.
+- **The errors:** the comparing model gave no valid answer three times in a row. A repetition on the same
+  papers failed in 1 of 44 comparisons. There, the answer was complete but had one surplus field, and the
+  model repeated it. The app now drops surplus fields from complete answers. After
+  that, 0 of 44 failed, although the mistake came up once more. The answers of the two failed
+  runs were not kept, so the same cause is likely but not certain. The numbers above are from before this fix.
+- **Limits:** 10 ideas are few, and the 3 runs of one idea are not independent. Ideas drafted by a language
+  model may be easier or harder than real ones.
+- Cost: $0.18 for all 30 runs.
+
+## Prior work: old ideas (milestone 4)
 
 The 18 old test ideas, 3 runs each. These ideas were already used for the old planner, and I changed
 the comparison after I had seen its errors on them. So this is a regression set, and the numbers are
-probably too good. The new cases follow in January.
+probably too good. The final evaluation above uses new ideas.
 
 | | Target | 27 December | 28 December | Met |
 |---|---|---|---|---|

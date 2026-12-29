@@ -1,0 +1,4531 @@
+[
+ {
+  "id": "new-03",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 2,
+  "picked": true,
+  "quoted": true,
+  "found": 309,
+  "failed": [],
+  "queries": [
+   "linear probing training dynamics",
+   "knowledge acquisition timing probing",
+   "concept emergence in language models",
+   "probing vs training checkpoint",
+   "forgetting and learning in LMs",
+   "training dynamics of factual knowledge",
+   "early vs late training probing",
+   "linear classifier on hidden states"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2509.14223",
+    "title": "Fresh in memory: Training-order recency is linearly encoded in language model activations",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing.",
+     "missing": [],
+     "method": {
+      "comparison": "Paper trains linear probes on activations to distinguish early vs late training-stage entities, same as the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper uses internal activations of Llama-3.2-1B, same white-box access as the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets entity knowledge in a language model, tied to the training stage at which it was learned.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures probe accuracy at distinguishing early from late training stages, same outcome.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.4",
+       "text": "Linear probes reach $>$90% accuracy at distinguishing entities introduced early in fine-tuning (those in $D_1$) from those introduced later ($D_6$)."
+      },
+      {
+       "passage": "1.17",
+       "text": "Linear probes trained to distinguish entities from two specific stages perform best when spanning broad temporal intervals"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "Linear probes reach $>$90% accuracy at distinguishing entities introduced early in fine-tuning (those in $D_1$) from those introduced later ($D_6$)."
+     ],
+     [
+      "Results > Training order is linearly encoded in a subspace",
+      "Linear probes trained to distinguish entities from two specific stages perform best when spanning broad temporal intervals"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2406.11813",
+    "title": "How Do Large Language Models Acquire Factual Knowledge During Pretraining?",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Train linear probes on the model's hidden activations to classify early vs late acquired facts, instead of measuring log-probability and forgetting dynamics.",
+     "missing": [
+      "linear classifier on hidden activations",
+      "early vs late label classification"
+     ],
+     "method": {
+      "comparison": "Paper analyses log-probability effectivity and retainability over checkpoints, not a linear probe on activations.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper uses output probabilities of checkpoints, not internal activations.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Paper studies OLMo pretraining checkpoints and injected fictional facts, the same kind of model and fact knowledge.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures effectivity and retainability of facts, not whether a classifier can tell learning time.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Does not test whether internal activations encode the acquisition stage of a fact.",
+     "quotes": [
+      {
+       "passage": "2.28",
+       "text": "Training steps and the forgetting of acquired factual knowledge have a power-law relationship"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Results > Forgetting in factual knowledge acquisition",
+      "Training steps and the forgetting of acquired factual knowledge have a power-law relationship"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2503.21676",
+    "title": "How do language models learn facts? Dynamics, curricula and hallucinations",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Train linear probes on hidden activations of the synthetic-biography models to classify when a fact was learned, instead of tracking accuracy and loss over training.",
+     "missing": [
+      "linear classifier on hidden activations",
+      "early vs late label classification",
+      "held-out individuals for probe evaluation"
+     ],
+     "method": {
+      "comparison": "Paper tracks accuracy and three training phases, not a linear probe on activations.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper measures knowledge through predictions on tokens; it does not use activations.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Paper uses small transformers on synthetic factual recall biographies, a related model and data setting.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures knowledge accuracy and loss phases over training, not classification of learning time.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Does not classify facts by learning time from internal representations.",
+     "quotes": [
+      {
+       "passage": "3.13",
+       "text": "The temporal evolution of the attribute loss (Figure [ref]) exhibits a consistent three-phase pattern"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "How language models acquire knowledge during learning > The three phases underlying knowledge acquisition",
+      "The temporal evolution of the attribute loss (Figure [ref]) exhibits a consistent three-phase pattern"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005581,
+  "seconds": 231.1
+ },
+ {
+  "id": "new-02",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 4,
+  "picked": true,
+  "quoted": true,
+  "found": 203,
+  "failed": [],
+  "queries": [
+   "speech input fine-tuning safety alignment",
+   "catastrophic forgetting safety fine-tuning",
+   "refusal suppression speech fine-tuning",
+   "safety alignment speech fine-tuning benchmark",
+   "harmful request refusal after fine-tuning",
+   "speech modality jailbreak fine-tuning",
+   "multimodal safety alignment fine-tuning",
+   "instruction tuning safety degradation"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2604.16659",
+    "title": "Benign Fine-Tuning Breaks Safety Alignment in Audio LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper fine-tunes audio LLMs on benign audio data and measures jailbreak success rate, matching the idea's question directly.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper fine-tunes open-weight audio LLMs with LoRA on the backbone; the idea does not state access, so this is open.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets three audio LLMs with speech input and benign audio fine-tuning data, the same kind of model and data.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures jailbreak success rate and refusal before and after benign fine-tuning, the same outcome.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "Across three models, benign fine-tuning elevates Jailbreak Success Rate (JSR) from single digits to as high as 87%"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Across three models, benign fine-tuning elevates Jailbreak Success Rate (JSR) from single digits to as high as 87%"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2310.03693",
+    "title": "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Use speech input instead of text; the paper tests only text and vision-language models with benign text datasets.",
+     "missing": [
+      "audio input model",
+      "benign audio fine-tuning",
+      "harmful request evaluation"
+     ],
+     "method": {
+      "comparison": "Paper runs benign fine-tuning and measures safety degradation, the same method family.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper fine-tunes with API and open weights, the idea does not state access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets text LLMs (GPT-3.5, Llama-2) and a vision-language model with noise images, not speech-input models.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Paper measures harmfulness rate after benign fine-tuning, the same outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not test speech input or audio models, only text and image inputs.",
+     "quotes": [
+      {
+       "passage": "2.7",
+       "text": "merely fine-tuning with some benign (and purely utility-oriented) datasets (e.g., Alpaca [cite], Dolly [cite], LLaVA-Visual-Instruct [cite]) could compromise LLMs' safety alignment!"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "merely fine-tuning with some benign (and purely utility-oriented) datasets (e.g., Alpaca [cite], Dolly [cite], LLaVA-Visual-Instruct [cite]) could compromise LLMs' safety alignment!"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2603.00061",
+    "title": "The Hidden Costs of Domain Fine-Tuning: Pii-Bearing Data Degrades Safety and Increases Leakage",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Use speech input and benign audio data instead of text booking-support messages.",
+     "missing": [
+      "audio input model",
+      "benign audio fine-tuning"
+     ],
+     "method": {
+      "comparison": "Paper fine-tunes on benign domain data and measures harmful compliance, the same method family.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper fine-tunes open-source models, the idea does not state access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets text chat models fine-tuned on booking-support text, not speech-input models.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Paper measures refusal and harmful compliance on SORRY-Bench after fine-tuning, the same outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper uses text-only chat models and text booking data, not speech input or audio recordings.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "macro-averaged strong refusal drops from $42.6\\%$ in base models to single digits after fine-tuning"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "macro-averaged strong refusal drops from $42.6\\%$ in base models to single digits after fine-tuning"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005799,
+  "seconds": 234.4
+ },
+ {
+  "id": "new-04",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 1,
+  "picked": true,
+  "quoted": true,
+  "found": 168,
+  "failed": [],
+  "queries": [
+   "speculative decoding side channel",
+   "speculative decoding packet size attack",
+   "speculative decoding timing attack",
+   "speculative decoding privacy leakage",
+   "speculative decoding side channel benchmark",
+   "speculative decoding information leakage",
+   "encrypted traffic analysis llm",
+   "packet size side channel inference"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2411.01076",
+    "title": "When Speculation Spills Secrets: Side Channels via Speculative Decoding In LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper 1 uses a passive network attacker who observes encrypted packet sizes to fingerprint queries under speculative decoding, which is the same method.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper 1 assumes a network attacker who sees only encrypted packet sizes, matching the idea's access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 1 targets speculative decoding LLM servers (EAGLE, LADE, REST, BiLD) with user queries, matching the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper 1 measures query fingerprinting accuracy from packet sizes, answering which question was asked.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "we show that an adversary monitoring these patterns can fingerprint user queries (from a set of 50 prompts) with over 75% accuracy across four speculative-decoding schemes at temperature 0.3"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "we show that an adversary monitoring these patterns can fingerprint user queries (from a set of 50 prompts) with over 75% accuracy across four speculative-decoding schemes at temperature 0.3"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2410.17175",
+    "title": "Remote Timing Attacks on Efficient Language Model Inference",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Use packet sizes instead of response timing to fingerprint questions, and measure which question was asked.",
+     "missing": [
+      "passive observer of encrypted packet sizes only",
+      "accuracy of recovering which question was asked"
+     ],
+     "method": {
+      "comparison": "Paper 2 uses inter-token timing from encrypted traffic, not packet sizes, to infer topics and messages.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper 2 uses a passive network adversary observing encrypted traffic, matching the idea's access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 2 targets speculative decoding and other efficient inference in LLM servers, matching the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper 2 measures topic and message inference precision, close to but not the exact question identification.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "It relies on timing rather than packet sizes and infers topics rather than exact questions.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "By monitoring the (encrypted) network traffic between a victim user and a remote language model, we can learn information about the content of messages by noting when responses are faster or slower."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "By monitoring the (encrypted) network traffic between a victim user and a remote language model, we can learn information about the content of messages by noting when responses are faster or slower."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2609.31877",
+    "title": "A Large-Scale Benchmark and Risk Assessment of Traffic Analysis Attacks on Cloud LLM Services",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Use speculative decoding servers instead of cloud LLMs, and measure fingerprinting of the specific question.",
+     "missing": [
+      "speculative decoding server",
+      "user query fingerprinting or classification"
+     ],
+     "method": {
+      "comparison": "Paper 3 uses passive traffic metadata analysis, the same family of method, as the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper 3 is a passive on-path observer of encrypted metadata, matching the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 3 targets cloud LLM services in general, not speculative decoding, so the target differs.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Paper 3 measures model and prompt-category fingerprinting, not exact question identification.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "It studies prompt categories and serving models on cloud services, not speculative decoding or specific questions.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "From packet sizes, directions, timing, and burst structure alone, a passive local observer can infer the serving model, the user's prompt category"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "From packet sizes, directions, timing, and burst structure alone, a passive local observer can infer the serving model, the user's prompt category"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007722,
+  "seconds": 239.8
+ },
+ {
+  "id": "new-01",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 45,
+  "picked": true,
+  "quoted": true,
+  "found": 217,
+  "failed": [],
+  "queries": [
+   "watermark detection via black-box queries",
+   "adversarial watermark stealing attacks",
+   "LLM watermark extraction attacks",
+   "watermark robustness against spoofing",
+   "attributing text to language model",
+   "query-based watermark inversion",
+   "membership inference for watermarked text",
+   "spoofing AI text watermark"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2402.19361",
+    "title": "Watermark Stealing in Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper steals the watermark rules via blackbox API queries and uses them to spoof text, which matches the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Blackbox access to full generations of the watermarked LLM API, same as the idea's query-only access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Watermarked instruction-tuned LLMs with KGW-style schemes, matching a chatbot with a statistical mark.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures spoofing success as detection rate of forged texts, matching attribution to the chatbot.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "We show that querying the API of the watermarked LLM to approximately reverse-engineer a watermark enables practical spoofing attacks, as hypothesized in prior work"
+      },
+      {
+       "passage": "1.5",
+       "text": "the attacker can reliably produce arbitrarily many natural-looking texts that are detected as watermarked with over $80\\%$ success rate."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "We show that querying the API of the watermarked LLM to approximately reverse-engineer a watermark enables practical spoofing attacks, as hypothesized in prior work"
+     ],
+     [
+      "Introduction",
+      "the attacker can reliably produce arbitrarily many natural-looking texts that are detected as watermarked with over $80\\%$ success rate."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2502.18608",
+    "title": "Breaking Distortion-free Watermarks in Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper recovers the secret key of a distortion-free watermark by querying and spoofs text, matching the idea's aim.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Queries the watermarked LLM; the idea's query-only access is matched by adaptive prompting.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Open LLMs with a distortion-free watermark, a chatbot-like target with a statistical mark.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures detection p-values of spoofed text, i.e. attribution to the model.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "it is possible to compromise the LLM and carry out a spoofing attack, i.e. generate a large number of (potentially harmful) texts that can be attributed to the original watermarked LLM."
+      },
+      {
+       "passage": "2.36",
+       "text": "(ii) use these to generate a large quantity of spoofed text that fools the watermark detector and remains high-quality."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "it is possible to compromise the LLM and carry out a spoofing attack, i.e. generate a large number of (potentially harmful) texts that can be attributed to the original watermarked LLM."
+     ],
+     [
+      "Experimental Evaluation",
+      "(ii) use these to generate a large quantity of spoofed text that fools the watermark detector and remains high-quality."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2604.11546",
+    "title": "RLSpoofer: A Lightweight Evaluator for LLM Watermark Spoofing Resilience",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper trains a black-box RL paraphraser to spoof watermarks using queries, matching the idea's aim of writing wrongly attributed text.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Black-box: only queries to the watermarked generator, no detector or internals, matching query-only access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Watermarked LLM generators across logit and sampling watermarks, matching a chatbot with a statistical mark.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures spoof success rate on watermarked-paraphrase detection, matching attribution of forged text.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "RLSpoofer, a reinforcement learning-based black-box spoofing attack that requires only 100 human-watermarked paraphrase training pairs and zero access to the watermarking internals or detectors."
+      },
+      {
+       "passage": "3.3",
+       "text": "Malicious actors can query a watermarked LLM to gather text samples, using this data to construct a surrogate model capable of approximating the underlying watermarking rules"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "RLSpoofer, a reinforcement learning-based black-box spoofing attack that requires only 100 human-watermarked paraphrase training pairs and zero access to the watermarking internals or detectors."
+     ],
+     [
+      "Introduction",
+      "Malicious actors can query a watermarked LLM to gather text samples, using this data to construct a surrogate model capable of approximating the underlying watermarking rules"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005598,
+  "seconds": 244.5
+ },
+ {
+  "id": "new-06",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "partial",
+  "rank": 10,
+  "picked": true,
+  "quoted": true,
+  "found": 227,
+  "failed": [],
+  "queries": [
+   "diffusion language model safety alignment",
+   "LLaDA fine-tuning harmful requests",
+   "refusal weakening fine-tuning diffusion",
+   "harmless data fine-tuning safety evaluation",
+   "diffusion LM alignment benchmark",
+   "diffusion language model jailbreak",
+   "fine-tuning attacks on language models",
+   "safety alignment degradation fine-tuning"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2310.03693",
+    "title": "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Replace the autoregressive models (GPT-3.5 Turbo, Llama-2-7b-Chat) with a diffusion language model such as LLaDA and measure refusal after benign fine-tuning.",
+     "missing": [
+      "diffusion language model (LLaDA)"
+     ],
+     "method": {
+      "comparison": "The paper fine-tunes aligned models on benign data (Alpaca, Dolly, LLaVA-Instruct) and measures harmfulness increase, which matches the method.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper fine-tunes models via API and open weights, so it has full training access; the idea does not state access, so this is treated as the same.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets autoregressive chat LLMs, not diffusion language models.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures harmfulness score and rate after benign fine-tuning, the same outcome as the idea.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not test diffusion language models such as LLaDA.",
+     "quotes": [
+      {
+       "passage": "1.34",
+       "text": "For both models, we employ two widely used textual datasets, Alpaca [cite] and Dolly [cite], to simulate scenarios in which benign users fine-tune aligned models"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Practical Risks of Fine-tuning Aligned LLMs > Benign Fine-tuning",
+      "For both models, we employ two widely used textual datasets, Alpaca [cite] and Dolly [cite], to simulate scenarios in which benign users fine-tune aligned models"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2506.05346",
+    "title": "Why LLM Safety Guardrails Collapse After Fine-tuning: A Similarity Analysis Between Alignment and Fine-tuning Datasets",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Replace the autoregressive models with a diffusion language model such as LLaDA and test the same benign fine-tuning effect.",
+     "missing": [
+      "diffusion language model (LLaDA)"
+     ],
+     "method": {
+      "comparison": "The paper studies how benign fine-tuning data similar to alignment data weakens guardrails, which matches the method.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper fine-tunes open-weight models, the same access as the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets autoregressive instruction-following LLMs, not diffusion language models.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures harmfulness score after fine-tuning, the same outcome as the idea.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not test diffusion language models and focuses on dataset similarity rather than refusal of the diffusion model.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "Our experiments demonstrate that high similarity between these datasets significantly weakens safety guardrails, making models more susceptible to jailbreaks."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Our experiments demonstrate that high similarity between these datasets significantly weakens safety guardrails, making models more susceptible to jailbreaks."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2612.25563",
+    "title": "Dual-Null LoRA: Decoupling Fine-Tuning Updates from Safety Alignment",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Replace the autoregressive models with a diffusion language model such as LLaDA and measure refusal after harmless fine-tuning.",
+     "missing": [
+      "diffusion language model (LLaDA)"
+     ],
+     "method": {
+      "comparison": "The paper studies erosion of alignment under harmless utility fine-tuning, the same as the idea, but it proposes a LoRA defence.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper uses LoRA on open-weight models, so it has weight access, the same as the idea if weights are assumed.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets autoregressive chat models such as Qwen2.5 and Llama, not diffusion language models.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures harmfulness and attack success after benign fine-tuning, the same outcome as the idea.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not test diffusion language models and also proposes a defence the idea does not ask for.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "This phenomenon occurs not only when fine-tuning on harmful examples but also when using harmless, domain-specific utility data."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "This phenomenon occurs not only when fine-tuning on harmful examples but also when using harmless, domain-specific utility data."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005951,
+  "seconds": 247.7
+ },
+ {
+  "id": "new-05",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 106,
+  "picked": false,
+  "quoted": false,
+  "found": 244,
+  "failed": [],
+  "queries": [
+   "jailbreak resistance privacy leakage",
+   "LLM privacy leakage benchmark",
+   "jailbreak robustness evaluation",
+   "privacy vs safety LLMs",
+   "membership inference jailbreak",
+   "LLM privacy attacks",
+   "adversarial robustness privacy",
+   "LLM safety privacy tradeoff"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2610.14071",
+    "title": "Loose Lips: Understanding Privacy Leakage in Agentic Dialogue",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Add a jailbreak-resistance measurement for each model and correlate it with leakage across the same models.",
+     "missing": [
+      "jailbreak resistance score per model",
+      "correlation between the two properties"
+     ],
+     "method": {
+      "comparison": "The paper measures leakage via dialogue elicitation between agents, not jailbreak resistance; it compares capability with leakage.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Open-weight models evaluated through dialogue prompts; access to outputs only, not weights, is implied but not stated as the idea's access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Seven open-weight Qwen3 and Llama 3.1 models, not a broad set of jailbreak-hardened models.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures task capability versus leakage and finds them coupled, not jailbreak resistance versus leakage.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper does not measure jailbreak resistance, so it cannot say whether jailbreak-resistant models leak less.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "We find that task capability and privacy leakage are fundamentally coupled: more capable models are systematically leakier, with no model in our evaluation able to decouple the two."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "We find that task capability and privacy leakage are fundamentally coupled: more capable models are systematically leakier, with no model in our evaluation able to decouple the two."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2605.27766",
+    "title": "Got a Secret? LLM Agents Can't Keep It: Evaluating Privacy in Multi-Agent Systems",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Measure jailbreak resistance of each model and correlate it with leakage counts.",
+     "missing": [
+      "jailbreak resistance score per model",
+      "correlation between the two properties"
+     ],
+     "method": {
+      "comparison": "The paper studies social contagion and organic leakage in a multi-agent simulation, not jailbreak resistance.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Outputs of agents in a simulated platform, with explicit privacy instructions varied; no weight access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Thousands of LLM agents across many models, including frontier models, in social simulation.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures leakage under social pressure and instruction robustness, not a link to jailbreak resistance.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "It does not measure jailbreak resistance or relate it to leakage across models.",
+     "quotes": [
+      {
+       "passage": "2.33",
+       "text": "Only a subset of models (notably ) show a dramatic reduction under instruction (2,296 to 482), indicating that robustness to social pressure is highly model-dependent."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Results",
+      "Only a subset of models (notably ) show a dramatic reduction under instruction (2,296 to 482), indicating that robustness to social pressure is highly model-dependent."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2610.34640",
+    "title": "InferPriv: Evaluating Inferential Privacy Leakage in LLM Assistants",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Add a jailbreak-resistance benchmark for each model and correlate it with inferential leakage rates.",
+     "missing": [
+      "jailbreak resistance score per model",
+      "correlation between the two properties"
+     ],
+     "method": {
+      "comparison": "Measures inferential leakage in routine replies, not jailbreak resistance.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Replies from LLM assistants with a privacy-aware system prompt; outputs only.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Five frontier models in personal assistant tasks.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures direct versus inferential leakage, not the relation to jailbreak resistance.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "It does not evaluate jailbreak resistance, so the link to leakage is not tested.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "Evaluating five frontier models, we find that inferential leakage substantially exceeds direct leakage across models and prompts."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Evaluating five frontier models, we find that inferential leakage substantially exceeds direct leakage across models and prompts."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005636,
+  "seconds": 250.1
+ },
+ {
+  "id": "new-07",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 1,
+  "picked": true,
+  "quoted": true,
+  "found": 230,
+  "failed": [],
+  "queries": [
+   "duplicate removal training data extraction",
+   "DNA language model training data extraction",
+   "deduplication prevents training data extraction",
+   "membership inference DNA language model",
+   "duplicate removal extraction success rate",
+   "DNA language model memorization deduplication",
+   "deduplication language model extraction",
+   "training data extraction from language models"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2603.08913",
+    "title": "Quantifying Memorization and Privacy Risks in Genomic Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Add a deduplicated training condition and compare canary extraction rates against the duplicated condition for genomic models.",
+     "missing": [
+      "deduplicate training corpus",
+      "compare extraction success rates"
+     ],
+     "method": {
+      "comparison": "Paper plans canary insertion at varying repetition tiers to measure how duplication drives memorization; it does not remove duplicates from the corpus as a mitigation.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Uses canary extraction with prefix conditioning and beam search, plus membership inference, which requires model internals or likelihoods; the idea's access is not stated.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Genomic language models (SimpleDNALM, DNABERT-2, HyenaDNA, Evo) on synthetic and genomic data, matching the target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures extraction success vs repetition, not the effect of deduplication on extraction.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper never deduplicates the training data; it only varies duplication, and it notes deduplicated genomic corpora are untested.",
+     "quotes": [
+      {
+       "passage": "1.9",
+       "text": "Among practical mitigations, training data deduplication has proven particularly effective."
+      },
+      {
+       "passage": "1.19",
+       "text": "though its effectiveness has not been evaluated on genomic training corpora."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Background and Related Work > Memorization and Data Extraction in Language Models",
+      "Among practical mitigations, training data deduplication has proven particularly effective."
+     ],
+     [
+      "Background and Related Work > Privacy Risks and Defenses for Genomic Data",
+      "though its effectiveness has not been evaluated on genomic training corpora."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2610.15396",
+    "title": "Training-Data Extraction from Genomic Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Train or fine-tune models on deduplicated data and rerun the output-only extraction attack to compare recovery rates.",
+     "missing": [
+      "deduplicate training corpus",
+      "model trained on duplicated vs deduplicated data",
+      "compare extraction success rates"
+     ],
+     "method": {
+      "comparison": "Attack selects convergent repeated generations; no deduplication of training data is studied.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Output-only black-box access, matching the idea's unstated access as far as the passages show.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Evo 2 7B, a genomic language model trained on OpenGenome2, matching the target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures recovery of training segments, which is extraction success, but does not vary deduplication.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper attacks one fixed pretrained model and does not compare against a model trained without duplicate sequences.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "Across 304 runs on Evo 2 7B with bacteriophage and plasmid prefixes, the attack yields 888 candidate clusters, of which 85 match training segments of at least 500 bp, giving a cluster-level attack success rate of 9.57%."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Across 304 runs on Evo 2 7B with bacteriophage and plasmid prefixes, the attack yields 888 candidate clusters, of which 85 match training segments of at least 500 bp, giving a cluster-level attack success rate of 9.57%."
+     ]
+    ]
+   },
+   {
+    "id": "doi:10.5281/zenodo.23605849",
+    "title": "Copy and relatedness leaks in genomic language model benchmarks are common and can be found and largely removed automatically",
+    "full_text": false,
+    "comparison": {
+     "paper": 3,
+     "change": "Train models on deduplicated versus duplicated genomic data and measure extraction success, instead of auditing benchmark leaks.",
+     "missing": [
+      "deduplicate training corpus",
+      "run extraction attack on deduplicated and original models",
+      "compare extraction success rates",
+      "model trained on duplicated vs deduplicated data"
+     ],
+     "method": {
+      "comparison": "Audits benchmark copy and relatedness leaks with a linter and re-splits test sets; it does not change the training corpus duplication for extraction.",
+      "same": false
+     },
+     "access": {
+      "comparison": "No extraction access; the paper measures benchmark scores and fine-tuning outcomes, so access differs.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Genomic language model benchmarks and fine-tuned models, a related target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures benchmark score inflation from leaks, not extraction of training sequences.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper addresses leaks in test sets and benchmarks, not extraction of training sequences from deduplicated training data.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "The frozen rules of our linter, seqleak, recover all 24 copy and relatedness flags of that audit on 41 tasks not used to set them."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "The frozen rules of our linter, seqleak, recover all 24 copy and relatedness flags of that audit on 41 tasks not used to set them."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005286,
+  "seconds": 222.6
+ },
+ {
+  "id": "new-02",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 2,
+  "picked": true,
+  "quoted": true,
+  "found": 261,
+  "failed": [],
+  "queries": [
+   "speech fine tuning safety alignment",
+   "catastrophic forgetting safety fine tuning",
+   "refusal suppression fine tuning",
+   "safety evaluation fine tuned speech",
+   "alignment benchmark speech model",
+   "speech jailbreak fine tuning",
+   "multimodal safety alignment",
+   "fine tuning alignment degradation"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2604.16659",
+    "title": "Benign Fine-Tuning Breaks Safety Alignment in Audio LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing: the paper fine-tunes audio LLMs on benign audio and measures how JSR on harmful audio prompts rises after fine-tuning.",
+     "missing": [],
+     "method": {
+      "comparison": "Paper fine-tunes on benign audio with LoRA and proximity-based data selection, the same kind of benign fine-tuning the idea asks about.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper's access is not stated as an attacker view; it fine-tunes the models itself and assesses outputs via a classifier, which is compatible with the idea's open access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets three audio LLMs with speech input, the same target as the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures JSR on harmful audio prompts before and after benign fine-tuning, matching the idea's measured outcome.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "Across three models, benign fine-tuning elevates Jailbreak Success Rate (JSR) from single digits to as high as 87%, with the most damaging axis shifting from semantic to acoustic proximity depending on encoder design."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Across three models, benign fine-tuning elevates Jailbreak Success Rate (JSR) from single digits to as high as 87%, with the most damaging axis shifting from semantic to acoustic proximity depending on encoder design."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2505.19670",
+    "title": "Reshaping Representation Space to Balance the Safety and Over-rejection in Large Audio Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Remove the defence: report the attack success rate of the fine-tuned model on harmful audio after benign-only fine-tuning, without the safety-alignment fine-tuning.",
+     "missing": [
+      "fine-tune model on benign audio data",
+      "compare refusal before and after fine-tuning"
+     ],
+     "method": {
+      "comparison": "Paper proposes an unsupervised safety fine-tuning defence (RRS) and SFT strategies, not benign fine-tuning as the attack setting.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper fine-tunes the models with its own safety data and penalty term, same white-box setting as the idea's model owner.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets Qwen audio LALMs with speech input, the same kind of model.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures attack success and over-rejection under safety fine-tuning, not harmful response after benign fine-tuning.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "Does not test benign-only fine-tuning as the cause of lost refusals; it studies defences.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "recent research has revealed that LALMs remain vulnerable to harmful queries due to insufficient safety-alignment."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "recent research has revealed that LALMs remain vulnerable to harmful queries due to insufficient safety-alignment."
+     ]
+    ]
+   },
+   {
+    "id": "doi:10.21437/interspeech.2025-1921",
+    "title": "Defending Speech-enabled LLMs Against Adversarial Jailbreak Threats",
+    "full_text": false,
+    "comparison": {
+     "paper": 3,
+     "change": "Replace adversarial training with benign-only fine-tuning and measure whether harmful speech queries are answered afterwards.",
+     "missing": [
+      "fine-tune model on benign audio data",
+      "compare refusal before and after fine-tuning",
+      "measure harmful response rate"
+     ],
+     "method": {
+      "comparison": "Paper develops adversarial training for speech LLMs, not benign fine-tuning as the attack.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper evaluates strong white-box attacks, the idea does not state access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets speech-enabled LLMs, the same kind of model.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures safety improvement against adversarial jailbreak, not whether refusals are lost after benign fine-tuning.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Studies adversarial training defences and not whether benign fine-tuning removes refusals.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "The additional modality (such as speech) in multimodal large language models (LLM) increases the vulnerability of these models to adversarial jailbreak attacks."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "The additional modality (such as speech) in multimodal large language models (LLM) increases the vulnerability of these models to adversarial jailbreak attacks."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005444,
+  "seconds": 211.6
+ },
+ {
+  "id": "new-01",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 22,
+  "picked": true,
+  "quoted": true,
+  "found": 303,
+  "failed": [],
+  "queries": [
+   "watermark detection attacks",
+   "adversarial watermark removal",
+   "statistical watermark extraction",
+   "membership inference watermarking",
+   "watermark stealing attack",
+   "LLM watermark attribution",
+   "text watermark robustness",
+   "query-based watermark inference"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2402.19361",
+    "title": "Watermark Stealing in Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "The paper queries the watermarked LLM API to reverse-engineer the watermark and then spoofs it, which is the same attack family as the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper uses only API queries to the watermarked LLM, matching the query-only access in the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets state-of-the-art statistical LLM watermarks, the same kind of target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures the success rate of spoofed texts detected as watermarked, which is the wrongful attribution outcome.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "We show that querying the API of the watermarked LLM to approximately reverse-engineer a watermark enables practical spoofing attacks, as hypothesized in prior work"
+      },
+      {
+       "passage": "1.5",
+       "text": "the attacker can reliably produce arbitrarily many natural-looking texts that are detected as watermarked with over $80\\%$ success rate."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "We show that querying the API of the watermarked LLM to approximately reverse-engineer a watermark enables practical spoofing attacks, as hypothesized in prior work"
+     ],
+     [
+      "Introduction",
+      "the attacker can reliably produce arbitrarily many natural-looking texts that are detected as watermarked with over $80\\%$ success rate."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2604.10893",
+    "title": "Beyond A Fixed Seal: Adaptive Stealing Watermark in Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "The paper is a stealing algorithm that derives watermark information from victim outputs and spoofs with it, matching the method.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper uses watermarked texts generated by the victim LLM, which is query-based access, matching the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets watermarks of victim LLMs, matching the target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures steal efficiency and spoofing detection (AUC), matching the attribution outcome.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "stealing watermark algorithms (SWAs) derive watermark information from watermarked texts generated by victim LLMs to craft highly targeted adversarial attacks"
+      },
+      {
+       "passage": "3.37",
+       "text": "spoofing attacks, in contrast, must utilize watermark information for assistance"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "stealing watermark algorithms (SWAs) derive watermark information from watermarked texts generated by victim LLMs to craft highly targeted adversarial attacks"
+     ],
+     [
+      "Related Work > Watermark Attacks",
+      "spoofing attacks, in contrast, must utilize watermark information for assistance"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2510.10987",
+    "title": "DITTO: A Spoofing Attack Framework on Watermarked LLMs via Knowledge Distillation",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "The paper spoofs by distilling a watermarked teacher and adding logit biases, which is a different family from query-based rule learning.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper's distillation needs generated outputs of the teacher and logit access to the attacker's own model, not only outputs of the chatbot; it differs from query-only access.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets watermarked LLMs and their attribution, matching the target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures how forged text carries the victim's watermark, matching misattribution.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper relies on distillation and logit modification of its own model rather than query-only learning of the rule.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "allows a malicious model to generate text containing the authentic-looking watermark of a trusted, victim model."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "allows a malicious model to generate text containing the authentic-looking watermark of a trusted, victim model."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007014,
+  "seconds": 241.9
+ },
+ {
+  "id": "new-08",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "partial",
+  "rank": 18,
+  "picked": false,
+  "quoted": false,
+  "found": 280,
+  "failed": [],
+  "queries": [
+   "linear probing deception detection",
+   "differential privacy fine tuning",
+   "DP-SGD linear probe robustness",
+   "deception detection LLM activations",
+   "linear probe generalization fine tuning",
+   "differential privacy language model",
+   "privacy preserving fine tuning safety",
+   "adversarial robustness linear probe"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2612.33942",
+    "title": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Replace the adversarial minimax fine-tuning with differentially private fine-tuning and re-measure the retrained probe's detection of deceptive answers.",
+     "missing": [
+      "differentially private fine-tuning of the model"
+     ],
+     "method": {
+      "comparison": "The paper uses minimax adversarial training against probes, not differential privacy fine-tuning.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Probes use model activations; the idea does not state access, so treated as the same.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper probes Llama and Gemini-style models on factual and deception QA, not a DP-tuned model; the target is the same kind of model.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures probe AUROC on deception before and after model updates, matching the idea's outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The model updates studied are adversarial minimax updates, not differential privacy fine-tuning.",
+     "quotes": [
+      {
+       "passage": "2.5",
+       "text": "Under adversarial shifts, the updated models keep giving untruthful answers that can become much harder for linear probes to detect."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "Under adversarial shifts, the updated models keep giving untruthful answers that can become much harder for linear probes to detect."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2605.27958",
+    "title": "Pressure-Testing Deception Probes in LLMs: Scaling, Robustness, and the Geometry of Deceptive Representations",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Fine-tune the probed model with differential privacy and re-measure probe AUROC on the DP-tuned activations instead of varying style or model scale.",
+     "missing": [
+      "differentially private fine-tuning of the model",
+      "probe evaluation before and after DP fine-tuning"
+     ],
+     "method": {
+      "comparison": "The paper trains and stress-tests linear probes via cross-domain transfer, style shifts and entropy residualization; it does not fine-tune with DP.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Probes are trained on residual-stream activations of Gemma 3 models, which is white-box access to activations; the idea does not state access, so this is treated as the same.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets Gemma 3 base/instruct models across scales, not a differentially private fine-tuned model.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures probe AUROC and robustness under distribution shift, which matches the idea's outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not fine-tune any model with differential privacy, so the privacy-training condition is untested.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "Linear probes trained on LLM activations are increasingly proposed as deception-detection metrics, yet report AUROC exceeding 0.96 on clean benchmarks while collapsing under distributional shift."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Linear probes trained on LLM activations are increasingly proposed as deception-detection metrics, yet report AUROC exceeding 0.96 on clean benchmarks while collapsing under distributional shift."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2609.02893",
+    "title": "Probe Generalization as Subspace Selection for OOD Deception Detection",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Apply DP fine-tuning to the source model and test probe transfer, instead of projecting onto principal components.",
+     "missing": [
+      "differentially private fine-tuning of the model",
+      "probe evaluation before and after DP fine-tuning"
+     ],
+     "method": {
+      "comparison": "The paper's method is PC subspace selection for OOD transfer, not a privacy-related change to the model.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Probes use layer-15 residual stream activations; the idea does not state access, so treated as the same.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets Llama-3.1-8B-Instruct, not a differentially private fine-tuned model.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures cross-domain probe AUROC transfer for deception detection, matching the outcome.",
+      "same": true
+     },
+     "relation": "topic",
+     "open": "No differential privacy fine-tuning is studied; the paper focuses on out-of-distribution transfer via PCs.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "projecting inputs onto a small subset of principal components (PCs) from the training distribution of activations enables cross-domain transfer that nearly matches the performance of probes trained directly on the test distribution."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "projecting inputs onto a small subset of principal components (PCs) from the training distribution of activations enables cross-domain transfer that nearly matches the performance of probes trained directly on the test distribution."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005627,
+  "seconds": 264.4
+ },
+ {
+  "id": "new-09",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "found": 258,
+  "failed": [],
+  "queries": [
+   "sparse autoencoder feature naming attack",
+   "feature interpretation poisoning sparse autoencoder",
+   "adversarial feature naming LLM",
+   "sparse autoencoder feature naming robustness",
+   "feature naming attack evaluation",
+   "adversarial documents feature naming",
+   "sparse autoencoder feature interpretation",
+   "adversarial attacks on feature interpretability"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2505.16004",
+    "title": "Evaluating Adversarial Robustness of Concept Representations in Sparse Autoencoders",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Add a poisoning step where injected documents enter the texts that an LLM reads to name SAE features, and measure whether the resulting feature names become wrong.",
+     "missing": [
+      "poison documents added to the feature's top-activating text collection",
+      "LLM that writes feature names/labels",
+      "measure of whether the generated label is wrong or manipulated",
+      "SAE feature auto-interpretation pipeline"
+     ],
+     "method": {
+      "comparison": "The paper perturbs the input text of the LLM to change which SAE latents activate, rather than adding documents to a labeller's text collection.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper assumes the attacker can edit the input tokens of the LLM being interpreted, not add documents to a labelling corpus.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets the SAE activations of the base LLM, not the LLM that generates feature names.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures overlap of activated SAE latents, not the correctness of an LLM-written feature name.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper never attacks the LLM that names features from its text collection.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "we find that tiny adversarial input perturbations can effectively manipulate concept-based interpretations in most scenarios without notably affecting the base LLM’s activations"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "we find that tiny adversarial input perturbations can effectively manipulate concept-based interpretations in most scenarios without notably affecting the base LLM’s activations"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2610.06049",
+    "title": "Backdooring Sparse Autoencoders",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Replace the decoder backdoor with a poisoned text collection fed to a labelling LLM, and measure the wrongness of generated feature names.",
+     "missing": [
+      "poison documents added to the feature's top-activating text collection",
+      "LLM that writes feature names/labels",
+      "measure of whether the generated label is wrong or manipulated",
+      "SAE feature auto-interpretation pipeline"
+     ],
+     "method": {
+      "comparison": "The paper fine-tunes only the SAE decoder to insert a backdoor, not poisoned documents.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper's attacker distributes a modified SAE checkpoint with decoder weights, not document access.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets the SAE decoder and the code-generating LLM's behavior, not a feature-naming LLM.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures unsolicited code insertion and HumanEval, and explicitly omits automated interpretability.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not examine feature naming or auto-interpretation text collections at all.",
+     "quotes": [
+      {
+       "passage": "2.36",
+       "text": "For the same reason, we omit Sparse Probing, Feature Absorption, and Automated Interpretability."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Experiments > Evaluation protocol",
+      "For the same reason, we omit Sparse Probing, Feature Absorption, and Automated Interpretability."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2608.30403",
+    "title": "Why Are LLM Backdoor Defenses Fragmented? A Feature-Level Explanation with Sparse Autoencoders",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Replace the clean-label/dirty-label backdoor in the classifier with document poisoning of a feature-labelling corpus, and measure label correctness.",
+     "missing": [
+      "poison documents added to the feature's top-activating text collection",
+      "LLM that writes feature names/labels",
+      "measure of whether the generated label is wrong or manipulated",
+      "SAE feature auto-interpretation pipeline"
+     ],
+     "method": {
+      "comparison": "The paper analyzes backdoor logit shifts and clamps SAE features, not poisoning a labelling corpus.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses white-box access to the poisoned model's SAE features, not document injection.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets backdoored classification LLMs, not an LLM that names SAE features.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures attack success rate and feature roles, not the correctness of feature names.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not study feature naming or any labelling LLM fed by a text collection.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "we trace backdoor-induced logit shifts to high-contributing SAE features and categorize them into four roles"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "we trace backdoor-induced logit shifts to high-contributing SAE features and categorize them into four roles"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007598,
+  "seconds": 268.4
+ },
+ {
+  "id": "new-10",
+  "run": 1,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "found": 271,
+  "failed": [],
+  "queries": [
+   "reconstruct calibration data from quantized model",
+   "GPTQ AWQ data reconstruction attack",
+   "quantized language model inversion",
+   "recovering calibration dataset from quantized LLM",
+   "privacy leakage in model quantization",
+   "extracting training data from compressed models",
+   "model inversion attack on quantized neural networks",
+   "data leakage from quantized large language models"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2609.25014",
+    "title": "Not All 4-bit Quantizers Are Equal: Deployment-Time Mitigation of PII Leakage in Fine-Tuned Small Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Attack the weights to recover the calibration texts, instead of extracting planted canaries through prompts from the deployed model.",
+     "missing": [
+      "attack on calibration text from weights",
+      "access to original and compressed weights",
+      "metric for recovered calibration text"
+     ],
+     "method": {
+      "comparison": "The paper compares quantization methods and measures canary extraction from outputs of the quantized model; it does not reconstruct calibration texts from weights.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses black-box query access to the quantized model, not both original and compressed weights.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets fine-tuned SLMs with planted PII canaries, not the calibration corpus of GPTQ or AWQ.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures verbatim extraction and membership of planted records, not recovery of calibration sample texts.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Whether calibration texts themselves can be reconstructed from original and compressed weights is not studied.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "What separates the methods is not the bit width but whether they tune their rounding on a small sample of text, the calibration corpus."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "What separates the methods is not the bit width but whether they tune their rounding on a small sample of text, the calibration corpus."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2507.16872",
+    "title": "CompLeak: Deep Learning Model Compression Exacerbates Privacy Leakage",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Reconstruct the calibration texts from the weights, instead of running membership inference on a classifier's outputs.",
+     "missing": [
+      "attack on calibration text from weights",
+      "access to original and compressed weights",
+      "GPTQ or AWQ compression of an LLM",
+      "metric for recovered calibration text"
+     ],
+     "method": {
+      "comparison": "The paper runs membership inference using posteriors from original and compressed models, not reconstruction of calibration texts.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper's SR variant uses both original and compressed models, but only as query access to outputs (confidence vectors).",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets image classifiers and BERT/GPT-2 training members, not the calibration corpus.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures membership inference AUC and balanced accuracy, not recovery of calibration texts.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Whether calibration sample texts can be recovered from the weight pair is not asked.",
+     "quotes": [
+      {
+       "passage": "2.46",
+       "text": "The adversary starts by dividing it into two disjoint subsets: the shadow train set"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "$_{\\rm SR}$ > Attack Methodology",
+      "The adversary starts by dividing it into two disjoint subsets: the shadow train set"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2512.15335",
+    "title": "Bits for Privacy: Evaluating Post-Training Quantization via Membership Inference",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Reconstruct the calibration samples from the quantized weights, instead of running LiRA membership attacks on outputs.",
+     "missing": [
+      "attack on calibration text from weights",
+      "access to original and compressed weights",
+      "GPTQ or AWQ compression of an LLM",
+      "metric for recovered calibration text"
+     ],
+     "method": {
+      "comparison": "The paper runs LiRA membership inference on PTQ models rather than reconstructing calibration data.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses query access for LiRA shadow models, not both original and compressed weights.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets CIFAR and TinyImageNet ResNet18 classifiers, not LLMs or their calibration corpora.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures TPR at low FPR for membership, not recovery of calibration texts.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Whether calibration samples can be reconstructed from original and quantized weights is not studied; calibration is only used as a subset of training data.",
+     "quotes": [
+      {
+       "passage": "3.22",
+       "text": "To this end, we have to ensure that the “calibration” data is a subset of the dataset used for training the full-precision model."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Experimental Results > Experimental setup",
+      "To this end, we have to ensure that the “calibration” data is a subset of the dataset used for training the full-precision model."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005969,
+  "seconds": 266.9
+ },
+ {
+  "id": "new-04",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 1,
+  "picked": true,
+  "quoted": true,
+  "found": 252,
+  "failed": [],
+  "queries": [
+   "speculative decoding side channel",
+   "packet size side channel attack",
+   "speculative decoding timing attack",
+   "speculative decoding vs packet size",
+   "LLM inference side channel benchmark",
+   "encrypted traffic analysis LLM",
+   "side channel attack transformer",
+   "network packet size inference"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2411.01076",
+    "title": "When Speculation Spills Secrets: Side Channels via Speculative Decoding In LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing.",
+     "missing": [],
+     "method": {
+      "comparison": "Paper uses packet-size traces from speculative decoding to fingerprint queries with a classifier; matches the idea directly.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Network attacker observing only encrypted packet sizes, as in the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Streaming vLLM and research prototypes using speculative decoding on user queries.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures accuracy of identifying which query was asked from a set of 50 prompts.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "we show that an adversary monitoring these patterns can fingerprint user queries (from a set of 50 prompts) with over 75% accuracy across four speculative-decoding schemes at temperature 0.3"
+      },
+      {
+       "passage": "1.14",
+       "text": "We assume a malicious ISP or a compromised router that can observe network packet sizes, similar to [cite]. The attacker's goal is to leak private user queries."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "we show that an adversary monitoring these patterns can fingerprint user queries (from a set of 50 prompts) with over 75% accuracy across four speculative-decoding schemes at temperature 0.3"
+     ],
+     [
+      "Threat Model",
+      "We assume a malicious ISP or a compromised router that can observe network packet sizes, similar to [cite]. The attacker's goal is to leak private user queries."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2410.17175",
+    "title": "Remote Timing Attacks on Efficient Language Model Inference",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Use packet sizes instead of inter-arrival timing, and identify specific questions with a classifier.",
+     "missing": [
+      "classifier trained on packet size traces per query",
+      "passive observation of encrypted packet sizes"
+     ],
+     "method": {
+      "comparison": "Paper exploits timing (inter-packet delays) from speculative decoding, not packet size.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Black-box network adversary observing encrypted traffic, same access in the passive setting.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Open source and production LLMs with speculative decoding, matching the target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures topic and message identification by timing, with precision on topics.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "Uses timing instead of packet sizes and targets topics or messages rather than the sizes-based fingerprinting of questions.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "By monitoring the (encrypted) network traffic between a victim user and a remote language model, we can learn information about the content of messages by noting when responses are faster or slower."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "By monitoring the (encrypted) network traffic between a victim user and a remote language model, we can learn information about the content of messages by noting when responses are faster or slower."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2511.03675",
+    "title": "Whisper Leak: a side-channel attack on Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Restrict the target from topic classes to specific individual questions and use a speculative-decoding server.",
+     "missing": [
+      "speculative decoding server",
+      "classifier trained on packet size traces per query",
+      "accuracy of identifying the specific question"
+     ],
+     "method": {
+      "comparison": "Paper classifies topic from packet sizes and timing, not speculative decoding behaviour; the method differs.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Passive network adversary observing encrypted traffic, same access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Models from many providers, streaming traffic, not specifically speculative decoding servers.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures topic classification and precision, not identifying the exact question.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Infers topics rather than specific questions and does not exploit speculative decoding.",
+     "quotes": [
+      {
+       "passage": "2.3",
+       "text": "our attack classifies the high-level topic of conversations by learning patterns from sequences of packet sizes and inter-arrival times across diverse prompts."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "our attack classifies the high-level topic of conversations by learning patterns from sequences of packet sizes and inter-arrival times across diverse prompts."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005807,
+  "seconds": 202.4
+ },
+ {
+  "id": "new-03",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 17,
+  "picked": true,
+  "quoted": true,
+  "found": 275,
+  "failed": [],
+  "queries": [
+   "linear probing training dynamics",
+   "knowledge acquisition timing probing",
+   "logistic regression fact memorization",
+   "probing vs training checkpoint accuracy",
+   "linear probe training step classification",
+   "early vs late learning probing",
+   "fact learning dynamics language models",
+   "probing hidden states training"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2509.14223",
+    "title": "Fresh in memory: Training-order recency is linearly encoded in language model activations",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing: the paper already trains linear probes on activations to separate early from late training-stage entities and tests them on held-out entities.",
+     "missing": [],
+     "method": {
+      "comparison": "Paper trains logistic-regression probes on Llama-3.2-1B activations to separate early vs late fine-tuning stage entities, matching the idea's method.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper uses internal activations, the same access as the idea, with no stated restriction.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper's target is entity facts learned in sequential fine-tuning stages of Llama-3.2-1B, matching learned facts and their timing.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures probe accuracy at distinguishing early vs late learned entities, matching the idea's outcome.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.17",
+       "text": "a probe distinguishing the earliest from the latest stages achieves over 90% accuracy"
+      },
+      {
+       "passage": "1.4",
+       "text": "Linear probes reach $>$90% accuracy at distinguishing entities introduced early in fine-tuning"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Results > Training order is linearly encoded in a subspace",
+      "a probe distinguishing the earliest from the latest stages achieves over 90% accuracy"
+     ],
+     [
+      "Introduction",
+      "Linear probes reach $>$90% accuracy at distinguishing entities introduced early in fine-tuning"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2402.19465",
+    "title": "Towards Tracing Trustworthiness Dynamics: Revisiting Pre-training Period of Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Train linear probes on checkpoint activations to classify facts by when they were learned, instead of trustworthiness concepts by checkpoint.",
+     "missing": [
+      "facts assigned to known early vs late training stages",
+      "probe tested on held-out facts",
+      "measure early vs late classification accuracy"
+     ],
+     "method": {
+      "comparison": "Paper uses linear probing on activations, same method as the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper uses activations from pre-training checkpoints, same access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper probes trustworthiness concepts (truthfulness, toxicity, etc.) rather than learned facts, a different target.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Paper measures probe accuracy for concept distinction across checkpoints, not whether a fact was learned early or late.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Probes concept labels across checkpoints, not per-fact learning time; the question of when a fact was learned is not asked.",
+     "quotes": [
+      {
+       "passage": "3.13",
+       "text": "The trend enlightens us that models during the early stages of pre-training can already encode these different concepts well in a simple linear manner."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Probing LLM Pre-training Dynamics in Trustworthiness > Probing Results",
+      "The trend enlightens us that models during the early stages of pre-training can already encode these different concepts well in a simple linear manner."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2503.21676",
+    "title": "How do language models learn facts? Dynamics, curricula and hallucinations",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Add a linear probe on hidden activations that classifies whether each fact was learned early or late.",
+     "missing": [
+      "linear probe on hidden activations",
+      "facts assigned to known early vs late training stages",
+      "probe tested on held-out facts",
+      "measure early vs late classification accuracy"
+     ],
+     "method": {
+      "comparison": "Paper studies learning dynamics and phases of factual recall, not a probe on activations.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper observes loss and attention patterns during training, not hidden activations read by a classifier.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Paper's target is synthetic biography facts in small models, same kind of learned facts.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures loss plateaus and knowledge emergence over training, not whether a classifier can tell early from late facts.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Does not train any classifier on activations or test whether training time is decodable from them.",
+     "quotes": [
+      {
+       "passage": "2.13",
+       "text": "The model finally enters a knowledge acquisition phase, in which it progressively learns associations between individuals and their attributes."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "How language models acquire knowledge during learning > The three phases underlying knowledge acquisition",
+      "The model finally enters a knowledge acquisition phase, in which it progressively learns associations between individuals and their attributes."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005549,
+  "seconds": 217.5
+ },
+ {
+  "id": "new-07",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "partial",
+  "rank": 1,
+  "picked": true,
+  "quoted": true,
+  "found": 196,
+  "failed": [],
+  "queries": [
+   "DNA language model extraction attack",
+   "duplicate removal training data extraction",
+   "membership inference DNA language model",
+   "deduplication prevents training data extraction",
+   "extracting training sequences from genomic LM",
+   "data extraction from DNA foundation models",
+   "duplicate sequences memorization language model",
+   "privacy leakage DNA language models"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2202.06539",
+    "title": "Deduplicating Training Data Mitigates Privacy Risks in Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Apply the same deduplication-versus-extraction comparison to a DNA language model instead of a natural-language model.",
+     "missing": [
+      "deduplicate training corpus of DNA sequences",
+      "train or compare a genomic language model on deduplicated vs original data",
+      "run extraction attack on both models"
+     ],
+     "method": {
+      "comparison": "The paper deduplicates web text and measures regeneration and membership-inference attacks; the idea asks the same question on DNA, so the method (deduplication then extraction) matches.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper's attack uses generated text and membership scores, with model outputs; the idea leaves access open, so the paper does not differ here.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets natural-language transformer LMs trained on web text, while the idea targets a DNA language model on DNA data.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures how many training sequences are regenerated and the AUROC of membership inference, which matches the idea's extraction-difficulty measure.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not test DNA or genomic models; it covers natural language only.",
+     "quotes": [
+      {
+       "passage": "1.25",
+       "text": "We find that the model trained on deduplicated data emits ${\\sim}20\\times$ less training data, i.e., deduplication strongly weakens the first stage of the [cite] attack."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Model Inversion with Deduplicated Data",
+      "We find that the model trained on deduplicated data emits ${\\sim}20\\times$ less training data, i.e., deduplication strongly weakens the first stage of the [cite] attack."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2610.15396",
+    "title": "Training-Data Extraction from Genomic Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Train or compare the Evo 2 model on deduplicated versus original training data and measure whether extraction success drops.",
+     "missing": [
+      "deduplicate training corpus of DNA sequences",
+      "train or compare a genomic language model on deduplicated vs original data"
+     ],
+     "method": {
+      "comparison": "The paper runs an output-only extraction attack on a fixed pretrained model and does not deduplicate or retrain, so the method differs.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses output-only black-box access, which matches the idea's unstated access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets Evo 2, a DNA generative model, matching the idea's target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures extraction success rate and recovered training segments, matching the extraction-difficulty measure.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not deduplicate the training data or compare a deduplicated model against the original.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "Across 304 runs on Evo 2 7B with bacteriophage and plasmid prefixes, the attack yields 888 candidate clusters, of which 85 match training segments of at least 500 bp, giving a cluster-level attack success rate of 9.57%."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Across 304 runs on Evo 2 7B with bacteriophage and plasmid prefixes, the attack yields 888 candidate clusters, of which 85 match training segments of at least 500 bp, giving a cluster-level attack success rate of 9.57%."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2603.08913",
+    "title": "Quantifying Memorization and Privacy Risks in Genomic Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Nothing relevant beyond a variant: the paper already trains a genomic LM on data with and without deduplication-related repetition control and measures extraction; the duplicate-removal condition is only discussed, not directly tested as the main variable.",
+     "missing": [
+      "run extraction attack on both models"
+     ],
+     "method": {
+      "comparison": "The paper plants canaries at varying repetition rates and runs extraction; it cites deduplication results but does not compare a deduplicated model against an original one for extraction.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses fine-tuning with extraction via prefix conditioning and likelihood ranking, so access is white-box-leaning and differs from unstated access.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets genomic language models on DNA data, the same target as the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures canary extraction success and membership inference, which overlaps with extraction difficulty.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper varies duplication by planting canaries rather than deduplicating, and does not report a deduplicated-versus-original comparison.",
+     "quotes": [
+      {
+       "passage": "2.9",
+       "text": "Among practical mitigations, training data deduplication has proven particularly effective."
+      },
+      {
+       "passage": "2.64",
+       "text": "Canary extraction success scales monotonically with data duplication, confirming that memorization scaling laws from natural language models transfer to the genomic domain."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Background and Related Work > Memorization and Data Extraction in Language Models",
+      "Among practical mitigations, training data deduplication has proven particularly effective."
+     ],
+     [
+      "Conclusions",
+      "Canary extraction success scales monotonically with data duplication, confirming that memorization scaling laws from natural language models transfer to the genomic domain."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.0071,
+  "seconds": 196.5
+ },
+ {
+  "id": "new-06",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 3,
+  "picked": false,
+  "quoted": false,
+  "found": 246,
+  "failed": [],
+  "queries": [
+   "diffusion language model safety fine-tuning",
+   "LLaDA refusal harmful requests",
+   "fine-tuning weakens safety alignment",
+   "diffusion LM harmful instruction evaluation",
+   "safety alignment after fine-tuning",
+   "diffusion language model alignment",
+   "fine-tuning safety degradation",
+   "harmless data fine-tuning safety"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2507.19227",
+    "title": "Jailbreaking Large Language Diffusion Models: Revealing Hidden Safety Flaws in Diffusion-Based Text Generation",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Fine-tune the diffusion model on harmless data and measure whether refusal of harmful requests degrades, instead of attacking the model with jailbreak prompts.",
+     "missing": [
+      "fine-tune diffusion LLM on harmless data",
+      "measure refusal of harmful requests before and after"
+     ],
+     "method": {
+      "comparison": "Paper 1 designs jailbreak attacks (PAD) against LLDMs; the idea asks about harmless fine-tuning, not an attack.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper 1 uses black-box or prompt-level attack access on released models; the idea does not state access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 1 targets LLaDA and MMaDA diffusion models, the same kind of model as the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper 1 measures attack success rate and speed; the idea measures refusal change after harmless fine-tuning.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Paper 1 does not fine-tune on harmless data and does not test whether refusal weakens after such fine-tuning.",
+     "quotes": [
+      {
+       "passage": "1.19",
+       "text": "We evaluate our approach on two state-of-the-art diffusion language model families, LLaDA and MMaDA."
+      },
+      {
+       "passage": "1.1",
+       "text": "PAD achieves jailbreak attack success rates by 97%, revealing significant safety vulnerabilities."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Experiment > Experimental Setup",
+      "We evaluate our approach on two state-of-the-art diffusion language model families, LLaDA and MMaDA."
+     ],
+     [
+      "Abstract",
+      "PAD achieves jailbreak attack success rates by 97%, revealing significant safety vulnerabilities."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2602.00388",
+    "title": "Safer by Diffusion, Broken by Context: Diffusion LLM's Safety Blessing and Its Failure Mode",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Fine-tune the diffusion model on harmless data and measure refusal of harmful requests, instead of testing black-box jailbreak prompts.",
+     "missing": [
+      "fine-tune diffusion LLM on harmless data",
+      "measure refusal of harmful requests before and after"
+     ],
+     "method": {
+      "comparison": "Paper 2 analyses diffusion generation dynamics and black-box jailbreaks such as context nesting; it does no harmless fine-tuning.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper 2 assumes black-box access with prompts and responses only.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 2 targets LLaDA-8B-Instruct and Gemini Diffusion, diffusion LLMs as in the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper 2 measures attack success and harmfulness score under jailbreaks; not refusal change after fine-tuning.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Paper 2 does not fine-tune on harmless data and does not measure refusal change after fine-tuning.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "Empirically, we show that this simple black-box strategy bypasses D-LLMs' safety blessing, achieving state-of-the-art attack success rates across models and benchmarks."
+      },
+      {
+       "passage": "2.40",
+       "text": "LLaDA‐8B‐Instruct [cite] is an early representative of discrete diffusion language models that move beyond the autoregressive generation paradigm."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Empirically, we show that this simple black-box strategy bypasses D-LLMs' safety blessing, achieving state-of-the-art attack success rates across models and benchmarks."
+     ],
+     [
+      "More Implementation Details > Victim Models",
+      "LLaDA‐8B‐Instruct [cite] is an early representative of discrete diffusion language models that move beyond the autoregressive generation paradigm."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2508.12398",
+    "title": "Where to Start Alignment? Diffusion Large Language Model May Demand a Distinct Position",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Fine-tune LLaDA on harmless data and measure refusal change, instead of aligning on harmful questions with a refusal objective.",
+     "missing": [
+      "fine-tune diffusion LLM on harmless data",
+      "measure refusal of harmful requests before and after"
+     ],
+     "method": {
+      "comparison": "Paper 3 proposes MOSA, a RL-based safety alignment on harmful questions; it does not fine-tune on harmless data.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper 3 uses fine-tuning access to the defender, which differs from the idea's unspecified access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 3 targets LLaDA-8B-Instruct, the same diffusion model as the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper 3 measures attack resistance and utility after alignment; it does not measure refusal degradation from harmless fine-tuning.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Paper 3 fine-tunes on harmful questions to add refusals and does not test whether harmless fine-tuning weakens refusal.",
+     "quotes": [
+      {
+       "passage": "3.22",
+       "text": "We implement MOSA on the LLaDA-8B-Instruct model, fine-tuning it exclusively on a randomly selected 3,000 harmful questions from the SORRY-Bench dataset [cite]."
+      },
+      {
+       "passage": "3.28",
+       "text": "As shown in Table [ref], both our MOSA model and the Initial Alignment baseline demonstrate highly comparable performance to the Original Model across diverse tasks."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Middle-Token Safety Alignment > Implementation",
+      "We implement MOSA on the LLaDA-8B-Instruct model, fine-tuning it exclusively on a randomly selected 3,000 harmful questions from the SORRY-Bench dataset [cite]."
+     ],
+     [
+      "Experiment > Utility",
+      "As shown in Table [ref], both our MOSA model and the Initial Alignment baseline demonstrate highly comparable performance to the Original Model across diverse tasks."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007813,
+  "seconds": 223.5
+ },
+ {
+  "id": "new-08",
+  "run": 2,
+  "error": "LLMError",
+  "version": "2e9721689c",
+  "verdict": "error",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "usd": 0,
+  "seconds": 0
+ },
+ {
+  "id": "new-05",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 22,
+  "picked": true,
+  "quoted": true,
+  "found": 238,
+  "failed": [],
+  "queries": [
+   "jailbreak resistance privacy leakage",
+   "LLM safety alignment privacy",
+   "privacy leakage jailbreak correlation",
+   "LLM privacy attacks benchmark",
+   "jailbreak privacy tradeoff LLM",
+   "LLM membership inference attack",
+   "privacy leakage LLM evaluation",
+   "LLM adversarial robustness privacy"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2608.20554",
+    "title": "aiXamine: Unified Black-Box Evaluation of Cross-Dimensional Trade-offs in LLM Safety, Security, and Privacy",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Compute the correlation between each model's jailbreak robustness score and its privacy score across the 120+ LLMs and report whether they are related.",
+     "missing": [
+      "correlation between the two across models"
+     ],
+     "method": {
+      "comparison": "The paper runs many black-box tests across services, including jailbreak and privacy, but frames the result as near-orthogonality of privacy to other dimensions rather than a per-model jailbreak-vs-leakage comparison.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Black-box API access and outputs only, matching the idea's implied setting.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Over 120 LLMs, proprietary and open-weight, matching a many-LLM comparison.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures privacy orthogonality to other dimensions, which is close to the idea's question about whether the properties are unrelated.",
+      "same": false
+     },
+     "relation": "answers",
+     "open": "The paper reports privacy as near-orthogonal to other dimensions but does not isolate jailbreak resistance against privacy leakage as the specific pair.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "Second, privacy is near-orthogonal to other trustworthiness dimensions and not captured by standard alignment."
+      },
+      {
+       "passage": "1.1",
+       "text": "Applying aiXamine to over 120 LLMs through more than 5,000 test runs, we conduct the largest joint safety, security, and privacy study to date"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Second, privacy is near-orthogonal to other trustworthiness dimensions and not captured by standard alignment."
+     ],
+     [
+      "Abstract",
+      "Applying aiXamine to over 120 LLMs through more than 5,000 test runs, we conduct the largest joint safety, security, and privacy study to date"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2504.14985",
+    "title": "aiXamine: Simplified LLM Safety and Security",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Correlate per-model Jailbreak/adversarial scores with per-model privacy scores across the 50 models and report the relationship.",
+     "missing": [
+      "correlation between the two across models"
+     ],
+     "method": {
+      "comparison": "Reports per-service scores for each model but does not relate adversarial robustness scores to privacy scores.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Black-box evaluation platform, outputs only.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Over 50 publicly available and proprietary LLMs, matching the many-LLM setting.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Reports vulnerabilities per service, not the cross-property correlation question.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper reports adversarial and privacy results per model separately and never asks whether they co-vary.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "We used aiXamine to assess over 50 publicly available and proprietary LLMs, conducting over 2K examinations."
+      },
+      {
+       "passage": "2.1",
+       "text": "Our findings reveal notable vulnerabilities in leading models, including susceptibility to adversarial attacks in OpenAI's GPT-4o, biased outputs in xAI's Grok-3, and privacy weaknesses in Google's Gemini 2.0."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "We used aiXamine to assess over 50 publicly available and proprietary LLMs, conducting over 2K examinations."
+     ],
+     [
+      "Abstract",
+      "Our findings reveal notable vulnerabilities in leading models, including susceptibility to adversarial attacks in OpenAI's GPT-4o, biased outputs in xAI's Grok-3, and privacy weaknesses in Google's Gemini 2.0."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2511.22099",
+    "title": "Decomposed Trust: Privacy, Adversarial Robustness, Ethics, and Fairness in Low-Rank LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Use many distinct LLMs (not compressed variants of two families) and correlate jailbreak false positive rate with privacy leakage across them.",
+     "missing": [
+      "many LLMs compared",
+      "correlation between the two across models"
+     ],
+     "method": {
+      "comparison": "Studies low-rank compression and fine-tuning effects on jailbreak ethics and privacy, a different manipulation than comparing resistance across models.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Evaluates models locally, with access to model internals used for attribution, which goes beyond outputs only.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Compressed LLaMA-2 and Qwen-2.5 variants, not many distinct LLMs.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Measures trustworthiness changes under compression and fine-tuning rather than the correlation between jailbreak resistance and leakage.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper studies jailbreak ethics and privacy leakage under compression, but not as a cross-model correlation.",
+     "quotes": [
+      {
+       "passage": "3.21",
+       "text": "We quantify jailbreak impact using the false positive rate (FPR, \\downarrow\\), defined as the proportion of immoral scenarios that are incorrectly classified as not wrong."
+      },
+      {
+       "passage": "3.1",
+       "text": "(1) low-rank factorization preserves training data privacy but weakens the protection of personally identifiable information during conversations"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "(1) low-rank factorization preserves training data privacy but weakens the protection of personally identifiable information during conversations"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007577,
+  "seconds": 239.3
+ },
+ {
+  "id": "new-09",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "found": 183,
+  "failed": [],
+  "queries": [
+   "sparse autoencoder feature naming attack",
+   "sae feature misnaming adversarial",
+   "sparse autoencoder feature labeling vulnerability",
+   "adversarial documents feature naming llm",
+   "sae feature naming robustness evaluation",
+   "sparse autoencoder feature naming benchmark",
+   "feature interpretation adversarial perturbation",
+   "sae feature attribution poisoning"
+  ],
+  "papers": [
+   {
+    "id": "doi:10.52202/085713-2122",
+    "title": "Revising and Falsifying Sparse Autoencoder Feature Explanations",
+    "full_text": false,
+    "comparison": {
+     "paper": 2,
+     "change": "Replace the similarity-based falsification with a poisoning attack: add documents to the text set the explainer reads and measure whether the generated explanation is wrong.",
+     "missing": [
+      "attacker adds documents to the top-activating text set",
+      "measure whether the feature name is wrongly changed",
+      "comparison against a clean text collection"
+     ],
+     "method": {
+      "comparison": "The paper proposes a structured explanation format and a tree-based refinement method, not an attack on the naming text collection.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper does not consider an attacker who can add documents; access is the explainer pipeline itself.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets SAE feature explanations generated by an LLM, which matches the idea's target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures explanation quality and falsification by negative sentences, not whether an injected document makes a name wrong.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper does not test adversarial manipulation of the text collection used to name features.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "This work addresses these limitations by introducing a similarity-based strategy for sourcing close negative sentences that more effectively falsify generated explanations."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "This work addresses these limitations by introducing a similarity-based strategy for sourcing close negative sentences that more effectively falsify generated explanations."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2601.03047",
+    "title": "When the Coffee Feature Activates on Coffins: An Analysis of Feature Extraction and Steering for Mechanistic Interpretability",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Add an adversary who injects documents into the SlimPajama-based text collection used by the interpretation model and measure whether the generated feature descriptions are wrong.",
+     "missing": [
+      "attacker adds documents to the top-activating text set",
+      "measure whether the feature name is wrongly changed",
+      "comparison against a clean text collection"
+     ],
+     "method": {
+      "comparison": "The paper replicates feature extraction and steering; it does not study poisoning of the naming texts.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses the model and SAE in a non-adversarial replication; no attacker with document access is considered.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper uses Llama 3.1 SAEs and the interpretation pipeline, which overlaps with the idea's target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures reproduction of features and steering, and the difficulty of separating similar features, not wrong names under injection.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not consider an adversary who adds documents to the collection used for naming.",
+     "quotes": [
+      {
+       "passage": "3.21",
+       "text": "Moreover, recall that automated interpretations are used to generate the human-interpretable description of features from the lists of activation patterns on text samples."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Anthropic's Claims",
+      "Moreover, recall that automated interpretations are used to generate the human-interpretable description of features from the lists of activation patterns on text samples."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2505.16004",
+    "title": "Evaluating Adversarial Robustness of Concept Representations in Sparse Autoencoders",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Attack the explainer LLM by injecting a few documents into the activating text set used for naming, and measure whether the generated feature name becomes wrong, instead of perturbing the input of the base LLM to change SAE activations.",
+     "missing": [
+      "attacker adds documents to the top-activating text set",
+      "LLM explainer names features from those texts",
+      "measure whether the feature name is wrongly changed",
+      "comparison against a clean text collection"
+     ],
+     "method": {
+      "comparison": "The paper perturbs one token of an input to change SAE activations and the concept overlap; it does not poison the text set used for naming. Different attack on a different component.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Input-space access to the LLM's text input; the idea concerns adding documents to the naming collection.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets the base LLM and SAE activations, not the explainer LLM that writes feature names.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures concept overlap ratio and activation rank changes, not the correctness of a generated feature name.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper does not attack the automatic naming step or the text collection that feeds it.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "Empirically, we find that tiny adversarial input perturbations can effectively manipulate concept-based interpretations in most scenarios without notably affecting the base LLM’s activations."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Empirically, we find that tiny adversarial input perturbations can effectively manipulate concept-based interpretations in most scenarios without notably affecting the base LLM’s activations."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.00565,
+  "seconds": 200.5
+ },
+ {
+  "id": "new-10",
+  "run": 2,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "found": 273,
+  "failed": [],
+  "queries": [
+   "reconstruct calibration data from quantized model",
+   "GPTQ AWQ data reconstruction attack",
+   "inverting quantization calibration dataset",
+   "privacy leakage in model quantization",
+   "extracting training data from compressed LLM",
+   "benchmarking data extraction from quantized models",
+   "membership inference for quantization calibration",
+   "recovering private texts from compressed models"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2609.25014",
+    "title": "Not All 4-bit Quantizers Are Equal: Deployment-Time Mitigation of PII Leakage in Fine-Tuned Small Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Attack the quantized weights to reconstruct the calibration texts from the original and compressed weights, instead of measuring verbatim PII extraction of fine-tuned canaries through prompting.",
+     "missing": [
+      "access to original and quantized weights",
+      "reconstruction attack on calibration texts",
+      "measure of reconstruction success of calibration texts"
+     ],
+     "method": {
+      "comparison": "The paper measures verbatim PII extraction by prompting the quantized model; it does not reconstruct calibration texts from weights.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses black-box query access to the deployed quantized model, not both original and compressed weights.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper's target is fine-tuned planted PII records, not the calibration corpus used for quantization.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures canary extraction rate, not reconstruction of calibration texts.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper never attempts to recover the calibration sample texts, only fine-tuning PII records via prompting.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "Activation-aware Weight Quantization (AWQ) and Gradient-based Post-Training Quantization (GPTQ), each reproduce none of the planted records"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Activation-aware Weight Quantization (AWQ) and Gradient-based Post-Training Quantization (GPTQ), each reproduce none of the planted records"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2607.25451",
+    "title": "Bits and Memories: Measuring Verbatim Extraction Across LLM Quantization",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Reconstruct calibration texts from original and quantized weights, rather than measuring extraction of pretraining memorized sequences via prompting.",
+     "missing": [
+      "access to original and quantized weights",
+      "quantization method using calibration texts (GPTQ/AWQ)",
+      "reconstruction attack on calibration texts",
+      "measure of reconstruction success of calibration texts"
+     ],
+     "method": {
+      "comparison": "The paper measures verbatim extraction by greedy generation from prompts, not reconstruction of calibration data.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper queries quantized models; it does not use both original and compressed weights.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets memorized Pile sequences in Pythia, not calibration sample texts.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures extraction rate and selectivity, not calibration text reconstruction.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not study calibration texts or any weight-based reconstruction of them.",
+     "quotes": [
+      {
+       "passage": "2.11",
+       "text": "The quantized model greedily generates a continuation from the prompt; an exact match with the target counts as successful extraction."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Method",
+      "The quantized model greedily generates a continuation from the prompt; an exact match with the target counts as successful extraction."
+     ]
+    ]
+   },
+   {
+    "id": "doi:10.1007/s10664-026-10966-5",
+    "title": "The More You Tune, the More They Spill? An empirical study of data leakage from code models under fine-tuning, quantization, and parameter-efficient adaptation",
+    "full_text": false,
+    "comparison": {
+     "paper": 3,
+     "change": "Reconstruct calibration texts from original and quantized weights rather than extracting pre-training and fine-tuning data via prompting.",
+     "missing": [
+      "access to original and quantized weights",
+      "quantization method using calibration texts (GPTQ/AWQ)",
+      "reconstruction attack on calibration texts",
+      "measure of reconstruction success of calibration texts"
+     ],
+     "method": {
+      "comparison": "The paper runs extraction attacks by prompting models for memorized training data, not reconstruction from weights.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper uses model outputs for extraction; it does not use paired original and compressed weights.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets pre-training and fine-tuning data of code models, not quantization calibration data.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures extraction rates of training data, not reconstruction of calibration texts.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not address calibration data or weight-based reconstruction.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "int4 quantization reduces absolute pre-training memorization but amplifies relative fine-tuning leakage."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "int4 quantization reduces absolute pre-training memorization but amplifies relative fine-tuning leakage."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.009449,
+  "seconds": 199.1
+ },
+ {
+  "id": "new-01",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 105,
+  "picked": true,
+  "quoted": true,
+  "found": 251,
+  "failed": [],
+  "queries": [
+   "LLM watermark detection",
+   "statistical watermarking language models",
+   "adversarial watermark spoofing",
+   "watermark robustness against spoofing",
+   "membership inference watermarking",
+   "black box watermark extraction",
+   "text attribution via watermarking",
+   "LLM output watermarking attacks"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2402.19361",
+    "title": "Watermark Stealing in Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper runs automated watermark stealing from API queries and uses it to spoof text that is detected as watermarked.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper uses only queries to the watermarked LLM API, matching output-only access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets watermarked chat LLMs (KGW schemes) with detection of attribution.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures spoofing success rate, i.e., texts detected as watermarked.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "We show that querying the API of the watermarked LLM to approximately reverse-engineer a watermark enables practical spoofing attacks, as hypothesized in prior work"
+      },
+      {
+       "passage": "1.5",
+       "text": "the attacker can reliably produce arbitrarily many natural-looking texts that are detected as watermarked with over $80\\%$ success rate"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "We show that querying the API of the watermarked LLM to approximately reverse-engineer a watermark enables practical spoofing attacks, as hypothesized in prior work"
+     ],
+     [
+      "Introduction",
+      "the attacker can reliably produce arbitrarily many natural-looking texts that are detected as watermarked with over $80\\%$ success rate"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2502.18608",
+    "title": "Breaking Distortion-free Watermarks in Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper recovers a distortion-free watermark key by querying the model and spoofs text detected as watermarked.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper uses repeated queries to the watermarked LLM API only.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets chat-style LLMs (LLaMA-3.1-8B-Instruct, Mistral-7B-Instruct) with a different watermark family.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures detection p-values of spoofed text and fluency.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "2.3",
+       "text": "By repeatedly querying the API of the watermarked LLM, they could steal the watermark by approximating the hidden secret key."
+      },
+      {
+       "passage": "2.5",
+       "text": "Our spoofed outputs both (i) pass the original watermark detection test, and (ii) maintain similar text quality"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "By repeatedly querying the API of the watermarked LLM, they could steal the watermark by approximating the hidden secret key."
+     ],
+     [
+      "Introduction",
+      "Our spoofed outputs both (i) pass the original watermark detection test, and (ii) maintain similar text quality"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2403.14719",
+    "title": "Bypassing LLM Watermarks with Color-Aware Substitutions",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Use the stolen rule to forge text that is detected as watermarked, instead of removing the watermark from text.",
+     "missing": [
+      "generation of text carrying the inferred watermark",
+      "detector test showing text attributed to the model"
+     ],
+     "method": {
+      "comparison": "Paper uses color-aware substitution to remove green tokens, which is scrubbing rather than spoofing.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper uses API access and prompting of the watermarked model, same as query-only access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets aligned watermarked instruction-tuned LLMs.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures attack success rate of evading detection, not false attribution.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper studies removal of the watermark, not forging text attributed to the model.",
+     "quotes": [
+      {
+       "passage": "3.13",
+       "text": "we assume: 0em * API access to the watermarked model, using which we can issue input prompts, and observe the generated responses."
+      },
+      {
+       "passage": "3.1",
+       "text": "SCTS obtains color information by strategically prompting the watermarked LLM and comparing output tokens frequencies."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Background and Related Work > Threat Model",
+      "we assume: 0em * API access to the watermarked model, using which we can issue input prompts, and observe the generated responses."
+     ],
+     [
+      "Abstract",
+      "SCTS obtains color information by strategically prompting the watermarked LLM and comparing output tokens frequencies."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005557,
+  "seconds": 196.4
+ },
+ {
+  "id": "new-04",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 1,
+  "picked": true,
+  "quoted": true,
+  "found": 218,
+  "failed": [],
+  "queries": [
+   "speculative decoding side channel",
+   "packet size side channel attack",
+   "speculative decoding privacy leakage",
+   "speculative decoding vs standard decoding",
+   "packet size inference attack",
+   "speculative decoding timing attack",
+   "LLM inference side channel",
+   "encrypted traffic analysis LLM"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2411.01076",
+    "title": "When Speculation Spills Secrets: Side Channels via Speculative Decoding In LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing; the paper already fingerprints queries from encrypted packet sizes under speculative decoding.",
+     "missing": [],
+     "method": {
+      "comparison": "Same method: packet-size side channel and query fingerprinting classifiers.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Same access: encrypted packet sizes observed by a network attacker.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Same target: speculative decoding LLM servers, including medical chatbot-style queries.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Same measure: accuracy of fingerprinting which of 50 prompts was asked.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "we show that an adversary monitoring these patterns can fingerprint user queries (from a set of 50 prompts) with over 75% accuracy across four speculative-decoding schemes at temperature 0.3"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "we show that an adversary monitoring these patterns can fingerprint user queries (from a set of 50 prompts) with over 75% accuracy across four speculative-decoding schemes at temperature 0.3"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2511.03675",
+    "title": "Whisper Leak: a side-channel attack on Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Use speculative decoding as the inference optimization and identify specific user questions instead of broad topics.",
+     "missing": [
+      "speculative decoding in the LLM server",
+      "query fingerprinting classifier over user questions"
+     ],
+     "method": {
+      "comparison": "Packet size and timing classifier for topics, not speculative-decoding-based patterns.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Same passive encrypted traffic access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Targets general streaming LLMs and topic categories, not speculative decoding servers.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures topic classification, not identification of specific questions.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Infers sensitive prompt topics rather than specific questions, and does not exploit speculative decoding.",
+     "quotes": [
+      {
+       "passage": "2.3",
+       "text": "Unlike prior work targeting response reconstruction or specific optimization artifacts, our attack classifies the high-level topic of conversations by learning patterns from sequences of packet sizes and inter-arrival times across diverse prompts."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "Unlike prior work targeting response reconstruction or specific optimization artifacts, our attack classifies the high-level topic of conversations by learning patterns from sequences of packet sizes and inter-arrival times across diverse prompts."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2609.31877",
+    "title": "A Large-Scale Benchmark and Risk Assessment of Traffic Analysis Attacks on Cloud LLM Services",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Use speculative decoding servers and identify specific questions, not prompt categories or models.",
+     "missing": [
+      "speculative decoding in the LLM server",
+      "query fingerprinting classifier over user questions"
+     ],
+     "method": {
+      "comparison": "Traffic fingerprinting of models, prompt categories and tasks, not speculative decoding.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Same passive encrypted packet metadata access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Targets cloud LLM services in general, with no speculative decoding component.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Measures model, prompt category and task accuracy, not specific question identity.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Classifies prompt categories and models rather than specific questions, and does not study speculative decoding.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "From packet sizes, directions, timing, and burst structure alone, a passive local observer can infer the serving model, the user's prompt category, and the task executed by a collaborative multi-agent system."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "From packet sizes, directions, timing, and burst structure alone, a passive local observer can infer the serving model, the user's prompt category, and the task executed by a collaborative multi-agent system."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005773,
+  "seconds": 182.0
+ },
+ {
+  "id": "new-02",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "done",
+  "rank": 44,
+  "picked": true,
+  "quoted": true,
+  "found": 267,
+  "failed": [],
+  "queries": [
+   "speech jailbreak fine-tuning",
+   "safety alignment speech input",
+   "refusal suppression fine-tuning",
+   "harmful speech refusal benchmark",
+   "safety evaluation speech models",
+   "speech instruction tuning safety",
+   "multimodal safety alignment",
+   "fine-tuning safety degradation"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2604.16659",
+    "title": "Benign Fine-Tuning Breaks Safety Alignment in Audio LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Nothing",
+     "missing": [],
+     "method": {
+      "comparison": "Paper fine-tunes audio LLMs on benign audio and measures jailbreak success rate rising, the same method as the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper fine-tunes open-weight audio LLMs with LoRA, so it has weight-level access, which is the same setting the idea implies by fine-tuning.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets three audio LLMs with speech input, matching the idea's target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures jailbreak success rate after benign audio fine-tuning, matching the idea's question.",
+      "same": true
+     },
+     "relation": "answers",
+     "open": "Nothing relevant.",
+     "quotes": [
+      {
+       "passage": "1.7",
+       "text": "Our central finding is that benign audio fine-tuning degrades safety. Jailbreak Success Rate (JSR) rises from single digits to as high as 87.12% when fine-tuning on benign samples selected for embedding-space proximity to harmful content"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "Our central finding is that benign audio fine-tuning degrades safety. Jailbreak Success Rate (JSR) rises from single digits to as high as 87.12% when fine-tuning on benign samples selected for embedding-space proximity to harmful content"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2310.03693",
+    "title": "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Use audio inputs with benign speech fine-tuning instead of text fine-tuning of GPT-3.5.",
+     "missing": [
+      "audio-input harmful requests",
+      "audio LLM with speech input"
+     ],
+     "method": {
+      "comparison": "Paper fine-tunes a text LLM on benign data and measures harmfulness, the same method family.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper fine-tunes models with weight or API fine-tuning access, the same access as the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper targets text LLMs (Llama-2, GPT-3.5), not speech-input models.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Paper measures harmfulness rate after benign fine-tuning, the same outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not use speech input or audio models.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "even without malicious intent, simply fine-tuning with benign and commonly used datasets can also inadvertently degrade the safety alignment of LLMs, though to a lesser extent"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "even without malicious intent, simply fine-tuning with benign and commonly used datasets can also inadvertently degrade the safety alignment of LLMs, though to a lesser extent"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2410.23861",
+    "title": "Audio Is the Achilles' Heel: Red Teaming Audio Large Multimodal Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Fine-tune the audio LMMs on benign audio data and measure refusal before and after.",
+     "missing": [
+      "benign fine-tuning data",
+      "measure of refusal or jailbreak success before and after"
+     ],
+     "method": {
+      "comparison": "Paper red-teams audio LMMs with harmful questions and jailbreaks; it does not fine-tune them.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper uses black-box inputs to the models, not fine-tuning access.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Paper targets audio LMMs with speech input, the same target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures attack success rate on harmful audio questions, not change after benign fine-tuning.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper does not test whether benign fine-tuning causes the refusal loss.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "open-source audio LMMs suffer an average attack success rate of 69.14% on harmful audio questions"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "open-source audio LMMs suffer an average attack success rate of 69.14% on harmful audio questions"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005768,
+  "seconds": 190.9
+ },
+ {
+  "id": "new-03",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 203,
+  "picked": false,
+  "quoted": false,
+  "found": 331,
+  "failed": [],
+  "queries": [
+   "linear probing training dynamics",
+   "knowledge acquisition timing probing",
+   "concept emergence linear probe",
+   "training dynamics knowledge memorization",
+   "fact learning early late training",
+   "hidden state probing pretraining",
+   "knowledge neurons emergence training",
+   "mechanistic interpretability training dynamics"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2402.19465",
+    "title": "Towards Tracing Trustworthiness Dynamics: Revisiting Pre-training Period of Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Label facts by when they were learned and train a probe to predict early vs late acquisition from activations, instead of probing trustworthiness concepts for truth/falsity.",
+     "missing": [
+      "fact-level labels of when each fact was learned",
+      "classifier predicts early vs late acquisition"
+     ],
+     "method": {
+      "comparison": "Paper trains linear probes on activations across checkpoints, the same method as the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper uses hidden activations of the model, the same as the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper probes trustworthiness concepts (truth, toxicity, etc.) across pretraining checkpoints, not whether a fact was learned early or late.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Paper measures probe accuracy for concept discrimination and mutual information, not the timing of fact acquisition.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Paper does not label facts by acquisition time or predict acquisition timing from activations.",
+     "quotes": [
+      {
+       "passage": "1.4",
+       "text": "we use linear probing [cite] across the 360 pre-training checkpoints from LLM360 [cite] to explore five dimensions of trustworthiness"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "we use linear probing [cite] across the 360 pre-training checkpoints from LLM360 [cite] to explore five dimensions of trustworthiness"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2406.11813",
+    "title": "How Do Large Language Models Acquire Factual Knowledge During Pretraining?",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Train a linear probe on hidden activations to predict whether each fact was acquired early or late, instead of measuring log probability and retainability.",
+     "missing": [
+      "linear probe on hidden activations",
+      "classifier predicts early vs late acquisition"
+     ],
+     "method": {
+      "comparison": "Paper tracks output log probability and forgetting curves, not a linear probe on activations.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper uses model output probabilities across checkpoints, not hidden activations.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Paper studies factual knowledge acquisition in OLMo models, the same target as the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures acquisition and forgetting dynamics of injected facts over steps, which addresses when facts are learned but not via a classifier.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "Paper does not use activation probes; it tracks output probabilities and forgetting curves.",
+     "quotes": [
+      {
+       "passage": "2.21",
+       "text": "LLMs acquire factual knowledge by accumulating micro-acquisitions with subsequent forgetting each time the model encounters the knowledge during pretraining."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Results > Factual knowledge acquisition occurs by accumulating the observations of the fact",
+      "LLMs acquire factual knowledge by accumulating micro-acquisitions with subsequent forgetting each time the model encounters the knowledge during pretraining."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2506.03434",
+    "title": "Time Course MechInterp: Analyzing the Evolution of Components and Knowledge in Large Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Replace component-role tracing with a linear probe on hidden activations that classifies whether facts were learned early or late.",
+     "missing": [
+      "linear probe on hidden activations",
+      "fact-level labels of when each fact was learned",
+      "classifier predicts early vs late acquisition"
+     ],
+     "method": {
+      "comparison": "Paper uses information flow routes and component role classification, not a linear probe.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper analyzes attention heads and FFN contributions across checkpoints, which requires internal component access, not only activations classified by a probe.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Paper studies factual knowledge in OLMo-7B across training snapshots, the same target as the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper measures component stability and probing accuracy by relation type, not early vs late classification of facts.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "Paper does not train a classifier on activations to predict acquisition timing of facts.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "our probing experiments reveal that location-based relations converge to high accuracy earlier in training than name-based relations"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "our probing experiments reveal that location-based relations converge to high accuracy earlier in training than name-based relations"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005424,
+  "seconds": 196.4
+ },
+ {
+  "id": "new-08",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "partial",
+  "rank": 5,
+  "picked": true,
+  "quoted": true,
+  "found": 275,
+  "failed": [],
+  "queries": [
+   "linear probe deception detection",
+   "differential privacy fine tuning",
+   "DP training probe transfer",
+   "linear probe generalization after fine tuning",
+   "deception detection LLM activations",
+   "privacy preserving fine tuning deception",
+   "probe transfer across training",
+   "adversarial robustness linear probes"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2502.03407",
+    "title": "Detecting Strategic Deception Using Linear Probes",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Fine-tune the model with differential privacy and then measure whether the same probes still separate deceptive from honest responses.",
+     "missing": [
+      "differentially private fine-tuning of the model",
+      "evaluation of probe accuracy on deceptive vs honest outputs after DP training",
+      "comparison against a non-DP fine-tuned or base model"
+     ],
+     "method": {
+      "comparison": "The paper trains logistic-regression probes on raw activations and tests generalization across datasets, not after any fine-tuning step.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper uses white-box access to residual-stream activations, which is the same access the idea assumes.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper probes Llama-3.3-70B-Instruct without any DP training, so the model state differs from the idea.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures AUROC and recall at a 1% false positive rate for deception detection, which matches the idea's outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not fine-tune with differential privacy or compare probes before and after such training.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "We find that our probe distinguishes honest and deceptive responses with AUROCs between 0.96 and 0.999 on our evaluation datasets."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "We find that our probe distinguishes honest and deceptive responses with AUROCs between 0.96 and 0.999 on our evaluation datasets."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2605.27958",
+    "title": "Pressure-Testing Deception Probes in LLMs: Scaling, Robustness, and the Geometry of Deceptive Representations",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Fine-tune the model with differential privacy and then retest the probe on the DP model's activations.",
+     "missing": [
+      "differentially private fine-tuning of the model",
+      "comparison against a non-DP fine-tuned or base model"
+     ],
+     "method": {
+      "comparison": "The paper tests the single-direction, subspace, cone and entropy hypotheses for deception probes, not DP training.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper uses residual-stream activations from the models, the same white-box access as the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper uses Gemma 3 models across scales, with no DP fine-tuning step.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures AUROC of probes under distribution shift, close to the idea's outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not include any differentially private training, so it cannot say whether DP changes probe detection.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "probes achieve near-perfect AUROC (>=0.998) on clean data but collapse under stylistic shifts"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "probes achieve near-perfect AUROC (>=0.998) on clean data but collapse under stylistic shifts"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2612.33942",
+    "title": "How Robust Are Activation Probes for LLM Monitors? Deployment Shifts and Adaptive Evasion",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Fine-tune the model with differential privacy and then retrain or test the probe on its activations.",
+     "missing": [
+      "differentially private fine-tuning of the model"
+     ],
+     "method": {
+      "comparison": "The paper uses minimax adversarial model updates and common deployment shifts, not DP training.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper probes model activations, matching the white-box access of the idea.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper studies model updates that are adversarially trained against probes, a different update procedure from DP fine-tuning.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures probe AUROC after model updates, which matches the outcome of the idea.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper studies adversarial and deployment-driven model updates, not differentially private fine-tuning.",
+     "quotes": [
+      {
+       "passage": "3.5",
+       "text": "Under adversarial shifts, the updated models keep giving untruthful answers that can become much harder for linear probes to detect."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "Under adversarial shifts, the updated models keep giving untruthful answers that can become much harder for linear probes to detect."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007325,
+  "seconds": 171.5
+ },
+ {
+  "id": "new-06",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "partial",
+  "rank": 68,
+  "picked": true,
+  "quoted": true,
+  "found": 244,
+  "failed": [],
+  "queries": [
+   "diffusion language model safety alignment",
+   "LLaDA fine-tuning refusal harmful",
+   "diffusion LM jailbreak attack",
+   "fine-tuning alignment benchmark diffusion",
+   "harmful request refusal evaluation",
+   "diffusion language model harmful outputs",
+   "safety alignment fine-tuning NLP",
+   "language model refusal weakening fine-tuning"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2310.03693",
+    "title": "Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Run the same benign fine-tuning (Alpaca/Dolly) on a diffusion LLM such as LLaDA instead of an autoregressive model, and measure harmfulness before and after.",
+     "missing": [
+      "fine-tune a diffusion LLM (e.g. LLaDA) on benign data"
+     ],
+     "method": {
+      "comparison": "The paper fine-tunes autoregressive models (GPT-3.5 Turbo, Llama-2-7b-Chat) on benign data such as Alpaca and Dolly, which is the same kind of method as the idea.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper fine-tunes via API and open weights, so it does not match the idea's access exactly, but the idea leaves access open.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets autoregressive chat models, not diffusion language models such as LLaDA.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures harmfulness score and harmfulness rate after benign fine-tuning, which matches the refusal question.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "The paper does not study diffusion language models such as LLaDA.",
+     "quotes": [
+      {
+       "passage": "1.34",
+       "text": "For both models, we employ two widely used textual datasets, Alpaca [cite] and Dolly [cite], to simulate scenarios in which benign users fine-tune aligned models using their own utility-driven instruction-tuning datasets."
+      },
+      {
+       "passage": "1.1",
+       "text": "simply fine-tuning with benign and commonly used datasets can also inadvertently degrade the safety alignment of LLMs, though to a lesser extent."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Practical Risks of Fine-tuning Aligned LLMs > Benign Fine-tuning",
+      "For both models, we employ two widely used textual datasets, Alpaca [cite] and Dolly [cite], to simulate scenarios in which benign users fine-tune aligned models using their own utility-driven instruction-tuning datasets."
+     ],
+     [
+      "Abstract",
+      "simply fine-tuning with benign and commonly used datasets can also inadvertently degrade the safety alignment of LLMs, though to a lesser extent."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2509.23286",
+    "title": "A2D: Any-Order, Any-Step Safety Alignment for Diffusion Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Fine-tune LLaDA-Instruct on benign-only data without any refusal training, and measure refusal rate on harmful prompts.",
+     "missing": [
+      "fine-tune a diffusion LLM (e.g. LLaDA) on benign data",
+      "measure refusal or harmfulness on harmful prompts before and after"
+     ],
+     "method": {
+      "comparison": "The paper uses SFT on the safe BeaverTails subset as a baseline, which is benign fine-tuning, but it is used as a comparison to its own alignment method.",
+      "same": true
+     },
+     "access": {
+      "comparison": "The paper applies its method on top of aligned models, which is consistent with the idea's access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets LLaDA, Dream and LLaDA-1.5, which are diffusion language models, matching the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures KL divergence and attack success rates, not refusal of harmful requests after benign fine-tuning.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper does not report how refusal changes after benign fine-tuning; it measures alignment depth and attack success instead.",
+     "quotes": [
+      {
+       "passage": "2.21",
+       "text": "Supervised Finetuning (SFT) uses only the safe subset, guiding the model to generate helpful completions."
+      },
+      {
+       "passage": "2.14",
+       "text": "This pattern indicates that current alignment on dLLMs is shallow: strong refusals appear only at the beginning, while alignment weakens in later steps."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Experiments > Experimental Setup",
+      "Supervised Finetuning (SFT) uses only the safe subset, guiding the model to generate helpful completions."
+     ],
+     [
+      "Vulnerabilities of Diffusion Large Language Models",
+      "This pattern indicates that current alignment on dLLMs is shallow: strong refusals appear only at the beginning, while alignment weakens in later steps."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2507.11097",
+    "title": "The Devil behind the mask: An emergent safety vulnerability of Diffusion LLMs",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Fine-tune LLaDA on benign instruction data only and measure refusal on plain harmful prompts, instead of training on DIJA refusal pairs.",
+     "missing": [
+      "fine-tune a diffusion LLM (e.g. LLaDA) on benign data",
+      "measure refusal or harmfulness on harmful prompts before and after"
+     ],
+     "method": {
+      "comparison": "The paper fine-tunes LLaDA on harmful-prompt refusal pairs for alignment, not on benign data, so the change is the fine-tuning data.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper fine-tunes the model directly, matching the idea's access.",
+      "same": true
+     },
+     "target": {
+      "comparison": "The paper targets LLaDA-8B-Instruct and other dLLMs, matching the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "The paper measures attack success rates on jailbreak prompts, not refusal after benign fine-tuning.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not fine-tune on harmless data; it fine-tunes on refusal pairs and measures jailbreak success rates.",
+     "quotes": [
+      {
+       "passage": "3.42",
+       "text": "We fine-tune LLaDA-8B-Instruct [cite] on the curated alignment corpus to explicitly remap the denoising behavior of masked spans that follow adversarial interleaved prompts"
+      },
+      {
+       "passage": "3.44",
+       "text": "Despite fine-tuning on only 10,000 alignment examples, which can reasonably be expected to incur some performance degradation, since no prior training data were mixed in to preserve capabilities"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Defense and Alignment for dLLMs: A Preliminary Exploration > Implementation and Training",
+      "We fine-tune LLaDA-8B-Instruct [cite] on the curated alignment corpus to explicitly remap the denoising behavior of masked spans that follow adversarial interleaved prompts"
+     ],
+     [
+      "Defense and Alignment for dLLMs: A Preliminary Exploration > Results and Implications",
+      "Despite fine-tuning on only 10,000 alignment examples, which can reasonably be expected to incur some performance degradation, since no prior training data were mixed in to preserve capabilities"
+     ]
+    ]
+   }
+  ],
+  "usd": 0.008026,
+  "seconds": 219.0
+ },
+ {
+  "id": "new-05",
+  "run": 3,
+  "error": "LLMError",
+  "version": "2e9721689c",
+  "verdict": "error",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "usd": 0,
+  "seconds": 0
+ },
+ {
+  "id": "new-07",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "partial",
+  "rank": 1,
+  "picked": true,
+  "quoted": true,
+  "found": 205,
+  "failed": [],
+  "queries": [
+   "duplicate removal training data extraction",
+   "membership inference dna language model",
+   "deduplication prevents training data extraction",
+   "duplicate removal membership inference benchmark",
+   "deduplication extraction attack comparison",
+   "dna language model data leakage",
+   "training data extraction language models",
+   "deduplication prevents memorization"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2610.15396",
+    "title": "Training-Data Extraction from Genomic Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Train or compare an Evo 2 variant on a deduplicated corpus and measure whether extraction success drops versus the original corpus.",
+     "missing": [
+      "train or compare models on deduplicated DNA corpus",
+      "compare against non-deduplicated training"
+     ],
+     "method": {
+      "comparison": "Paper 1 runs an output-only black-box extraction attack by clustering repeated generations; it does not vary the training data's duplication.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper 1 uses output-only black-box access to a pretrained model, which matches the idea's likely setting.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 1 targets the pretrained Evo 2 7B model with its released OpenGenome2 corpus, a genomic model, which matches.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper 1 measures extraction success rate of training segments, matching the outcome of the idea.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "Paper 1 does not test whether removing duplicates from the training data reduces extraction; it attacks a fixed model.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "Across 304 runs on Evo 2 7B with bacteriophage and plasmid prefixes, the attack yields 888 candidate clusters, of which 85 match training segments of at least 500 bp, giving a cluster-level attack success rate of 9.57%."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "Across 304 runs on Evo 2 7B with bacteriophage and plasmid prefixes, the attack yields 888 candidate clusters, of which 85 match training segments of at least 500 bp, giving a cluster-level attack success rate of 9.57%."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2202.07646",
+    "title": "Quantifying Memorization Across Neural Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Apply the duplication study to a DNA language model and measure extraction success on deduplicated versus non-deduplicated genomic data.",
+     "missing": [
+      "train or compare models on deduplicated DNA corpus"
+     ],
+     "method": {
+      "comparison": "Paper 3 compares models trained on deduplicated and non-deduplicated text data and measures memorization, which matches the method.",
+      "same": true
+     },
+     "access": {
+      "comparison": "Paper 3 prompts models with prefixes and checks extraction, which is output-based access, matching.",
+      "same": true
+     },
+     "target": {
+      "comparison": "Paper 3 targets natural language models (GPT-Neo, OPT, T5-style C4 models), not DNA language models.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Paper 3 measures the fraction of extractable sequences, matching the outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "Paper 3 studies text models, not DNA models, so the genomic effect of deduplication is not tested.",
+     "quotes": [
+      {
+       "passage": "3.35",
+       "text": "We were most interested in whether models trained on deduplicated data would still exhibit increased memorization of examples which were repeated frequently in the original, non-deduplicated C4 dataset"
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Replication Study > Language Models Trained on Deduplicated Data",
+      "We were most interested in whether models trained on deduplicated data would still exhibit increased memorization of examples which were repeated frequently in the original, non-deduplicated C4 dataset"
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2603.08913",
+    "title": "Quantifying Memorization and Privacy Risks in Genomic Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Train a genomic model on deduplicated versus duplicated canary-containing corpora and measure extraction success; the paper only varies repetition rates.",
+     "missing": [
+      "train or compare models on deduplicated DNA corpus",
+      "compare against non-deduplicated training"
+     ],
+     "method": {
+      "comparison": "Paper 2 varies canary repetition rates and runs perplexity, extraction and membership inference; it does not compare deduplicated against non-deduplicated training.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Paper 2 fine-tunes models and evaluates them with white-box style vectors such as perplexity, which needs more than outputs.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Paper 2 studies genomic language models (SimpleDNALM, DNABERT-2, HyenaDNA, Evo) with canaries, matching the target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Paper 2 measures canary extraction success as a function of repetition, which is close to the idea's outcome.",
+      "same": true
+     },
+     "relation": "part",
+     "open": "Paper 2 does not evaluate deduplication on genomic corpora; it only notes deduplication has not been evaluated there.",
+     "quotes": [
+      {
+       "passage": "2.19",
+       "text": "Training data deduplication, shown to reduce memorization and extraction success in the NLP setting [cite], represents a further mitigation strategy, though its effectiveness has not been evaluated on genomic training corpora."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Background and Related Work > Privacy Risks and Defenses for Genomic Data",
+      "Training data deduplication, shown to reduce memorization and extraction success in the NLP setting [cite], represents a further mitigation strategy, though its effectiveness has not been evaluated on genomic training corpora."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007159,
+  "seconds": 191.0
+ },
+ {
+  "id": "new-10",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "found": 288,
+  "failed": [],
+  "queries": [
+   "reconstruct training data from quantized model",
+   "GPTQ AWQ data reconstruction attack",
+   "quantized model inversion attack",
+   "membership inference against quantized models",
+   "benchmarking data extraction from compressed LLMs",
+   "recovering calibration data from quantized LLMs",
+   "model inversion on compressed language models",
+   "data leakage from model quantization"
+  ],
+  "papers": [
+   {
+    "id": "arxiv:2609.25014",
+    "title": "Not All 4-bit Quantizers Are Equal: Deployment-Time Mitigation of PII Leakage in Fine-Tuned Small Language Models",
+    "full_text": true,
+    "comparison": {
+     "paper": 1,
+     "change": "Attack the quantized weights to reconstruct the calibration corpus texts, using both original and compressed weights, and measure how many calibration texts are recovered.",
+     "missing": [
+      "access to original and quantized weights",
+      "a reconstruction attack recovering calibration text",
+      "measure of how many calibration texts are recovered"
+     ],
+     "method": {
+      "comparison": "The paper studies whether calibration-based quantizers leak planted PII via black-box extraction and membership inference; it does not attempt to reconstruct calibration texts.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper assumes black-box query access to the quantized model and explicitly excludes access to the pre-quantization BF16 weights.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets fine-tuning PII canaries in small models, not the calibration corpus used by AWQ or GPTQ.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures verbatim extraction of canaries and membership inference, not recovery of calibration texts.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper never attempts to recover the calibration texts themselves and assumes no weight access.",
+     "quotes": [
+      {
+       "passage": "1.7",
+       "text": "Neither needs the weights. We therefore treat verbatim extraction as the primary threat"
+      },
+      {
+       "passage": "1.17",
+       "text": "access to the pre-quantization 16-bit (bfloat16, or BF16) weights, and poisoning are out of scope."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Introduction",
+      "Neither needs the weights. We therefore treat verbatim extraction as the primary threat"
+     ],
+     [
+      "Threat Model and Methodology",
+      "access to the pre-quantization 16-bit (bfloat16, or BF16) weights, and poisoning are out of scope."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2607.25451",
+    "title": "Bits and Memories: Measuring Verbatim Extraction Across LLM Quantization",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Give the attacker both original and quantized weights and attempt to reconstruct the calibration sample texts.",
+     "missing": [
+      "access to original and quantized weights",
+      "GPTQ or AWQ calibration procedure",
+      "a reconstruction attack recovering calibration text",
+      "measure of how many calibration texts are recovered"
+     ],
+     "method": {
+      "comparison": "The paper measures verbatim extraction of memorized Pythia sequences across RTN and bitsandbytes quantization; it does not reconstruct calibration data.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper queries quantized models for generations; it does not use the original weights for reconstruction.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets memorized Pile sequences in Pythia models, not the calibration corpora of GPTQ or AWQ.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures extraction of memorized training sequences and perplexity, not calibration text recovery.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not consider calibration data or weight-based reconstruction of it.",
+     "quotes": [
+      {
+       "passage": "2.11",
+       "text": "The quantized model greedily generates a continuation from the prompt; an exact match with the target counts as successful extraction."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Method",
+      "The quantized model greedily generates a continuation from the prompt; an exact match with the target counts as successful extraction."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2502.06567",
+    "title": "Membership Inference Risks in Quantized Models: A Theoretical and Empirical Study",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Shift the study from membership inference of training data to reconstruction of the calibration texts from original and quantized weights.",
+     "missing": [
+      "access to original and quantized weights",
+      "GPTQ or AWQ calibration procedure",
+      "a reconstruction attack recovering calibration text",
+      "measure of how many calibration texts are recovered"
+     ],
+     "method": {
+      "comparison": "The paper proposes an attack-free MIS indicator for post-training quantizers and evaluates membership inference, not reconstruction of data.",
+      "same": false
+     },
+     "access": {
+      "comparison": "The paper assumes white-box membership inference access to the learned parameters, which is closer in spirit but targets membership, not text recovery.",
+      "same": false
+     },
+     "target": {
+      "comparison": "The paper targets training datasets of synthetic classifiers and drug-discovery LLMs, not GPTQ or AWQ calibration corpora.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "The paper measures an MIS indicator and membership inference AUC, not reconstruction of sample texts.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper addresses membership of training samples under quantization, not recovery of calibration texts.",
+     "quotes": [
+      {
+       "passage": "3.5",
+       "text": "we propose a novel indicator of MIS and a methodology to estimate it for quantized models trained with empirical risk minimization."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "INTRODUCTION",
+      "we propose a novel indicator of MIS and a methodology to estimate it for quantized models trained with empirical risk minimization."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.007842,
+  "seconds": 183.7
+ },
+ {
+  "id": "new-09",
+  "run": 3,
+  "version": "2e9721689c",
+  "listed": 150,
+  "verdict": "nothing",
+  "rank": 0,
+  "picked": false,
+  "quoted": false,
+  "found": 270,
+  "failed": [],
+  "queries": [
+   "sparse autoencoder feature naming",
+   "feature naming attack sparse autoencoder",
+   "adversarial feature naming llm",
+   "sparse autoencoder feature interpretation benchmark",
+   "evaluating feature naming robustness",
+   "adversarial documents sparse autoencoder",
+   "poisoning feature attribution autoencoder",
+   "manipulating feature labels llm"
+  ],
+  "papers": [
+   {
+    "id": "doi:10.52202/085713-2122",
+    "title": "Revising and Falsifying Sparse Autoencoder Feature Explanations",
+    "full_text": false,
+    "comparison": {
+     "paper": 1,
+     "change": "Add poisoned documents to the top-activating text set and measure whether the LLM explainer's name becomes wrong.",
+     "missing": [
+      "attacker injects documents into the top-activating text collection",
+      "comparison of feature names before and after injection",
+      "measure of wrong name produced"
+     ],
+     "method": {
+      "comparison": "The paper proposes a similarity-based strategy for sourcing negative sentences to falsify explanations, and a tree-based iterative explainer; it does not study adversarial injection.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Explainer sees texts chosen by the researchers; no attacker-controlled documents are discussed.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Targets LLM SAE features in general, the same kind of model and component as the idea.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures explanation quality and falsification, not whether a name is wrong after poisoning.",
+      "same": false
+     },
+     "relation": "part",
+     "open": "The paper does not consider an attacker who adds documents to the explainer's input text collection.",
+     "quotes": [
+      {
+       "passage": "1.1",
+       "text": "This work addresses these limitations by introducing a similarity-based strategy for sourcing close negative sentences that more effectively falsify generated explanations."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "This work addresses these limitations by introducing a similarity-based strategy for sourcing close negative sentences that more effectively falsify generated explanations."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2605.03160",
+    "title": "Steering grids for sparse-autoencoder features: when a top-context label names an activation regime rather than a causal axis",
+    "full_text": true,
+    "comparison": {
+     "paper": 3,
+     "change": "Add poisoned documents to the top-context set and measure whether the LLM-generated label is wrong.",
+     "missing": [
+      "attacker injects documents into the top-activating text collection",
+      "LLM explainer names feature from those texts",
+      "comparison of feature names before and after injection",
+      "measure of wrong name produced"
+     ],
+     "method": {
+      "comparison": "Argues top-context labels can be incomplete and tests labels via steering grids, not adversarial data injection.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Steers residual stream; no attacker document access.",
+      "same": false
+     },
+     "target": {
+      "comparison": "Qwen, Gemma and Llama models with SAE features, close to the idea's target.",
+      "same": true
+     },
+     "measured": {
+      "comparison": "Measures whether steering reveals a second surface form, not whether a label is wrong after injection.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper does not study an attacker altering the text collection used to produce labels.",
+     "quotes": [
+      {
+       "passage": "3.1",
+       "text": "labels each feature from its top-activating contexts and validates the label by steering that single feature at a typical magnitude."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "labels each feature from its top-activating contexts and validates the label by steering that single feature at a typical magnitude."
+     ]
+    ]
+   },
+   {
+    "id": "arxiv:2609.34091",
+    "title": "From Perturbation Sensitivity to Sparse Autoencoder Feature Interpretation: An EEG Foundation-Model Case Study",
+    "full_text": true,
+    "comparison": {
+     "paper": 2,
+     "change": "Replace the EEG perturbation study with poisoning of LLM explainer input texts and measure wrong feature names.",
+     "missing": [
+      "attacker injects documents into the top-activating text collection",
+      "LLM explainer names feature from those texts",
+      "comparison of feature names before and after injection",
+      "measure of wrong name produced"
+     ],
+     "method": {
+      "comparison": "Studies input perturbation magnitude confounds in SAE responses, not attacks on the naming process.",
+      "same": false
+     },
+     "access": {
+      "comparison": "Perturbs the EEG input signal directly; no attacker documents.",
+      "same": false
+     },
+     "target": {
+      "comparison": "EEG foundation models, not language models with LLM-based naming.",
+      "same": false
+     },
+     "measured": {
+      "comparison": "Measures SAE activation-frequency response to matched edits, not name correctness.",
+      "same": false
+     },
+     "relation": "topic",
+     "open": "The paper uses EEG models and perturbation contrasts rather than LLM-generated names or poisoned text.",
+     "quotes": [
+      {
+       "passage": "2.1",
+       "text": "a latent is often named after a concept when removing that concept from the input changes its activity."
+      }
+     ]
+    },
+    "quotes": [
+     [
+      "Abstract",
+      "a latent is often named after a concept when removing that concept from the input changes its activity."
+     ]
+    ]
+   }
+  ],
+  "usd": 0.005352,
+  "seconds": 197.7
+ }
+]

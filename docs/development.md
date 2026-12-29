@@ -1,6 +1,6 @@
 # How Reviewer Zero was developed
 
-An overview, with a focus on testing and on how settings were chosen. Status: 28 December 2026.
+An overview, with a focus on testing and on how settings were chosen. Status: 29 December 2026.
 The main results are in [results/README.md](results/README.md).
 
 ## The app in short
@@ -43,7 +43,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 
 | Layer | What it shows | How |
 |---|---|---|
-| Automated tests (468) | The code does what it should, including errors, limits and privacy | Run by hand before code is committed, with stand-ins for the models and search services |
+| Automated tests (469) | The code does what it should, including errors, limits and privacy | Run by hand before code is committed, with stand-ins for the models and search services |
 | Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
 | Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
 | Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 ideas for prior work (3 runs each), 20 requests for routing |
@@ -120,12 +120,25 @@ be chance. The main weakness remains: ideas that were done only partly or not at
 
 **The problem with these numbers.** The 18 ideas had already been used for the earlier project, and the
 comparison was changed after its errors on them were known. They now only show whether something got worse.
-The final number will come from 10 new ideas. Claude drafted them, Chris corrects them, and the app is not
-run on them before that.
+So the final number comes from new ideas.
+
+**Final evaluation.** Claude drafted 10 new ideas with labels, and Chris checked them. The labels were
+committed before the first run, and nothing was tuned on them. Each idea ran 3 times:
+
+| Label | Right verdict |
+|---|---|
+| Already done | 11 of 15 runs |
+| Partly done | 6 of 9 runs |
+| Nothing found | 6 of 6 runs |
+| **All** | **23 of 30 runs** |
+
+The check never called an idea "already done" by mistake. It missed prior work in 5 runs, and 2 runs ended
+with an error. The likely cause of these errors was found and fixed afterwards. The numbers were left as
+they are.
 
 ## What is not proven yet
 
-- How well the prior work check does on new ideas.
+- How well the prior work check does on ideas from real users. 10 drafted ideas are few.
 - Whether researchers find the app useful. Two or three testers will use it in January.
 - Whether the AUC limit of 0.60 is a good one.
 - That the filter finds every way to hide instructions in a paper. It cannot know them all.
