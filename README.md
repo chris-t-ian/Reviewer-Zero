@@ -30,6 +30,44 @@ privacy researchers find problems in an idea, an experiment plan or a test set.
 - **The split check uses no language model.** A simple classifier tries to tell the two groups apart, and
   its result is compared with 200 random shuffles of the labels.
 
+## Architecture
+
+```mermaid
+flowchart TB
+  accTitle: Architecture of Reviewer Zero
+  accDescr: The page talks to a web API in one container on Railway. The API runs four checks and a chat agent. The split and label checks use no language model. The others reach language models through one model client, and the prior work check also searches arXiv and OpenAlex. The container stores counts, spending, feedback and passages of papers on a volume.
+
+  page["Page in the browser<br/>(React)"]
+
+  subgraph app["One container on Railway"]
+    api["Web API (FastAPI)<br/>visitor limits, queues"]
+    subgraph code["No language model"]
+      split["Is my test data fair?<br/>text classifier"]
+      label["Is this label right?<br/>lookup"]
+    end
+    agent["Chat agent<br/>picks a check,<br/>explains results"]
+    plan["How would I test this?<br/>write, check, repair"]
+    novelty["Has this been done?<br/>search, read, compare"]
+    llm["Model client<br/>spending caps,<br/>allowed providers"]
+  end
+
+  disk[("Volume<br/>counts, spending,<br/>feedback, passages<br/>of papers")]
+  models["OpenRouter<br/>DeepSeek V4 Flash,<br/>Claude Haiku 5.5"]
+  search["arXiv, OpenAlex"]
+
+  page <--> api
+  api --> split & label & agent & plan & novelty
+  agent & plan & novelty --> llm --> models
+  novelty --> search
+  app --> disk
+```
+
+- **Each check is a fixed sequence of steps in plain Python.** The chat agent only picks a check and
+  explains results. It can't run checks or change a verdict.
+- **All model calls go through one client.** It enforces the spending caps and only uses providers that
+  OpenRouter lists as keeping no data.
+- **Uploaded texts stay on the "No language model" side.** The chat gets only the numbers and the verdict.
+
 ## How well it works
 
 | Check | Result |
