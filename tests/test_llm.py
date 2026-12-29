@@ -6,7 +6,7 @@ import sqlite3
 
 import httpx
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from reviewer_zero.core.config import get_config
 from reviewer_zero.core.llm import (
     DailyCapReached,
@@ -236,6 +236,30 @@ def test_nested_object_sent_as_a_string_is_unwrapped(tmp_path):
     for bad in ('{"n": ', "no", '{"n": "x"}'):
         with pytest.raises(LLMError, match="no valid Outer"):
             ask({"inner": bad, "many": [], "text": "t"})
+
+
+def test_surplus_fields_are_dropped_only_from_complete_answers(tmp_path):
+    class Strict(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+
+    class Item(Strict):
+        n: int
+
+    class Outer(Strict):
+        many: list[Item]
+
+    def ask(*arguments):
+        fake = Fake(tmp_path, *[ok(json.dumps(a)) for a in arguments])
+        return fake.client.structured("main", Outer, "s", "u", RunBudget(1), 100), fake
+
+    surplus = {"many": [{"n": 1}, {"n": 2, "target": "x"}], "target": {"same": True}}
+    got, fake = ask(surplus)
+    assert [i.n for i in got.many] == [1, 2] and len(fake.bodies) == 1
+    got, fake = ask({"many": '[{"n": 3, "target": "x"}]'})  # and a list sent as a string
+    assert got.many[0].n == 3 and len(fake.bodies) == 1
+    for bad in ({"target": 1}, {"many": [{"target": 1}]}, {"many": [{"n": "x"}], "target": 1}):
+        with pytest.raises(LLMError, match="no valid Outer"):
+            ask(bad, bad, bad)
 
 
 def test_prompts_and_answers_are_never_logged_or_stored(tmp_path, caplog, capsys):

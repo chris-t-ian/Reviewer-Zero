@@ -156,11 +156,13 @@ class LLMClient:
             try:
                 return schema.model_validate_json(arguments)
             except ValidationError as exc:
-                if fixed := _unwrapped(arguments, exc):
-                    try:
-                        return schema.model_validate(fixed)
-                    except ValidationError as inner:
-                        exc = inner
+                for repair in (_unwrapped, _without_extras):
+                    if fixed := repair(arguments, exc):
+                        arguments = json.dumps(fixed)
+                        try:
+                            return schema.model_validate(fixed)
+                        except ValidationError as inner:
+                            exc = inner
                 problem = _problems(exc)
                 broken = exc.errors()[0]["type"] == "json_invalid"
             messages = first
@@ -272,6 +274,22 @@ def _unwrapped(arguments: str, exc: ValidationError) -> dict[str, Any] | None:
     except (ValueError, AttributeError):
         return None
     return answer | inner
+
+
+def _without_extras(arguments: str, exc: ValidationError) -> dict[str, Any] | None:
+    """Models repeat a complete answer with the same surplus field when asked again, so drop it.
+    None if anything else is wrong too."""
+    errors = exc.errors(include_input=False, include_url=False, include_context=False)
+    if any(e["type"] != "extra_forbidden" for e in errors):
+        return None
+    answer = json.loads(arguments)
+    for error in errors:
+        *path, last = error["loc"]
+        place = answer
+        for key in path:
+            place = place[key]
+        del place[last]
+    return answer
 
 
 def _problems(exc: ValidationError) -> str:
