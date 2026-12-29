@@ -105,3 +105,12 @@ class Store:
         with self._connect() as db:
             rows = db.execute("SELECT day, check_name, useful, comment FROM feedback ORDER BY day")
             return [(day, check, bool(useful), comment) for day, check, useful, comment in rows]
+
+    def delete_feedback(self) -> int:
+        """Deletes every answer and comment, and overwrites their space in the file."""
+        with self._connect() as db:
+            db.execute("PRAGMA secure_delete = ON")
+            n = db.execute("DELETE FROM feedback").rowcount
+        with self._connect() as db:
+            db.execute("VACUUM")
+        return n
