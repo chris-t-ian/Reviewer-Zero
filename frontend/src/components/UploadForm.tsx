@@ -1,4 +1,4 @@
-import { FileText, LockKeyhole, Upload } from 'lucide-react'
+import { FileText, Upload } from 'lucide-react'
 import { useId, useState, type DragEvent } from 'react'
 import { FieldError } from '@/components/FieldError'
 import { TermsLine } from '@/components/TermsLine'
@@ -132,14 +132,11 @@ export function UploadForm({ busy, onCheck, onExample }: Props) {
           Try it with Gutenberg books
         </Button>
         <div className="flex-1 basis-72">
-          <TermsLine id={`${id}-terms`} />
+          <TermsLine id={`${id}-terms`}>
+            Your texts never reach a language model or a log, and are deleted when the check ends.
+          </TermsLine>
         </div>
       </div>
-      <p className="flex max-w-prose gap-2 text-sm">
-        <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
-        Your texts never reach a language model or a log. They are held in memory for the check and
-        deleted when it ends.
-      </p>
     </form>
   )
 }

@@ -129,7 +129,6 @@ export function NoveltyPage({ task, go }: PageProps) {
           button="Search for it"
           value={idea}
           busy={run.state === 'running'}
-          searches
           onChange={setIdea}
           onSend={() => search(idea)}
         >

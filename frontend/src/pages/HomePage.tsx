@@ -57,7 +57,6 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
         button="Start"
         value={idea}
         busy={busy}
-        searches
         onChange={setIdea}
         onSend={send}
       />
