@@ -3,6 +3,7 @@ import { ErrorNote } from '@/components/ErrorNote'
 import { PageHeader } from '@/components/PageHeader'
 import { ResultCard } from '@/components/ResultCard'
 import { RunProgress } from '@/components/RunProgress'
+import { SplitMethod } from '@/components/SplitMethod'
 import { UploadForm } from '@/components/UploadForm'
 import {
   CheckError,
@@ -45,7 +46,8 @@ export function SplitPage({ task, go }: PageProps) {
     <>
       <PageHeader title="Is my test data fair?">
         If text alone can tell your members from your non-members, a membership inference attack can
-        score well without detecting membership. Upload your split to find out.
+        score well without detecting membership. We test this by training a simple text classifier on
+        your split.
       </PageHeader>
       <div className="space-y-8">
         <UploadForm
@@ -76,6 +78,7 @@ export function SplitPage({ task, go }: PageProps) {
             <ResultCard card={run.card} takeFocus go={go} facts={facts(run.card)} />
           </section>
         )}
+        <SplitMethod />
       </div>
     </>
   )

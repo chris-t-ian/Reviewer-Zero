@@ -25,3 +25,4 @@
 - **28 December 2026, Chris:** Reviewer Zero brand. Orange only marks weak spots a check found, the active
   step and the focus; errors are red with an icon. Logo files: `frontend/public/reviewer-zero-logo/`.
 - **28 December 2026, Chris:** the privacy note stands beside the button on the start page.
+- **29 December 2026, Chris:** the split check's page explains how the check works.
