@@ -44,6 +44,7 @@ function ChangePlan({ change, onType, onSend }: ChangeProps) {
       />
       <p id={`${id}-note`} className="mt-2 text-sm text-muted-foreground">
         This text and the plan go to the same language model as your idea. We do not store them.
+        Don't enter personal or confidential data.
       </p>
       <Button type="submit" variant="outline" disabled={!change.trim()} className="mt-3 h-11 px-4">
         Change the plan

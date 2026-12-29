@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { FieldError } from '@/components/FieldError'
+import { TermsLine } from '@/components/TermsLine'
 import { TextArea } from '@/components/TextArea'
 import { Button } from '@/components/ui/button'
 import { askChat, CheckError, type ChatMessage, type CheckName, type Facts } from '@/lib/api'
@@ -115,11 +116,22 @@ export function ChatPanel({ facts, go }: { facts: Facts; go: PageProps['go'] }) 
             }
           }}
         />
-        <Button type="submit" disabled={busy || !question.trim()} className="mt-3 h-11 px-4">
-          Ask
-        </Button>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <Button
+            type="submit"
+            disabled={busy || !question.trim()}
+            aria-describedby={`${id}-terms`}
+            className="h-11 px-4"
+          >
+            Ask
+          </Button>
+          <div className="flex-1 basis-72">
+            <TermsLine id={`${id}-terms`} by="asking" />
+          </div>
+        </div>
         <p id={`${id}-note`} className="mt-3 max-w-prose text-sm text-muted-foreground">
-          {NOTE[facts.check]} Answers can be wrong. The verdict on the card is what counts.
+          {NOTE[facts.check]} Don't enter personal or confidential data. Answers can be wrong. The verdict
+          on the card is what counts.
         </p>
       </form>
       {error && (

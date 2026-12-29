@@ -1,6 +1,7 @@
 import { FileText, LockKeyhole, Upload } from 'lucide-react'
 import { useId, useState, type DragEvent } from 'react'
 import { FieldError } from '@/components/FieldError'
+import { TermsLine } from '@/components/TermsLine'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -84,6 +85,8 @@ export function UploadForm({ busy, onCheck, onExample }: Props) {
         <p id={`${id}-format`} className="mt-2 text-sm text-muted-foreground">
           One row per text, with a <code>text</code> column and a <code>member</code> column (yes or
           no). At least {app.split.min_per_group} members and {app.split.min_per_group} non-members.
+          Published texts that mention people are fine. Don't upload private, confidential or sensitive
+          data.
         </p>
       </div>
 
@@ -111,7 +114,12 @@ export function UploadForm({ busy, onCheck, onExample }: Props) {
       </details>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={busy || !file || tooLarge} className="h-11 px-5 text-base">
+        <Button
+          type="submit"
+          disabled={busy || !file || tooLarge}
+          aria-describedby={`${id}-terms`}
+          className="h-11 px-5 text-base"
+        >
           Check my split
         </Button>
         <Button
@@ -123,6 +131,9 @@ export function UploadForm({ busy, onCheck, onExample }: Props) {
         >
           Try it with Gutenberg books
         </Button>
+        <div className="flex-1 basis-72">
+          <TermsLine id={`${id}-terms`} />
+        </div>
       </div>
       <p className="flex max-w-prose gap-2 text-sm">
         <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
