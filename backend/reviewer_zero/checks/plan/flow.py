@@ -110,9 +110,7 @@ def make_plan(
     plan = design(llm, budget, request)
     step("checks", "Check the plan")
     checks = _all_checks(llm, budget, plan)
-    findings = [
-        f"{c.name}: {c.message}" for c in checks if c.status in ("warning", "fail")
-    ]
+    findings = [f"{c.name}: {c.message}" for c in checks if c.status in ("warning", "fail")]
     if findings:
         step("repair", "Repair what the checks found")
         repair = PlanRequest(idea=request.idea, change=request.change, previous=plan)
