@@ -8,7 +8,7 @@ import type { PageProps } from '@/lib/pages'
 
 const NOTE: Record<CheckName, string> = {
   split:
-    'The language model only gets the numbers on this card, never your texts or the telling words. Do not paste texts here.',
+    'The language model only gets the numbers and the verdict on this card, never your texts or the telling words. Do not paste texts here.',
   label: 'The language model gets the label and its counts.',
   plan: 'The language model gets this plan. We do not store the conversation.',
   novelty: 'The language model gets your idea and the papers above. We do not store the conversation.',

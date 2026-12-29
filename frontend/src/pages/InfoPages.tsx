@@ -177,7 +177,7 @@ function Privacy({ operator }: { operator: Loaded }) {
             [
               'Feedback: yes or no, the check, the day, your comment',
               'Improving the app and showing that it is used',
-              'Until 31 March 2027, then deleted',
+              'Until 31 March 2027, when we delete it by hand',
             ],
             [
               'Scrambled form of your IP address',
@@ -206,14 +206,15 @@ function Privacy({ operator }: { operator: Loaded }) {
       <Section title="Test data">
         <p>
           Your texts and the telling words never reach a language model or a log. If you ask about the
-          result in the chat, the language model gets only the numbers. Please don't paste your texts
-          into the chat.
+          result in the chat, the language model gets only the numbers and the verdict. Please don't
+          paste your texts into the chat.
         </p>
       </Section>
       <Section title="Language models">
         <p>
-          What you type on the start page, in the idea fields and in the chat goes to language models. A
-          chat message is sent with the conversation and the result you ask about.
+          What you type on the start page, in the idea fields, as a change to a plan and in the chat goes
+          to language models. A change is sent with your idea and the plan. A chat message is sent with
+          the conversation and the result you ask about.
         </p>
         <Bullets>
           <li>
@@ -233,19 +234,24 @@ function Privacy({ operator }: { operator: Loaded }) {
       <Section title="Search for prior work">
         <p>
           A language model turns your idea into search queries. They go to <strong>arXiv</strong> and{' '}
-          <strong>OpenAlex</strong> (both USA) as soon as you start the search. You can edit them
-          afterwards and search again. If the first search is not conclusive, the model writes further
-          queries.
+          <strong>OpenAlex</strong> (both USA) as soon as the search starts, also if you start it from
+          the start page. You can edit them afterwards and search again. If the first search is not conclusive, the model gets the queries
+          used so far, including your edited ones, and writes further queries.
         </p>
         <Bullets>
           <li>
             OpenAlex logs queries for 90 days. arXiv keeps request logs and names no period.
           </li>
+          <li>
+            We download the closest papers from arXiv to read them, so arXiv also gets their arXiv
+            IDs.
+          </li>
           <li>Both see the address of our server, not yours.</li>
           <li>
             We show the authors of the papers we find, and keep passages of papers we read. This
             information is public and comes from arXiv and OpenAlex. The passages are not linked to you
-            or your idea.
+            or your idea. We keep them for no fixed period. Once we hold more than 1,500 papers, the
+            oldest are deleted.
           </li>
         </Bullets>
       </Section>
@@ -270,8 +276,9 @@ function Privacy({ operator }: { operator: Loaded }) {
             countries. Our contract with OpenRouter includes the EU's standard contractual clauses.
           </li>
           <li>
-            <strong>arXiv and OpenAlex</strong> get search queries only. These are not meant to contain
-            personal data, so please keep it out of your ideas.
+            <strong>arXiv and OpenAlex</strong> get search queries, and arXiv also gets the IDs of the
+            papers we download. Search queries are not meant to contain personal data, so please keep it
+            out of your ideas.
           </li>
           <li>You can ask us for a copy of the clauses.</li>
         </Bullets>

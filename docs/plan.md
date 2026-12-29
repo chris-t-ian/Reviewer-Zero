@@ -36,3 +36,5 @@
   - Feedback is deleted by hand on 31 March 2027, in the container with
     `.venv/bin/python scripts/delete_feedback.py --yes`. The script names the database it used: it has to
     be the one in `/data`.
+- **29 December 2026, Chris:** the privacy notice corrected to match the app: what goes to the language
+  models and to arXiv, how long passages of papers are kept, and that feedback is deleted by hand.

@@ -24,7 +24,7 @@ The legal basis is always Art. 6(1)(f) GDPR (legitimate interests). The table na
 | --- | --- | --- |
 | Test data you upload | Running the check you asked for | In memory until the check ends |
 | What you type: requests, ideas, changes, search queries, chat messages | Giving you the result you asked for | Not stored by the app |
-| Feedback: yes or no, the check, the day, your comment | Improving the app and showing that it is used | Until 31 March 2027, then deleted |
+| Feedback: yes or no, the check, the day, your comment | Improving the app and showing that it is used | Until 31 March 2027, when we delete it by hand |
 | Scrambled form of your IP address | Fair limits per visitor and control of costs | In memory only, with a key that changes every day |
 | Request log of our host: IP address, browser type, address called, time | Secure and stable operation | 90 days, set by the host |
 
@@ -34,11 +34,11 @@ The legal basis is always Art. 6(1)(f) GDPR (legitimate interests). The table na
 
 ## Test data
 
-Your texts and the telling words never reach a language model or a log. If you ask about the result in the chat, the language model gets only the numbers. Please don't paste your texts into the chat.
+Your texts and the telling words never reach a language model or a log. If you ask about the result in the chat, the language model gets only the numbers and the verdict. Please don't paste your texts into the chat.
 
 ## Language models
 
-What you type on the start page, in the idea fields and in the chat goes to language models. A chat message is sent with the conversation and the result you ask about.
+What you type on the start page, in the idea fields, as a change to a plan and in the chat goes to language models. A change is sent with your idea and the plan. A chat message is sent with the conversation and the result you ask about.
 
 - We reach the models through **OpenRouter, Inc.** (USA). OpenRouter does not store prompts and answers by default. It keeps technical data about each request, such as time and length, and may sort requests into topics in anonymous form. It checks all requests for depictions of child sexual abuse, and may keep and report what it flags.
 - The models run at **DeepInfra** or **Parasail**, and at **Amazon Bedrock** or **Google Vertex AI**. We only use services that OpenRouter lists as keeping no prompts or answers.
@@ -46,11 +46,12 @@ What you type on the start page, in the idea fields and in the chat goes to lang
 
 ## Search for prior work
 
-A language model turns your idea into search queries. They go to **arXiv** and **OpenAlex** (both USA) as soon as you start the search. You can edit them afterwards and search again. If the first search is not conclusive, the model writes further queries.
+A language model turns your idea into search queries. They go to **arXiv** and **OpenAlex** (both USA) as soon as the search starts, also if you start it from the start page. You can edit them afterwards and search again. If the first search is not conclusive, the model gets the queries used so far, including your edited ones, and writes further queries.
 
 - OpenAlex logs queries for 90 days. arXiv keeps request logs and names no period.
+- We download the closest papers from arXiv to read them, so arXiv also gets their arXiv IDs.
 - Both see the address of our server, not yours.
-- We show the authors of the papers we find, and keep passages of papers we read. This information is public and comes from arXiv and OpenAlex. The passages are not linked to you or your idea.
+- We show the authors of the papers we find, and keep passages of papers we read. This information is public and comes from arXiv and OpenAlex. The passages are not linked to you or your idea. We keep them for no fixed period. Once we hold more than 1,500 papers, the oldest are deleted.
 
 ## Personal data in what you enter
 
@@ -60,7 +61,7 @@ Please don't enter personal data in the text fields or the chat. Test data may i
 
 - **Railway Corporation** (USA) hosts the app for us. The app runs in Amsterdam, but Railway stores its logs in the USA. The transfer relies on the EU-US Data Privacy Framework (Art. 45 GDPR), for which Railway states it is certified, and on standard contractual clauses (Art. 46 GDPR).
 - **OpenRouter** and the model services may process requests in the USA and other countries. Our contract with OpenRouter includes the EU's standard contractual clauses.
-- **arXiv and OpenAlex** get search queries only. These are not meant to contain personal data, so please keep it out of your ideas.
+- **arXiv and OpenAlex** get search queries, and arXiv also gets the IDs of the papers we download. Search queries are not meant to contain personal data, so please keep it out of your ideas.
 - You can ask us for a copy of the clauses.
 
 ## Your rights
