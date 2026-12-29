@@ -27,7 +27,7 @@ new texts is not to be called The Pile).
 
 10 new ideas, 3 full live runs each (`novelty_new.json`, `evals/run_novelty.py`, ideas in
 `evals/new_ideas.yaml`). Claude drafted the ideas and labels, Chris checked them and changed none. The
-labels were committed before the first run (`0538c44`), and nothing was tuned on these ideas.
+labels were committed before the first run (`c5e90b6`), and nothing was tuned on these ideas.
 
 | Label | Runs with the right verdict | Ideas right in at least 2 of 3 runs |
 |---|---|---|
