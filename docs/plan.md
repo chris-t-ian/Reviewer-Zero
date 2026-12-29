@@ -26,3 +26,12 @@
   step and the focus; errors are red with an icon. Logo files: `frontend/public/reviewer-zero-logo/`.
 - **28 December 2026, Chris:** the privacy note stands beside the button on the start page.
 - **29 December 2026, Chris:** the split check's page explains how the check works.
+- **29 December 2026, Chris:** final privacy notice and terms of use. The exact wording is in
+  `docs/legal-texts.md`, and a test compares it with the page. Decisions behind it:
+  - Chris runs the app personally. The data protection authority is the one in Berlin.
+  - Anyone aged 18 or over may use the app.
+  - Test data may include published texts that mention people. Private, confidential or sensitive data is
+    not allowed. Text fields and the chat are for neither personal nor confidential data.
+  - One line beside each start button points to the terms. No checkbox. The label lookup has no line.
+  - Feedback is deleted by hand on 31 March 2027, in the container with
+    `.venv/bin/python scripts/delete_feedback.py --yes`.

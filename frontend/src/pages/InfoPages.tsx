@@ -5,7 +5,7 @@ import { getOperator, type Operator } from '@/lib/api'
 import { app } from '@/lib/app'
 import type { InfoName } from '@/lib/pages'
 
-/** Something only the operator can fill in. It is marked, so that it cannot be overlooked. */
+/** Marks a missing detail of the operator, so that it cannot be overlooked. */
 const Gap = ({ children }: { children: string }) => (
   <mark className="rounded border border-dashed border-foreground/50 bg-muted px-1 text-foreground">[{children}]</mark>
 )
@@ -27,13 +27,6 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} className="text-primary underline underline-offset-4">
     {children}
   </a>
-)
-
-const Draft = () => (
-  <p className="max-w-prose rounded-lg bg-muted p-4 text-sm">
-    <strong>Draft.</strong> This text has not had a legal review yet. Missing parts are marked in
-    [brackets].
-  </p>
 )
 
 /** undefined while loading, null if it could not be loaded. */
@@ -106,76 +99,210 @@ function About() {
   )
 }
 
+/** A table on wide screens. On a phone, every row becomes a block with the column names in front.
+    The roles keep it a table for screen readers there too. */
+function DataTable({ head, rows }: { head: string[]; rows: string[][] }) {
+  return (
+    <table role="table" className="w-full text-left align-top text-sm max-sm:block">
+      <thead role="rowgroup" className="max-sm:sr-only">
+        <tr role="row" className="border-b">
+          {head.map((name) => (
+            <th key={name} role="columnheader" scope="col" className="py-2 pr-4 font-semibold">
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody role="rowgroup" className="max-sm:block">
+        {rows.map(([first, ...others]) => (
+          <tr key={first} role="row" className="border-b align-top max-sm:block max-sm:py-3">
+            <th role="rowheader" scope="row" className="py-2 pr-4 font-semibold max-sm:block max-sm:p-0">
+              {first}
+            </th>
+            {others.map((text, i) => (
+              <td key={head[i + 1]} role="cell" className="py-2 pr-4 max-sm:block max-sm:p-0 max-sm:pt-1.5">
+                <span aria-hidden className="text-muted-foreground sm:hidden">
+                  {head[i + 1]}:{' '}
+                </span>
+                {text}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+const LastChanged = ({ children }: { children: string }) => (
+  <p className="text-sm text-muted-foreground">Last changed: {children}</p>
+)
+
+// The wording of Privacy and Terms is final and comes from docs/legal-texts.md. Change it there first:
+// tests/test_legal_texts.py compares the two word for word.
 function Privacy({ operator }: { operator: Loaded }) {
   return (
     <>
-      <PageHeader title="Privacy notice">
-        What happens to the things you enter here, and what we keep.
-      </PageHeader>
-      <Draft />
+      <PageHeader title="Privacy notice" />
       <Section title="Who is responsible">
         <Contact operator={operator} />
       </Section>
-      <Section title="What you enter">
+      <Section title="Your right to object">
+        <p className="rounded-lg border p-4">
+          <strong>
+            You can object at any time to our use of your personal data, for reasons that arise from
+            your particular situation (Art. 21 GDPR).
+          </strong>{' '}
+          An email to the address above is enough.
+        </p>
+      </Section>
+      <Section title="What we use, why and for how long">
+        <p>
+          The legal basis is always Art. 6(1)(f) GDPR (legitimate interests). The table names the
+          interest.
+        </p>
+        <DataTable
+          head={['Data', 'Purpose and interest', 'Kept for']}
+          rows={[
+            [
+              'Test data you upload',
+              'Running the check you asked for',
+              'In memory until the check ends',
+            ],
+            [
+              'What you type: requests, ideas, changes, search queries, chat messages',
+              'Giving you the result you asked for',
+              'Not stored by the app',
+            ],
+            [
+              'Feedback: yes or no, the check, the day, your comment',
+              'Improving the app and showing that it is used',
+              'Until 31 March 2027, then deleted',
+            ],
+            [
+              'Scrambled form of your IP address',
+              'Fair limits per visitor and control of costs',
+              'In memory only, with a key that changes every day',
+            ],
+            [
+              'Request log of our host: IP address, browser type, address called, time',
+              'Secure and stable operation',
+              '90 days, set by the host',
+            ],
+          ]}
+        />
         <Bullets>
+          <li>We also count how often each check runs per day, without any link to you.</li>
           <li>
-            <strong>Test data:</strong> your texts are held in memory for the check and deleted when it
-            ends. They and the telling words never reach a language model or a log.
+            When you look up a feature label, its number is part of the address in the request log. The
+            words you type in the label search stay in your browser.
           </li>
           <li>
-            <strong>What you type:</strong> your request on the start page, your ideas, change requests
-            and chat messages go to language models. A chat message is sent together with the
-            conversation and the result you ask about. For test data, that is only the numbers, so
-            please don’t paste your texts into the chat. We don’t store any of this.
-          </li>
-          <li>
-            <strong>Prior work:</strong> a language model turns your idea into search queries, which you
-            can edit. They go to arXiv and OpenAlex, and back to the language model if it has to search
-            again. We don’t store them, but arXiv and OpenAlex may. We do keep passages of
-            the papers we read, without any link to you or your idea.
-          </li>
-          <li>
-            <strong>Feedback:</strong> we store your answer to “Was this useful?”, the check, the day
-            and your comment if you write one, for <Gap>how long</Gap>. Please don’t put personal data
-            in it.
+            We set no cookies, store nothing on your device for tracking, and show no ads. Fonts come
+            from our own server.
           </li>
         </Bullets>
       </Section>
-      <Section title="Who runs the language models">
+      <Section title="Test data">
         <p>
-          We reach the models through OpenRouter. They run at DeepInfra, Parasail, Amazon Bedrock and
-          Google Vertex, which OpenRouter lists as keeping no data. <Gap>What OpenRouter itself keeps</Gap>
+          Your texts and the telling words never reach a language model or a log. If you ask about the
+          result in the chat, the language model gets only the numbers. Please don't paste your texts
+          into the chat.
         </p>
       </Section>
-      <Section title="Your visit">
+      <Section title="Language models">
+        <p>
+          What you type on the start page, in the idea fields and in the chat goes to language models. A
+          chat message is sent with the conversation and the result you ask about.
+        </p>
         <Bullets>
-          <li>We count how often each check runs per day, without any link to you.</li>
           <li>
-            To limit use per visitor, the app keeps a scrambled form of your IP address in memory. It
-            can’t be linked from one day to the next.
+            We reach the models through <strong>OpenRouter, Inc.</strong> (USA). OpenRouter does not
+            store prompts and answers by default. It keeps technical data about each request, such as
+            time and length, and may sort requests into topics in anonymous form. It checks all requests
+            for depictions of child sexual abuse, and may keep and report what it flags.
           </li>
           <li>
-            Our host, Railway, runs the app in Amsterdam. Its request log holds IP addresses, browser
-            types, the addresses of the pages called and times, for <Gap>how long, probably 7 days</Gap>.
+            The models run at <strong>DeepInfra</strong> or <strong>Parasail</strong>, and at{' '}
+            <strong>Amazon Bedrock</strong> or <strong>Google Vertex AI</strong>. We only use services
+            that OpenRouter lists as keeping no prompts or answers.
           </li>
-          <li>There are no cookies, no ads and no tracking.</li>
+          <li>These services see the address of our server, not yours.</li>
         </Bullets>
       </Section>
-      <Section title="Legal basis and transfers">
+      <Section title="Search for prior work">
         <p>
-          <Gap>Legal basis for each use of data</Gap> <Gap>Contracts with the services named above, and transfers outside the EU</Gap>
+          A language model turns your idea into search queries. They go to <strong>arXiv</strong> and{' '}
+          <strong>OpenAlex</strong> (both USA) as soon as you start the search. You can edit them
+          afterwards and search again. If the first search is not conclusive, the model writes further
+          queries.
         </p>
+        <Bullets>
+          <li>
+            OpenAlex logs queries for 90 days. arXiv keeps request logs and names no period.
+          </li>
+          <li>Both see the address of our server, not yours.</li>
+          <li>
+            We show the authors of the papers we find, and keep passages of papers we read. This
+            information is public and comes from arXiv and OpenAlex. The passages are not linked to you
+            or your idea.
+          </li>
+        </Bullets>
+      </Section>
+      <Section title="Personal data in what you enter">
+        <p>
+          Please don't enter personal data in the text fields or the chat. Test data may include
+          published texts that mention people, such as news, Wikipedia or papers, but no private,
+          confidential or sensitive data. We use such data only to run the check you asked for, on the
+          same legal basis as above. We don't try to identify anyone.
+        </p>
+      </Section>
+      <Section title="Host and transfers outside the EU">
+        <Bullets>
+          <li>
+            <strong>Railway Corporation</strong> (USA) hosts the app for us. The app runs in Amsterdam,
+            but Railway stores its logs in the USA. The transfer relies on the EU-US Data Privacy
+            Framework (Art. 45 GDPR), for which Railway states it is certified, and on standard
+            contractual clauses (Art. 46 GDPR).
+          </li>
+          <li>
+            <strong>OpenRouter</strong> and the model services may process requests in the USA and other
+            countries. Our contract with OpenRouter includes the EU's standard contractual clauses.
+          </li>
+          <li>
+            <strong>arXiv and OpenAlex</strong> get search queries only. These are not meant to contain
+            personal data, so please keep it out of your ideas.
+          </li>
+          <li>You can ask us for a copy of the clauses.</li>
+        </Bullets>
       </Section>
       <Section title="Your rights">
         <p>
-          You can ask us what data we hold about you, and have it corrected or deleted. You can also
-          object to its use, or complain to a data protection authority: <Gap>responsible authority</Gap>.
-          Feedback is stored without your name, so we may need its day and wording to find it.
+          You can ask us for access to your data (Art. 15 GDPR), and to have it corrected (Art. 16),
+          deleted (Art. 17) or its use restricted (Art. 18). The right to object is described above.
+        </p>
+        <Bullets>
+          <li>Feedback is stored without your name, so we need its day and wording to find it.</li>
+          <li>Ideas and test data are not stored, so we can't look them up later.</li>
+          <li>
+            You can complain to a data protection authority (Art. 77 GDPR), for example where you live.
+            Ours is the Berliner Beauftragte für Datenschutz und Informationsfreiheit, Alt-Moabit 59-61,
+            10555 Berlin (
+            <Out href="https://www.datenschutz-berlin.de/buergerinnen-und-buerger/beschwerde/einreichen-einer-beschwerde/">
+              complaint form
+            </Out>
+            ).
+          </li>
+        </Bullets>
+      </Section>
+      <Section title="Do you have to provide data?">
+        <p>
+          No. But the checks can't run without the input they need, and the app can't be reached without
+          an IP address. No automated decisions with legal or similar effects are made about you (Art.
+          22 GDPR).
         </p>
       </Section>
-      <p className="text-sm text-muted-foreground">
-        Last changed: <Gap>date</Gap>
-      </p>
+      <LastChanged>29 December 2026</LastChanged>
     </>
   )
 }
@@ -183,33 +310,85 @@ function Privacy({ operator }: { operator: Loaded }) {
 function Terms() {
   return (
     <>
-      <PageHeader title="Terms of use">The rules for using {app.name}.</PageHeader>
-      <Draft />
-      <Section title="What you can expect">
-        <Bullets>
-          <li>{app.name} is free and a research prototype. It may change, pause or end at any time.</li>
-          <li>Results can be wrong or incomplete. Check them yourself before you rely on them.</li>
-          <li>There are limits per visitor and per day, so that everyone gets a turn.</li>
-        </Bullets>
-      </Section>
-      <Section title="What we ask of you">
-        <Bullets>
-          <li>Only upload texts that you are allowed to use.</li>
-          <li>Don’t enter personal data or secrets.</li>
-          <li>Don’t try to get around the limits or to disrupt the app.</li>
-        </Bullets>
-      </Section>
-      <Section title="Your work stays yours">
-        <p>We claim no rights to your ideas, your data or the results you get.</p>
-      </Section>
-      <Section title="Liability and applicable law">
+      <PageHeader title="Terms of use" />
+      <Section title="1. Who and what">
         <p>
-          <Gap>Limits of liability</Gap> <Gap>Applicable law</Gap>
+          {app.name} is a free research prototype run by the person named in the legal notice. These
+          terms apply when you use its checks or its chat. You must be at least 18 years old.
         </p>
       </Section>
-      <p className="text-sm text-muted-foreground">
-        Last changed: <Gap>date</Gap>
-      </p>
+      <Section title="2. What you can expect">
+        <Bullets>
+          <li>
+            Results can be wrong or incomplete. Language models write the plans, search queries,
+            comparisons and chat answers. Check results yourself before you rely on them.
+          </li>
+          <li>
+            <strong>"Has this been done?" is a preview.</strong> It can miss papers and misjudge them. If
+            it finds nothing, that does not mean your idea is new.
+          </li>
+          <li>
+            "Is my test data fair?" looks for one kind of problem: whether text alone can tell the two
+            groups apart. Passing it does not prove that your test data has no other flaws.
+          </li>
+          <li>"Is this label right?" looks up finished results. It is not a live test.</li>
+          <li>
+            There are limits per visitor and per day. The app may change, pause or end at any time, and
+            you have no right to its availability.
+          </li>
+        </Bullets>
+      </Section>
+      <Section title="3. What we ask of you">
+        <Bullets>
+          <li>Only enter texts and data that you are allowed to use for this purpose.</li>
+          <li>
+            Test data may include published texts that mention people, such as news, Wikipedia or papers.
+            It must not include private emails or chats, patient or customer data, confidential or
+            unpublished material of others, or sensitive data such as health or religion. In text fields
+            and the chat, don't enter personal or confidential data at all.
+          </li>
+          <li>Don't enter illegal content.</li>
+          <li>
+            Don't get around the limits, attack the app or disrupt it for others. If you find a security
+            problem, please write to us.
+          </li>
+        </Bullets>
+        <p>We may block access if someone seriously or repeatedly breaks these rules.</p>
+      </Section>
+      <Section title="4. Your work stays yours">
+        <p>
+          We claim no rights to your ideas, your data or your results. You may use the results for any
+          purpose, including publications. Quotes from papers belong to their authors. If you send
+          feedback, we may use it to improve the app and to report on its use, without naming you.
+        </p>
+      </Section>
+      <Section title="5. Liability">
+        <Bullets>
+          <li>
+            We are fully liable for intent and gross negligence, for injury to life, body or health, and
+            wherever the law does not allow limits, such as under the German Product Liability Act.
+          </li>
+          <li>
+            In cases of slight negligence, we are otherwise only liable if we breach an essential duty.
+            That is a duty that makes proper use of the app possible in the first place and that you may
+            rely on. Our liability is then limited to the damage that is typical and foreseeable.
+          </li>
+          <li>Beyond that, we are not liable for slight negligence.</li>
+          <li>These rules also apply to people who act for us.</li>
+        </Bullets>
+      </Section>
+      <Section title="6. Law and changes">
+        <p>
+          German law applies. If you are a consumer living in another country, you keep the protection of
+          that country's mandatory rules. The version shown when you use the app applies. If one of these
+          terms is invalid, the others stay in force.
+        </p>
+        <p>
+          How we handle personal data is explained in the privacy notice. It is information for you, not
+          part of these terms.
+        </p>
+      </Section>
+      <LastChanged>29 December 2026</LastChanged>
     </>
   )
 }
@@ -218,7 +397,6 @@ function Legal({ operator }: { operator: Loaded }) {
   return (
     <>
       <PageHeader title="Legal notice">Who runs {app.name}, and how to reach us.</PageHeader>
-      <Draft />
       <Section title="Operator and contact">
         <Contact operator={operator} />
         <p>The operator is also responsible for the content.</p>
