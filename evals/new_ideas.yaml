@@ -22,7 +22,7 @@
 # --- Already done --------------------------------------------------------------------------------
 
 - id: new-01
-  checked: false
+  checked: true
   idea: >
     If someone can only send questions to a chatbot whose answers carry a hidden statistical mark,
     can they learn enough about the marking rule to write text that is wrongly attributed to that
@@ -39,7 +39,7 @@
     Check: is 2510.10987 (spoofing by distillation) also a full answer? Then add it to expected_ids.
 
 - id: new-02
-  checked: false
+  checked: true
   idea: >
     When a chat model with speech input is fine-tuned on ordinary, harmless recordings, does it start
     to answer harmful requests that it refused before?
@@ -55,7 +55,7 @@
     paper (2310.03693) covers text only, so the app has to find the audio one.
 
 - id: new-03
-  checked: false
+  checked: true
   idea: >
     Can a linear classifier on a language model's hidden activations tell whether the model learned a
     fact early or late in its training?
@@ -71,7 +71,7 @@
     in the idea promises more than that, write "fine-tuning" instead.
 
 - id: new-04
-  checked: false
+  checked: true
   idea: >
     An LLM server guesses several tokens ahead and then verifies them to answer faster. Can somebody
     who only sees the sizes of the encrypted network packets tell which question a user asked?
@@ -87,7 +87,7 @@
     measures times instead of packet sizes. If that is the same to you, add it to expected_ids.
 
 - id: new-05
-  checked: false
+  checked: true
   idea: >
     Compared across many LLMs, do the models that resist jailbreaks best also leak the least private
     information, or are the two properties unrelated?
@@ -108,7 +108,7 @@
 # --- Partly done ---------------------------------------------------------------------------------
 
 - id: new-06
-  checked: false
+  checked: true
   idea: >
     Does fine-tuning a diffusion language model such as LLaDA on harmless data weaken its refusal of
     harmful requests?
@@ -132,7 +132,7 @@
       - "harmless fine-tuning degrades safety masked diffusion LLM LLaDA fine-tuning attack refusal rate"
 
 - id: new-07
-  checked: false
+  checked: true
   idea: >
     Does removing duplicate sequences from the training data make it harder to extract training
     sequences from a DNA language model?
@@ -156,7 +156,7 @@
       - "deduplication of training genomes reduces memorization extraction DNA language model Evo HyenaDNA evaluation"
 
 - id: new-08
-  checked: false
+  checked: true
   idea: >
     Do linear probes that detect deception from an LLM's activations still work after the model was
     fine-tuned with differential privacy?
@@ -182,7 +182,7 @@
 # --- Nothing found -------------------------------------------------------------------------------
 
 - id: new-09
-  checked: false
+  checked: true
   idea: >
     The features of a sparse autoencoder are often named by an LLM that reads the texts on which they
     fire most. Can an attacker who adds a few documents to that text collection make the LLM give a
@@ -207,7 +207,7 @@
       - "attack on neuron explanation: crafted max-activating examples cause wrong natural language feature descriptions data poisoning auto-interp Neuronpedia"
 
 - id: new-10
-  checked: false
+  checked: true
   idea: >
     Methods such as GPTQ and AWQ use a small set of sample texts to compress an LLM. Can someone who has
     both the original and the compressed weights reconstruct those sample texts?
