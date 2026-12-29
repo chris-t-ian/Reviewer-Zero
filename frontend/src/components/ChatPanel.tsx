@@ -107,7 +107,7 @@ export function ChatPanel({ facts, go }: { facts: Facts; go: PageProps['go'] }) 
           rows={2}
           maxLength={1500}
           value={question}
-          aria-describedby={`${id}-note`}
+          aria-describedby={`${id}-terms ${id}-note`}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {

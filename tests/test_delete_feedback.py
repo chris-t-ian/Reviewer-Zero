@@ -41,7 +41,7 @@ def test_nothing_is_deleted_without_yes(tmp_path, store, args, code):
     done = run(tmp_path, *args)
     assert done.returncode == code and store.feedback() == before and len(before) == 41
     if code == 0:
-        assert "would delete: 41" in done.stdout
+        assert "would delete: 41" in done.stdout and str(tmp_path) in done.stdout
     assert "MARKER" not in done.stdout + done.stderr
     assert files_with_marker(tmp_path) == ["reviewer_zero.sqlite3"]
 

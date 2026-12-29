@@ -18,6 +18,7 @@ path = data_dir() / "reviewer_zero.sqlite3"
 if not path.exists():  # or a wrong DATA_DIR would look like "nothing to delete"
     sys.exit(f"No database at {path}")
 store = Store(path)
+print("Database:", path)  # the live one is on the volume, a laptop has its own
 if yes:
     print("Deleted feedback entries:", store.delete_feedback())
 else:

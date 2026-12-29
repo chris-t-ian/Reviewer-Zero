@@ -34,4 +34,5 @@
     not allowed. Text fields and the chat are for neither personal nor confidential data.
   - One line beside each start button points to the terms. No checkbox. The label lookup has no line.
   - Feedback is deleted by hand on 31 March 2027, in the container with
-    `.venv/bin/python scripts/delete_feedback.py --yes`.
+    `.venv/bin/python scripts/delete_feedback.py --yes`. The script names the database it used: it has to
+    be the one in `/data`.
