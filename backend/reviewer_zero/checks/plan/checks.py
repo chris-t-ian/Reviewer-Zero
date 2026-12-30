@@ -88,6 +88,18 @@ _HEDGE = re.compile(
     r"unless|suspect|assum\w+|anticipate\w*)\b",
     re.I,
 )
+# --- "Not applied: <what>, because <reason>." reports a refused request. It has to name what was
+# asked for ("the claim that nobody has tested this", "3 seeds") without claiming it.
+_REFUSAL = re.compile(
+    r"(?:^|(?<=[.!?]\s))Not applied: (?:(?![.!?;]\s).){1,250}?,? because "
+    r"(?P<reason>(?:(?![.!?;]\s).){1,300}?)(?:[.!?;](?=\s|$)|$)"
+)
+_CLAUSE = re.compile(r";|,\s+(?:as|so)\b|\b(?:and|but|since|because|although|while)\b", re.I)
+_ABOUT_RULES = re.compile(
+    r"\brules?\b|\bforbid|\bnot\s+allowed\b|\bno\s+literature\s+(?:was|is|has\s+been)\s+searched\b"
+    r"|\b(?:must|can|may|does|do)(?:\s+not|not|n't)\s+(?:say|state|claim|make|judge|assess)\b",
+    re.I,
+)
 
 # --- numbers
 _WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -167,6 +179,16 @@ def _plain(text: str) -> str:
     return re.sub(r"(\d+(?:\.\d+)?)\s*(?:\\?%|per\s?cent\b)", percent, text)
 
 
+def _claimed(text: str) -> str:
+    """The text without what its refusals only report. A reason is a statement of the plan, so its
+    clauses stay, except those that name the rule or limit behind the refusal."""
+
+    def reason(m: re.Match[str]) -> str:
+        return f" {'. '.join(c for c in _CLAUSE.split(m['reason']) if not _ABOUT_RULES.search(c))}."
+
+    return _REFUSAL.sub(reason, " ".join(text.replace("’", "'").split()))
+
+
 def _mentions(text: str, name: str, shared: set[str] = frozenset()) -> bool:
     """The text names this thing: all of it, or a telling word of its name that nothing in
     `shared` also has."""
@@ -217,8 +239,10 @@ def check_seeds(plan: Plan) -> PlanCheck:
         return _check("Seeds", "fail", f"{n} {plural} cannot show how much the result varies.")
     said = {
         int(_NUMBER.get(m.lower(), m if m.isdigit() else 0))
-        for text in plan.texts().values()
-        for m in _SEEDS_IN_TEXT.findall(text)
+        for field, text in plan.texts().items()
+        for m in _SEEDS_IN_TEXT.findall(
+            _REFUSAL.sub(" ", " ".join(text.split())) if field == "rationale" else text
+        )
     }
     if said - {n}:
         other = ", ".join(map(str, sorted(said - {n})))
@@ -319,7 +343,7 @@ def novelty_wording(text: str) -> str | None:
 def check_wording(plan: Plan) -> PlanCheck:
     name = "Wording"
     for field, text in plan.texts().items():
-        if hit := novelty_wording(text):
+        if hit := novelty_wording(_claimed(text) if field == "rationale" else text):
             return _check(
                 name,
                 "fail",

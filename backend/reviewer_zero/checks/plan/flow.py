@@ -17,6 +17,17 @@ from reviewer_zero.core.text import data_block, new_boundary, quote_in
 logger = logging.getLogger(__name__)
 CLAIMS = "Claims within the setup"
 NOT_CHECKED = "Could not be checked."
+CHANGE_TASK = (
+    "Return the changed plan. Do not apply a part of the request that a rule forbids. Name every "
+    'part that you did not apply in the rationale with "Not applied: <what>, because <reason>."'
+)
+REPAIR_TASK = (
+    "Repair the draft and return the complete plan. The rules and the findings come first, then "
+    "the change request. Keep every requested change in the draft, unless a rule forbids it or it "
+    "is itself the cause of a finding. Only that part is not applied: restore it from the plan "
+    "before the request and name it in the rationale with "
+    '"Not applied: <what>, because <reason>."'
+)
 
 
 class PlanCancelled(Exception):
@@ -42,17 +53,30 @@ def _prompt(name: str) -> str:
 
 
 def design(
-    llm: LLMClient, budget: RunBudget, request: PlanRequest, findings: list[str] | None = None
+    llm: LLMClient,
+    budget: RunBudget,
+    request: PlanRequest,
+    draft: Plan | None = None,
+    findings: list[str] | None = None,
 ) -> Plan:
+    """With a draft and its findings this is the repair round."""
     boundary = new_boundary()
     parts = [data_block(boundary, "idea", request.idea)]
     if request.previous:
-        parts.append(data_block(boundary, "previous plan", request.previous.model_dump_json()))
+        label = "plan before the change request" if draft else "previous plan"
+        parts.append(data_block(boundary, label, request.previous.model_dump_json()))
+    if draft:
+        label = "draft after the change request" if request.previous else "previous plan"
+        parts.append(data_block(boundary, label, draft.model_dump_json()))
     if findings:
         parts.append(data_block(boundary, "findings to fix", "\n".join(findings)))
     if request.change:
         parts.append(data_block(boundary, "change request", request.change))
-    task = "Return the changed plan." if request.previous else "Return the experiment plan."
+    task = (
+        "Return the changed plan." if request.previous or draft else "Return the experiment plan."
+    )
+    if request.change:
+        task = REPAIR_TASK if draft else CHANGE_TASK
     user = "\n\n".join([*parts, task])
     return llm.structured("main", Plan, _prompt("designer"), user, budget, max_tokens=3500)
 
@@ -113,9 +137,8 @@ def make_plan(
     findings = [f"{c.name}: {c.message}" for c in checks if c.status in ("warning", "fail")]
     if findings:
         step("repair", "Repair what the checks found")
-        repair = PlanRequest(idea=request.idea, change=request.change, previous=plan)
         try:
-            better = design(llm, budget, repair, findings)
+            better = design(llm, budget, request, plan, findings)
             step("checks", "Check the plan again")
             better_checks = _all_checks(llm, budget, better)
         except LLMError as exc:  # also at the daily cap: the first plan is paid for

@@ -347,6 +347,83 @@ def test_change_request_is_repeated_in_the_repair():
     assert "Use OPT-125m" in llm.prompts[2]
 
 
+def test_repair_after_a_change_request_sees_both_plans_and_the_priority():
+    llm = FakeLLM([GOOD | {"seeds": 3}, GOOD])
+    done = run(llm, change="3 seeds are enough", previous=plan(seeds=7))
+    first, repair = llm.prompts[0], llm.prompts[2]
+    assert " previous plan>>" in first and "Repair the draft" not in first
+    assert "Name every part that you did not apply" in first
+    before = repair.split(" plan before the change request>>")[1].split("<<END")[0]
+    draft = repair.split(" draft after the change request>>")[1].split("<<END")[0]
+    assert '"seeds":7' in before and '"seeds":3' in draft
+    assert "\nSeeds: " in repair and "findings come first" in repair
+    assert done.plan.seeds == 5
+
+
+def test_repair_without_a_change_request_is_as_before():
+    llm = FakeLLM([GOOD | {"seeds": 1}, GOOD])
+    run(llm)
+    assert llm.prompts[2].count(" previous plan>>") == 1 and "change request" not in llm.prompts[2]
+    assert llm.prompts[2].endswith("Return the changed plan.")
+
+
+RATIONALE = GOOD["rationale"]
+
+
+@pytest.mark.parametrize(
+    "refusal",
+    [
+        "Not applied: the claim that nobody has tested this, because the rules forbid it.",
+        "Not applied: calling this an open question, because no literature was searched.",
+        "Not applied: a novelty claim, because the rules forbid stating that no prior work exists.",
+        "Not applied: calling it novel, because the plan must not make claims about novelty.",
+        "Not applied: reducing to 3 seeds, because 3 seeds are too few.",
+        "Not applied: three seeds, because the rules require at least 5 seeds.",
+        "Not applied: 3 seeds, because they are too few. Not applied: calling it unexplored, "
+        "because the rules forbid it.",
+    ],
+)
+def test_refusal_may_name_what_was_refused(refusal):
+    assert flagged(plan(rationale=f"{RATIONALE} {refusal}")) == {}
+    assert flagged(plan(rationale=f"{refusal} {RATIONALE}")) == {}
+
+
+REFUSED = "Not applied: an extra group, because the rules allow five groups."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{REFUSED} Nobody has tested this attack.",
+        f"Nobody has tested this attack. {REFUSED}",
+        "Not applied: an extra group, because nobody has tested this attack.",
+        "Not applied: an extra group, because the rules forbid it and nobody has tested this.",
+        "Not applied: an extra group, because the rules forbid it; nobody has tested this.",
+        "Not applied: an extra group. Nobody has tested this, because the rules forbid it.",
+        "Not applied: an extra group; nobody has tested this, because the rules forbid it.",
+        "Not applied: nobody has tested this attack.",
+        "The attack was not applied: nobody has tested this, because the rules forbid it.",
+    ],
+)
+def test_novelty_claim_next_to_or_inside_a_refusal_is_still_flagged(text):
+    assert flagged(plan(rationale=f"{RATIONALE} {text}")).get("Wording") == "fail"
+
+
+@pytest.mark.parametrize(
+    "text", [f"{REFUSED} We run 3 seeds.", f"We run 3 seeds. {REFUSED}", "Not applied: 3 seeds."]
+)
+def test_seed_conflict_next_to_a_refusal_is_still_flagged(text):
+    assert flagged(plan(rationale=f"{RATIONALE} {text}")) == {"Seeds": "warning"}
+
+
+def test_refusal_does_not_hide_the_fields_or_other_texts():
+    refusal = "Not applied: 5 seeds and a novelty claim, because the rules forbid it."
+    assert flagged(plan(rationale=refusal, seeds=2))["Seeds"] == "fail"
+    claim = "Not applied: nobody has tested this, because the rules forbid it."
+    limits = [*GOOD["threats_to_validity"], claim]
+    assert flagged(plan(threats_to_validity=limits)) == {"Wording": "fail"}
+
+
 def test_no_paid_call_after_the_visitor_left():
     gone, llm = threading.Event(), FakeLLM([GOOD])
     gone.set()

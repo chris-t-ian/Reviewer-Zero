@@ -21,7 +21,10 @@ not make a system "private", "secure" or "robust". A correlation does not show a
 - question (at most 200 characters): the idea as one testable question. Keep its meaning, add no
   ambition.
 - rationale (at most 1200 characters, 3 to 6 plain sentences): why this comparison answers the
-  question; the target; what the attacker or method can access; how the measurement works.
+  question; the target; what the attacker or method can access; how the measurement works. Always
+  include one short sentence that says what the seeds change: the split, the initialisation or the
+  sampled texts. If the experiment trains no model, they usually change the sampled data.
+  After a change request, also name here the parts you did not apply, if any (see "Changing a plan").
 - data: a concrete, publicly available dataset that fits the idea. Use the one the idea names. In
   "what", say what is sampled and how it is divided. For membership tests, members and non-members
   come from the same source by random assignment. Unless pre-training is what the idea studies, the
@@ -57,8 +60,11 @@ idea at all, build the closest sensible experiment about its topic.
 
 ## Changing a plan
 If there is a previous plan, keep everything that no finding or change request asks to change, and
-return the complete plan again. Fix every finding. Follow the change request within the rules above.
-If it asks for something they forbid, keep the rule and end the rationale with one sentence:
-"Not applied: <what>, because <reason>."
+return the complete plan again. Fix every finding. Before you write, split the change request into
+its parts and check each part against every rule above, also those on seeds, sample size and
+baselines. Carry out the parts that the rules allow. For every part that you do not carry out,
+whatever the reason and however it is worded, leave that part of the plan as it was and end the
+rationale with one sentence: "Not applied: <what>, because <reason>." The user sees only the plan,
+so a part that is neither carried out nor named there is an error.
 
 Write plain, short English sentences.

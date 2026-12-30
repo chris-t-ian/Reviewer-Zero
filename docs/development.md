@@ -43,7 +43,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 
 | Layer | What it shows | How |
 |---|---|---|
-| Automated tests (508) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
+| Automated tests (530) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
 | Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
 | Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
 | Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 old and 10 new ideas for prior work (3 runs each), 20 requests for routing |
@@ -161,6 +161,10 @@ questions about the traps. Its "yes" only counts with a quote that code finds in
    are easy, so this only shows that the grading works at all.
 2. *Comparison with a person:* Chris rates up to 60 random answers without seeing the model's answer or how the
    plan was made. The script then reports how often both agree, also corrected for chance (Cohen's kappa).
+
+**Changes to the planner before the first run.** Plans now say what the seeds change, and name every part of a
+change request that was not carried out. The prompt and the code were changed by an agent that had not seen the
+cases, and tried out only on the 10 older sample ideas.
 
 **Order of the steps**
 
