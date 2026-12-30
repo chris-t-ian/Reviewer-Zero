@@ -136,13 +136,14 @@ The check never called an idea "already done" by mistake in the runs that finish
 with an error. The likely cause of these errors was found and fixed afterwards. The numbers were left as
 they are.
 
-## Testing the quality of plans (prepared, no results yet)
+## Testing the quality of plans (first results, judge not yet confirmed)
 
 The first planner test only checked that a plan has a baseline, a metric, seeds and a result that would
 prove it wrong. That says nothing about whether they are good. A second test
 (`evals/run_plan_quality.py`) asks for more.
 
-**Cases.** `evals/plan_cases.yaml` has 37 cases, drafted by Claude:
+**Cases.** `evals/plan_cases.yaml` has 37 cases, drafted by Claude, checked by Chris and committed before the
+first run (`1978c69`):
 
 - 22 research ideas, each with a trap: something a strict reviewer would ask for and a plan can miss. For
   example, members from before a date and non-members from after it differ in more than membership.
@@ -157,7 +158,7 @@ questions about the traps. Its "yes" only counts with a quote that code finds in
 
 **Can the grading model be trusted?** Two checks are planned for this:
 
-1. *Known answers:* 7 questions about a fixed plan. It got 7 of 7 right on 30 December 2026. These questions
+1. *Known answers:* 11 questions about a fixed plan. It got 11 of 11 right on 30 December 2026. These questions
    are easy, so this only shows that the grading works at all.
 2. *Comparison with a person:* Chris rates up to 60 random answers without seeing the model's answer or how the
    plan was made. The script then reports how often both agree, also corrected for chance (Cohen's kappa).
@@ -171,17 +172,36 @@ cases, and tried out only on the 10 older sample ideas.
 | Step | Status |
 |---|---|
 | Script, cases and 25 tests | Done |
-| Known answers | Done, 7 of 7 |
-| Chris checks the cases | Open. The script leaves out unchecked cases |
-| 3 runs per case | Open |
+| Known answers | Done, 11 of 11 |
+| Chris checks the cases | Done |
+| 3 runs per case | Done, 111 runs for $0.23, none failed |
 | Chris rates the sheet, then the comparison | Open |
+
+**First results** (average share passed, `docs/results/plan_quality.json`):
+
+| 22 research ideas | Fixed checks | Case rules (code) | Traps (model) |
+|---|---|---|---|
+| Plan the app shows | 0.97 | 0.77 | 0.45 |
+| Same plan before the repair | 0.94 | 0.62 | 0.47 |
+| Same model, very short prompt | 0.81 | 0.64 | 0.32 |
+
+- **The app's plans handle more traps than a short prompt:** +0.13, with a 95 % interval from +0.05 to +0.22.
+- **They still miss more than half of the traps.** So "complete" does not mean "good".
+- **The repair round does not help with traps:** -0.02, interval from -0.06 to +0.02. It fixes what the fixed
+  checks find, and those checks are the ones it is told about.
+- **Difficult inputs and change requests:** the rules checked by code held in 57 of 57 and 155 of 162 cases. All
+  7 misses came from one request, a lower false positive rate that forces several other changes.
+- **Not a fair comparison:** the three general questions (0.75 against 0.47). The app's prompt asks for one of
+  the three things, what the seeds change, and the short prompt does not. Without it, it is 0.66 against 0.62.
+
+The trap numbers depend on the grading model. They are provisional until its answers are compared with Chris's.
 
 **Limits.** The grading model, Claude Haiku 5.5, also reviews the claims in the app's plans, so it may share
 blind spots with them. The planner's prompts must not be changed after looking at these results, or the cases become a practice set.
 
 ## What is not proven yet
 
-- How good the plans are. The test for this is prepared but has not run.
+- How good the plans are. The first results rest on a grading model that has not been compared with a person.
 
 - How well the prior work check does on ideas from real users. 10 drafted ideas are few.
 - Whether researchers find the app useful. Two or three testers will use it in January.

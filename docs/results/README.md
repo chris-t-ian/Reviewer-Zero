@@ -23,6 +23,12 @@ fields as strings. After the fix, 40 of 40 first answers were valid.
 Cost: about $0.0012 per plan. After these runs, one sentence of the prompt changed (the source of
 new texts is not to be called The Pile).
 
+## Planner: quality of the plans (30 December 2026)
+
+`plan_quality.json`: 37 cases, 3 runs each (`evals/run_plan_quality.py`, `evals/plan_cases.yaml`). The app's plans
+handled 45 % of the traps, a very short prompt for the same model 32 %. These numbers are provisional, because the
+grading model has not been compared with a person yet. [How it was developed](../development.md) has the details.
+
 ## Prior work: final evaluation on new ideas (29 December 2026)
 
 10 new ideas, 3 full live runs each (`novelty_new.json`, `evals/run_novelty.py`, ideas in
