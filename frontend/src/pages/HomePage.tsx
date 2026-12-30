@@ -49,9 +49,10 @@ export function HomePage({ go }: Pick<PageProps, 'go'>) {
 
   return (
     <>
-      <h1 className="mb-8 font-heading text-4xl leading-[1.05] text-balance sm:text-6xl">
+      <h1 className="mb-4 font-heading text-4xl leading-[1.05] text-balance sm:text-6xl">
         {app.headline}
       </h1>
+      <p className="mb-12 text-lg text-muted-foreground sm:mb-16 sm:text-xl">{app.subheading}</p>
       <IdeaForm
         label="What do you want to find out?"
         button="Start"

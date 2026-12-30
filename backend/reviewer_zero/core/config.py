@@ -86,6 +86,7 @@ class AppConfig(_Strict):
     name: str
     subtitle: str
     headline: str
+    subheading: str
     split: SplitConfig
     llm: LLMConfig
     plan: PlanConfig

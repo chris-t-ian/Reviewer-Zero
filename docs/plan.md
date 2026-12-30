@@ -42,3 +42,4 @@
   beside the start button, without the lock. The details are in the privacy notice.
 - **30 December 2026, Chris:** the plan says above its automatic checks that they don't replace an expert's
   review, because the quality test found that complete plans can still miss a lot.
+- **30 December 2026, Chris:** new title and a subheading on the start page, both in `config/app.yaml`.

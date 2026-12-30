@@ -2,7 +2,8 @@
 # The logo files in frontend/public/reviewer-zero-logo/ also contain the name and the subtitle.
 name: "Reviewer Zero"
 subtitle: "ML Security & Privacy"
-headline: "Find the weak spot before your reviewers do"
+headline: "Good ideas deserve a second look."
+subheading: "Quick checks for ML security and privacy research."
 
 split:
   shuffles: 200

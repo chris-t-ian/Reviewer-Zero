@@ -3,6 +3,7 @@ interface AppInfo {
   name: string
   subtitle: string
   headline: string
+  subheading: string
   feedback: { max_comment_chars: number }
   plan: { max_idea_chars: number; max_change_chars: number }
   novelty: { max_idea_chars: number }
