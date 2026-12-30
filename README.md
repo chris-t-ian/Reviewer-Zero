@@ -118,9 +118,10 @@ uv run ruff check .
 scripts/npm.sh run lint
 ```
 
-The 477 tests need no keys and cost nothing. GitHub runs them on every push. The scripts in `evals/`
-measure quality with real models and do cost money. Some of them also need the test ideas of an earlier
-project that is not part of this repository.
+The 483 tests need no keys and cost nothing. GitHub runs them on every push. The scripts in `evals/`
+measure quality with real models and do cost money. The [results](docs/results/README.md) show how to score
+the 30 saved prior work runs again for free. Some scripts also need the test ideas of an earlier project that
+is not part of this repository.
 
 ## Where things are
 

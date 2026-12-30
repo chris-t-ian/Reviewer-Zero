@@ -29,6 +29,20 @@ new texts is not to be called The Pile).
 `evals/new_ideas.yaml`). Claude drafted the ideas and labels, Chris checked them and changed none. The
 labels were committed before the first run (`c5e90b6`), and nothing was tuned on these ideas.
 
+Score the saved runs again, without keys or cost:
+
+```bash
+uv run python evals/run_novelty.py docs/results/novelty_new.json 3 1 new
+```
+
+To repeat all 30 runs live, use a new file. That needs both keys and costs about $0.20:
+
+```bash
+uv run --env-file .env python evals/run_novelty.py my_runs.json 3 6 new
+```
+
+The number can differ a little, because the search results and the models' answers change.
+
 | Label | Runs with the right verdict | Ideas right in at least 2 of 3 runs |
 |---|---|---|
 | Already done | 11 of 15 | 4 of 5 |
@@ -55,6 +69,9 @@ labels were committed before the first run (`c5e90b6`), and nothing was tuned on
 - Cost: $0.18 for the 28 runs that finished. The cost of the 2 failed runs was not recorded.
 
 ## Prior work: old ideas (milestone 4)
+
+These ideas belong to an earlier project and are not in this repository, so the numbers about them cannot be
+repeated from here. The routing test can (`evals/run_routes.py`).
 
 The 18 old test ideas, 3 runs each. These ideas were already used for the old planner, and I changed
 the comparison after I had seen its errors on them. So this is a regression set, and the numbers are

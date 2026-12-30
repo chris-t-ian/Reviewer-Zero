@@ -9,21 +9,20 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import yaml
 from reviewer_zero.checks.novelty.flow import Library, verdict_of
 from reviewer_zero.checks.novelty.judge import judge
 from reviewer_zero.checks.novelty.search import get, parse_arxiv, parse_openalex
 from reviewer_zero.core.config import ROOT, get_config
 from reviewer_zero.core.llm import LLMClient, RunBudget
 from reviewer_zero.core.store import Store
-from run_novelty import IDEAS, score, version
+from run_novelty import cases_for, finished, need_models, score, version
 
-old = json.loads(Path(sys.argv[1]).read_text())
+old = finished(json.loads(Path(sys.argv[1]).read_text()))
+items = cases_for({r["id"] for r in old})
 config = get_config()
 library = Library(config.novelty, ROOT / "var")
 llm = LLMClient(config.llm, Store(Path(tempfile.mkdtemp()) / "eval.sqlite3"))
-files = [yaml.safe_load((IDEAS / f"{f}.yaml").read_text()) for f in ("dev", "test")]
-items = {i["id"]: i for f in files for i in f}
+need_models(llm, len(old))
 wanted = sorted({p["id"] for r in old for p in r["papers"]})
 found = {}
 ids = [w[6:] for w in wanted if w.startswith("arxiv:")]

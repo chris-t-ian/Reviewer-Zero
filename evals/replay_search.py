@@ -10,13 +10,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-import yaml
 from reviewer_zero.checks.novelty.flow import Library, NoveltyRequest
 from reviewer_zero.checks.novelty.search import Paper
 from reviewer_zero.core.config import ROOT, get_config
 from reviewer_zero.core.llm import LLMClient
 from reviewer_zero.core.store import Store
-from run_novelty import IDEAS, run_all, run_one, score, version
+from run_novelty import cases_for, finished, need_models, run_all, run_one, score, version
 
 
 def saved(kind: str, service, known: dict):
@@ -37,8 +36,8 @@ def main() -> None:
     library.arxiv.search = saved("and", library.arxiv, known)
     library.openalex.search = saved("alex", library.openalex, known)
     llm = LLMClient(config.llm, Store(Path(tempfile.mkdtemp()) / "eval.sqlite3"))
-    files = [yaml.safe_load((IDEAS / f"{f}.yaml").read_text()) for f in ("dev", "test")]
-    items = {i["id"]: i for f in files for i in f}
+    old = finished(old)
+    items = cases_for({r["id"] for r in old})
     now = version()
 
     out = Path(sys.argv[3])
@@ -50,7 +49,9 @@ def main() -> None:
         request = NoveltyRequest(items[id_]["idea"].strip(), queries[id_, run])
         return run_one(request, items[id_], run, now, llm, library)
 
-    run_all(one, [k for k in queries if k not in have], rows, out, now, 6)
+    todo = [k for k in queries if k not in have]
+    need_models(llm, len(todo))
+    run_all(one, todo, rows, out, now, 6)
     print(score(rows, items))
 
 

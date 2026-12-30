@@ -1,8 +1,10 @@
 """Runs the novelty check on the old planner's ideas and scores it like the old evaluation.
 
 Usage: uv run --env-file .env python evals/run_novelty.py out.json [runs] [workers] [id ...]
-The word "new" instead of ids runs the cases of evals/new_ideas.yaml that Chris has checked.
-Runs already in out.json are kept, so an interrupted evaluation can go on.
+The word "new" instead of ids runs the cases of evals/new_ideas.yaml that Chris has checked. Without
+ids it runs the old planner's test ideas, which are in reference/ and not part of the repository.
+Runs already in out.json are kept, so an interrupted evaluation can go on. If none is missing, it
+only scores them again, without keys or cost.
 """
 
 import json
@@ -49,6 +51,7 @@ def score(rows: list[dict], items: dict[str, dict]) -> str:
                 group = "done" if expected == "done" else "other"
                 add(f"verdict accepted, expected {group}", r["verdict"] in accepted)
                 add(f"verdict exactly as expected, {group}", r["verdict"] == expected)
+                add("verdict exactly as expected, all", r["verdict"] == expected)
                 if item["expected_ids"]:
                     # The old evaluation also asked for a verified quote of an expected paper.
                     cited = r["verdict"] in accepted and r["quoted"]
@@ -134,20 +137,49 @@ def new_cases() -> dict[str, dict]:
     return {i["id"]: i for i in yaml.safe_load(NEW.read_text("utf-8")) if i["checked"] is True}
 
 
+def old_cases() -> dict[str, dict]:
+    """The old planner's ideas. Empty in a fresh clone, because reference/ is not published."""
+    files = [IDEAS / f"{f}.yaml" for f in ("dev", "test")]
+    return {i["id"]: i for f in files if f.exists() for i in yaml.safe_load(f.read_text("utf-8"))}
+
+
+def cases_for(ids: set[str] | None) -> dict[str, dict]:
+    """All cases there are. Stops with a reason if one of the ids is missing, or all old ones."""
+    old = old_cases()
+    items = old | new_cases()
+    if ids is None or ids - set(items):
+        which = ", ".join(sorted(ids - set(items))) if ids else "the old ideas"
+        sys.exit(
+            f"Not available: {which}. Cases in evals/new_ideas.yaml must be checked by Chris. "
+            + ("" if old else f"The old ideas are not part of the repository ({IDEAS}). ")
+            + 'Use "new" to run the new cases.'
+        )
+    return items
+
+
+def need_models(llm: LLMClient, runs: int) -> None:
+    """Without a key, every run would be saved as a miss."""
+    if runs and not llm.available("main", "judge"):
+        sys.exit(f"{runs} runs are missing, and the models are not available. Is the key set?")
+
+
+def finished(rows: list[dict]) -> list[dict]:
+    """Runs that ended with an error have no queries or papers that could be used again."""
+    done = [r for r in rows if "error" not in r]
+    if len(done) < len(rows):
+        print(f"{len(rows) - len(done)} runs that had ended with an error are left out")
+    return done
+
+
 def main() -> None:
     out = Path(sys.argv[1])
     n_runs = int(sys.argv[2]) if len(sys.argv) > 2 else 3
     workers = int(sys.argv[3]) if len(sys.argv) > 3 else 6
-    files = [yaml.safe_load((IDEAS / f"{f}.yaml").read_text()) for f in ("dev", "test")]
-    new = new_cases()
-    items = {i["id"]: i for f in files for i in f} | new
-    chosen = sys.argv[4:] or [i for i in items if i.startswith("test")]
+    chosen = sys.argv[4:] or [i for i in old_cases() if i.startswith("test")]
     if chosen == ["new"]:
-        chosen = list(new)
-    if not chosen or (unknown := set(chosen) - set(items)):
-        which = ", ".join(sorted(unknown)) if chosen else "all new cases"
-        sys.exit(f"Unknown, or not checked by Chris yet: {which}")
+        chosen = list(new_cases())
     rows = json.loads(out.read_text()) if out.exists() else []
+    items = cases_for({*chosen, *(r["id"] for r in rows)} if chosen else None)
     have = {(r["id"], r["run"]) for r in rows}
     config = get_config()
     work = Path(tempfile.mkdtemp())
@@ -161,6 +193,7 @@ def main() -> None:
         return run_one(request, items[id_], run, now, llm, library)
 
     todo = [(i, k) for k in range(1, n_runs + 1) for i in chosen if (i, k) not in have]
+    need_models(llm, len(todo))
     run_all(one, todo, rows, out, now, workers)
     print(score(rows, items))
 

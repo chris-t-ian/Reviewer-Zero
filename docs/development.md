@@ -43,7 +43,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 
 | Layer | What it shows | How |
 |---|---|---|
-| Automated tests (477) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
+| Automated tests (483) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
 | Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
 | Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
 | Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 old and 10 new ideas for prior work (3 runs each), 20 requests for routing |

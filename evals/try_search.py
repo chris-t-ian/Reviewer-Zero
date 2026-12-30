@@ -15,12 +15,14 @@ import httpx
 import yaml
 from reviewer_zero.checks.novelty import search as S
 from reviewer_zero.checks.novelty.steps import pick_papers, prompt, write_queries
-from reviewer_zero.core.config import ROOT, get_config
+from reviewer_zero.core.config import get_config
 from reviewer_zero.core.llm import LLMClient, RunBudget
 from reviewer_zero.core.store import Store
+from run_novelty import IDEAS, old_cases
 
 cache = Path(sys.argv[1])
-IDEAS = ROOT / "reference/planner/benchmarks/novelty"
+if not old_cases():
+    sys.exit(f"The old ideas are not part of the repository ({IDEAS}).")
 known = json.loads(cache.read_text()) if cache.exists() else {}
 files = ("dev", "test") if "--test" in sys.argv else ("dev",)  # tune on dev only
 only = [a for a in sys.argv[2:] if a != "--test"]
