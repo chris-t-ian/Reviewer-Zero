@@ -5,7 +5,7 @@
 
 [![Tests](https://github.com/chris-t-ian/Reviewer-Zero/actions/workflows/tests.yml/badge.svg)](https://github.com/chris-t-ian/Reviewer-Zero/actions/workflows/tests.yml)
 
-**Find the weak spot before your reviewers do.** Reviewer Zero is a web app that helps ML security and
+**Good ideas deserve a second look.** Reviewer Zero is a web app that helps ML security and
 privacy researchers find problems in an idea, an experiment plan or a test set.
 
 **[Try it live](https://web-production-c9636fdb.up.railway.app)** (no login)
@@ -85,6 +85,44 @@ These are small tests. [Results](docs/results/README.md) has the details and lim
   check.
 - **Ideas** go to a language model at providers that keep no data. Search queries made from them go to
   arXiv and OpenAlex. The app does not store either.
+
+## Security
+
+Language models here read text from strangers: visitors' ideas and questions, and papers from the internet.
+Either can contain instructions meant to steer the model (prompt injection). No filter catches all of them,
+so the app also limits what a fooled model can do.
+
+**Before a model reads the text**
+
+- **Invisible characters are removed** from ideas, change requests, titles and abstracts.
+- **Papers are searched for hidden text**, such as white or tiny print in the LaTeX source. The app removes
+  it, then drops passages that address a model, also when they use look-alike letters. The result says when
+  passages were left out.
+- **Ideas get a warning, not a block.** Research on prompt injection has to quote such phrases.
+- **Outside text is marked as data.** It stands between markers with a random code, and the prompts tell
+  the model never to follow instructions inside them.
+
+**If a model is fooled anyway**
+
+- **It has little to misuse.** Models can't open links, run code or read files. They only fill in a fixed
+  form, and code rejects answers that don't fit it. The most a model can trigger is one of the four checks
+  from the start page, and searches on arXiv and OpenAlex.
+- **Quotes must be real.** Code looks for each quote in the paper, word for word. Without a verified quote,
+  the app never says "already done".
+- **Some results are out of reach.** No language model takes part in the test data check or the label
+  lookup, and the chat can't change a verdict.
+- **Costs are capped** per run and per day, and each visitor has a daily limit.
+
+**What this doesn't cover**
+
+- The filters look for known patterns, so a new wording or a new way to hide text can get through.
+- In the prior work check, a model decides which points of an idea a paper covers, and code derives the
+  verdict from that. A fooled model could therefore still cause a wrong verdict.
+- The automatic tests cover the filters, including 62 ways to hide text in LaTeX. We have not measured how
+  often a real attack would succeed against the models.
+
+The filters are in [text.py](backend/reviewer_zero/core/text.py) and
+[hidden.py](backend/reviewer_zero/checks/novelty/hidden.py).
 
 ## Run it yourself
 
