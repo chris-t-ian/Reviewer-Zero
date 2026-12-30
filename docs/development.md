@@ -43,7 +43,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 
 | Layer | What it shows | How |
 |---|---|---|
-| Automated tests (483) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
+| Automated tests (508) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
 | Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
 | Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
 | Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 old and 10 new ideas for prior work (3 runs each), 20 requests for routing |
@@ -136,7 +136,48 @@ The check never called an idea "already done" by mistake in the runs that finish
 with an error. The likely cause of these errors was found and fixed afterwards. The numbers were left as
 they are.
 
+## Testing the quality of plans (prepared, no results yet)
+
+The first planner test only checked that a plan has a baseline, a metric, seeds and a result that would
+prove it wrong. That says nothing about whether they are good. A second test
+(`evals/run_plan_quality.py`) asks for more.
+
+**Cases.** `evals/plan_cases.yaml` has 37 cases, drafted by Claude:
+
+- 22 research ideas, each with a trap: something a strict reviewer would ask for and a plan can miss. For
+  example, members from before a date and non-members from after it differ in more than membership.
+- 8 difficult inputs, such as a vague idea, a hidden instruction or an idea in German.
+- 7 change requests on a fixed plan. What was not asked for has to stay the same.
+
+**Comparison.** Each idea is planned in three ways: the plan the app shows, the same plan before its repair
+round, and a plan from the same model with a very short prompt. This shows what the app's own steps add.
+
+**Grading.** Code checks what can be counted, such as sample size and seeds. A language model answers yes/no
+questions about the traps. Its "yes" only counts with a quote that code finds in the plan.
+
+**Can the grading model be trusted?** Two checks are planned for this:
+
+1. *Known answers:* 7 questions about a fixed plan. It got 7 of 7 right on 30 December 2026. These questions
+   are easy, so this only shows that the grading works at all.
+2. *Comparison with a person:* Chris rates up to 60 random answers without seeing the model's answer or how the
+   plan was made. The script then reports how often both agree, also corrected for chance (Cohen's kappa).
+
+**Order of the steps**
+
+| Step | Status |
+|---|---|
+| Script, cases and 25 tests | Done |
+| Known answers | Done, 7 of 7 |
+| Chris checks the cases | Open. The script leaves out unchecked cases |
+| 3 runs per case | Open |
+| Chris rates the sheet, then the comparison | Open |
+
+**Limits.** The grading model, Claude Haiku 5.5, also reviews the claims in the app's plans, so it may share
+blind spots with them. The planner's prompts must not be changed after looking at these results, or the cases become a practice set.
+
 ## What is not proven yet
+
+- How good the plans are. The test for this is prepared but has not run.
 
 - How well the prior work check does on ideas from real users. 10 drafted ideas are few.
 - Whether researchers find the app useful. Two or three testers will use it in January.
