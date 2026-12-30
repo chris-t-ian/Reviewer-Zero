@@ -175,7 +175,7 @@ cases, and tried out only on the 10 older sample ideas.
 | Known answers | Done, 11 of 11 |
 | Chris checks the cases | Done |
 | 3 runs per case | Done, 111 runs for $0.23, none failed |
-| Chris rates the sheet, then the comparison | Open |
+| Chris rates the sheet, then the comparison | Skipped for lack of time, so the trap numbers stay provisional |
 
 **First results** (average share passed, `docs/results/plan_quality.json`):
 

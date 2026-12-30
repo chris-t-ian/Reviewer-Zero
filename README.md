@@ -74,7 +74,7 @@ flowchart TB
 |---|---|
 | Has this been done? | Right in 23 of 30 runs on 10 new ideas. It missed that an idea had been done in 3 of 15 runs, and never said "already done" by mistake |
 | Is my test data fair? | False alarm on 24 of 400 random splits (6 %, about 5 % expected) |
-| How would I test this? | All 10 sample plans name a baseline, metric, seeds and what would prove them wrong |
+| How would I test this? | All 10 sample plans name a baseline, metric, seeds and what would prove them wrong. This shows that they are complete, not how good they are. A [first quality test](docs/development.md#testing-the-quality-of-plans-first-results-judge-not-yet-confirmed) has provisional results |
 
 These are small tests. [Results](docs/results/README.md) has the details and limits,
 [How it was developed](docs/development.md) explains the testing and how settings were chosen.
