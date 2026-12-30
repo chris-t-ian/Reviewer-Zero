@@ -360,6 +360,35 @@ def test_repair_after_a_change_request_sees_both_plans_and_the_priority():
     assert done.plan.seeds == 5
 
 
+def test_repair_of_an_older_gap_does_not_reopen_the_change_request():
+    old = GOOD | {"sample_size": {"n": 50, "unit": "texts"}}
+    llm = FakeLLM([old | {"seeds": 10}, GOOD | {"seeds": 10}])
+    run(llm, change="Use ten runs", previous=plan(**old))
+    # The draft's seeds no longer match its criterion, so this gap comes from the request.
+    assert "Use ten runs" in llm.prompts[2]
+
+    changed = old | {
+        "seeds": 10,
+        "falsified_if": GOOD["falsified_if"].replace("5 seeds", "10 seeds"),
+    }
+    llm = FakeLLM([changed, changed | {"sample_size": GOOD["sample_size"]}])
+    done = run(llm, change="Use ten runs", previous=plan(**old))
+    assert "Use ten runs" in llm.prompts[0] and "Use ten runs" not in llm.prompts[2]
+    assert "before the change request" not in llm.prompts[2] and '"seeds":10' in llm.prompts[2]
+    assert done.plan.seeds == 10 and done.plan.sample_size.n == 1000
+
+
+@pytest.mark.parametrize("kept", [True, False])
+def test_repair_must_not_lose_a_refusal(kept):
+    old = GOOD | {"sample_size": {"n": 50, "unit": "texts"}}
+    refusal = {"rationale": f"{GOOD['rationale']} Not applied: X, because the rules forbid it."}
+    llm = FakeLLM([old | refusal, GOOD | (refusal if kept else {})])
+    done = run(llm, change="Do X", previous=plan(**old))
+    assert 'Keep every "Not applied:" sentence' in llm.prompts[2]
+    assert "Not applied: X" in done.plan.rationale
+    assert done.plan.sample_size.n == (1000 if kept else 50)
+
+
 def test_repair_without_a_change_request_is_as_before():
     llm = FakeLLM([GOOD | {"seeds": 1}, GOOD])
     run(llm)
@@ -402,6 +431,8 @@ REFUSED = "Not applied: an extra group, because the rules allow five groups."
         "Not applied: an extra group. Nobody has tested this, because the rules forbid it.",
         "Not applied: an extra group; nobody has tested this, because the rules forbid it.",
         "Not applied: nobody has tested this attack.",
+        "Not applied: nobody has tested this attack, because the rules forbid it.",
+        "Not applied: this is an open question, because no literature was searched.",
         "The attack was not applied: nobody has tested this, because the rules forbid it.",
     ],
 )
@@ -482,6 +513,38 @@ def test_total_instead_of_per_group():
 )
 def test_sample_size_that_contradicts_itself(unit, status):
     p = plan(sample_size={"n": 1000, "unit": unit})
+    assert flagged(p).get("Sample size") == status
+
+
+@pytest.mark.parametrize(
+    ("n", "unit", "metric", "status"),
+    [
+        # Kinds of units that add up to one group
+        (1000, "prompts per group (500 safe, 500 unsafe)", "AUROC", None),
+        (1000, "1,000 prompts per group: 500 safe and 500 unsafe", "AUROC", None),
+        (900, "texts (300 news, 300 mails and 300 posts per group)", "AUROC", None),
+        (2000, "2,000 (1,000 members, 1,000 non-members)", "TPR at 1% FPR", None),
+        # They add up, but too few negatives are left for the rate
+        (1000, "texts per group (500 members, 500 non-members)", "TPR at 1% FPR", "warning"),
+        (2000, "texts per group (1,000 members, 1,000 non-members)", "TPR at 0.1% FPR", "fail"),
+        # Real contradictions
+        (1000, "prompts, 400 per group", "AUROC", "warning"),
+        (1000, "prompts per group (400 safe, 500 unsafe)", "AUROC", "warning"),
+        (1000, "prompts per group (500 safe)", "AUROC", "warning"),
+        (1000, "texts, 500 per group and 500 per group", "AUROC", "warning"),
+        (1000, "texts (500 tested, 500 baseline)", "AUROC", "warning"),
+        (1000, "texts (500 for the loss score, 500 for the classifier)", "AUROC", "warning"),
+        (1000, "texts in total (500 safe, 500 unsafe)", "AUROC", "warning"),
+    ],
+)
+def test_breakdown_of_a_group_is_not_a_contradiction(n, unit, metric, status):
+    p = plan(
+        sample_size={"n": n, "unit": unit},
+        metric={"name": metric, "better": "higher"},
+        expected_outcome=f"We expect a higher {metric} than for the text-only classifier.",
+        falsified_if=f"The mean {metric} over the 5 seeds is not at least one seed standard "
+        "deviation above the text-only classifier.",
+    )
     assert flagged(p).get("Sample size") == status
 
 

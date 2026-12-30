@@ -64,7 +64,8 @@ return the complete plan again. Fix every finding. Before you write, split the c
 its parts and check each part against every rule above, also those on seeds, sample size and
 baselines. Carry out the parts that the rules allow. For every part that you do not carry out,
 whatever the reason and however it is worded, leave that part of the plan as it was and end the
-rationale with one sentence: "Not applied: <what>, because <reason>." The user sees only the plan,
-so a part that is neither carried out nor named there is an error.
+rationale with one sentence: "Not applied: <what>, because <reason>." The reason is the rule or limit
+itself, not the request or a finding. The user sees only the plan, so a part that is neither carried
+out nor named there is an error.
 
 Write plain, short English sentences.

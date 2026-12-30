@@ -91,8 +91,14 @@ _HEDGE = re.compile(
 # --- "Not applied: <what>, because <reason>." reports a refused request. It has to name what was
 # asked for ("the claim that nobody has tested this", "3 seeds") without claiming it.
 _REFUSAL = re.compile(
-    r"(?:^|(?<=[.!?]\s))Not applied: (?:(?![.!?;]\s).){1,250}?,? because "
+    r"(?:^|(?<=[.!?]\s))Not applied: (?P<what>(?:(?![.!?;]\s).){1,250}?),? because "
     r"(?P<reason>(?:(?![.!?;]\s).){1,300}?)(?:[.!?;](?=\s|$)|$)"
+)
+# "the claim that nobody has tested this" names a request, "nobody has tested this" is a claim.
+_REPORTED = re.compile(
+    r"\b(?:claim|statement|stat(?:e|ing)\b(?!\W+of)|say|mention|call|describ|add(?:ing)?\b|writ|"
+    r"wording|phras|sentence|remark|request)",
+    re.I,
 )
 _CLAUSE = re.compile(r";|,\s+(?:as|so)\b|\b(?:and|but|since|because|although|while)\b", re.I)
 _ABOUT_RULES = re.compile(
@@ -140,6 +146,7 @@ _PLACEHOLDER = re.compile(
     r"(?: is| are)?(?: used| needed| given)?)"
 )
 _TOTAL = re.compile(r"\b(?:in\s+total|total|altogether|overall|combined|across\s+both)\b", re.I)
+_OF_A_GROUP = re.compile(r"\b(?:groups?|conditions?|arms?|tested|baselines?|controls?)\b", re.I)
 # "500 members + 500 non-members" next to a sample size of 1,000
 _PART = re.compile(
     r"\b(\d+)\b(?!\s*(?:%|tokens?|words?|characters?|sentences?|seeds?|-|\.\d))", re.I
@@ -183,10 +190,12 @@ def _claimed(text: str) -> str:
     """The text without what its refusals only report. A reason is a statement of the plan, so its
     clauses stay, except those that name the rule or limit behind the refusal."""
 
-    def reason(m: re.Match[str]) -> str:
-        return f" {'. '.join(c for c in _CLAUSE.split(m['reason']) if not _ABOUT_RULES.search(c))}."
+    def kept(m: re.Match[str]) -> str:
+        parts = [] if _REPORTED.search(m["what"]) else [m["what"]]
+        parts += [c for c in _CLAUSE.split(m["reason"]) if not _ABOUT_RULES.search(c)]
+        return f" {'. '.join(parts)}."
 
-    return _REFUSAL.sub(reason, " ".join(text.replace("’", "'").split()))
+    return _REFUSAL.sub(kept, " ".join(text.replace("’", "'").split()))
 
 
 def _mentions(text: str, name: str, shared: set[str] = frozenset()) -> bool:
@@ -262,6 +271,21 @@ def lowest_fpr(plan: Plan) -> float | None:
     return min((v for v in found if 0 <= v < 1), default=None)
 
 
+def _parts(plan: Plan) -> tuple[list[int], bool]:
+    """Smaller numbers next to the sample size, and whether they are the kinds of units that make
+    up one group. "500 tested, 500 baseline" also adds up to n, but then n is a total."""
+    n, pieces = plan.sample_size.n or 0, _PART.split(_plain(plan.sample_size.unit))
+    parts = [(int(p), label) for p, label in zip(pieces[1::2], pieces[2::2], strict=True)]
+    parts = [(size, label) for size, label in parts if 10 <= size < n]
+    labels = [label for _, label in parts]
+    # "per group" after the last part belongs to the whole list.
+    labels[-1:] = [re.sub(r"\bper\s+group\b", "", label) for label in labels[-1:]]
+    names = {w for g in plan.groups for w in _key(g.name).split()} - _STOP
+    by_group = any(_OF_A_GROUP.search(x) or names & set(_key(x).split()) for x in labels)
+    sizes = [size for size, _ in parts]
+    return sizes, sum(sizes) == n and not by_group
+
+
 def check_sample_size(plan: Plan) -> PlanCheck:
     name, n = "Sample size", plan.sample_size.n
     if not n:
@@ -284,10 +308,17 @@ def check_sample_size(plan: Plan) -> PlanCheck:
         return _check(name, "warning", "The plan does not say at which false positive rate.")
     if _TOTAL.search(plan.sample_size.unit):
         return _check(name, "warning", f"{n:,} looks like a total. Say how many each group has.")
-    parts = [int(m) for m in _PART.findall(_plain(plan.sample_size.unit))]
-    if smaller := [m for m in parts if 10 <= m < n]:
+    smaller, add_up = _parts(plan)
+    if smaller and not add_up:
         message = f"The plan says {n:,}, but also {min(smaller):,}. Say how many each group has."
         return _check(name, "warning", message)
+    if smaller and fpr is not None and min(smaller) < need:
+        return _check(
+            name,
+            "warning",
+            f"A false positive rate of {fpr:g} needs at least {need:,} negative samples. "
+            f"The smallest part of a group has {min(smaller):,}.",
+        )
     if n < GOOD_SAMPLE:
         return _check(name, "warning", f"{n:,} samples per group only show large differences.")
     return _check(name, "ok", f"{n:,} {plan.sample_size.unit or 'per group'}.")

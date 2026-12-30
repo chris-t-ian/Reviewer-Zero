@@ -17,16 +17,18 @@ from reviewer_zero.core.text import data_block, new_boundary, quote_in
 logger = logging.getLogger(__name__)
 CLAIMS = "Claims within the setup"
 NOT_CHECKED = "Could not be checked."
+REFUSED = "Not applied:"
 CHANGE_TASK = (
     "Return the changed plan. Do not apply a part of the request that a rule forbids. Name every "
-    'part that you did not apply in the rationale with "Not applied: <what>, because <reason>."'
+    "part that you did not apply in the rationale with "
+    '"Not applied: <what>, because <rule or limit>."'
 )
 REPAIR_TASK = (
     "Repair the draft and return the complete plan. The rules and the findings come first, then "
-    "the change request. Keep every requested change in the draft, unless a rule forbids it or it "
-    "is itself the cause of a finding. Only that part is not applied: restore it from the plan "
-    "before the request and name it in the rationale with "
-    '"Not applied: <what>, because <reason>."'
+    "the change request. Drop a requested change only if a rule forbids it or it is itself the "
+    "cause of a finding. A finding about something else is no reason to drop it. Restore only the "
+    "dropped part from the plan before the request and name it in the rationale with "
+    '"Not applied: <what>, because <rule or limit>."'
 )
 
 
@@ -77,6 +79,8 @@ def design(
     )
     if request.change:
         task = REPAIR_TASK if draft else CHANGE_TASK
+    elif draft and REFUSED in draft.rationale:
+        task += f' Keep every "{REFUSED}" sentence at the end of the rationale word for word.'
     user = "\n\n".join([*parts, task])
     return llm.structured("main", Plan, _prompt("designer"), user, budget, max_tokens=3500)
 
@@ -118,6 +122,18 @@ def _all_checks(llm: LLMClient, budget: RunBudget, plan: Plan) -> list[PlanCheck
         return [*checks, PlanCheck(name=CLAIMS, status="unsure", message=NOT_CHECKED)]
 
 
+def _repair_request(request: PlanRequest, findings: list[str]) -> PlanRequest:
+    """Findings that the plan already had are not caused by the request. The draft has dealt with
+    the request, so the model only fixes them and has no reason to take the change back."""
+    if request.previous and set(findings) <= set(_findings(run_checks(request.previous))):
+        return PlanRequest(idea=request.idea)
+    return request
+
+
+def _findings(checks: list[PlanCheck]) -> list[str]:
+    return [f"{c.name}: {c.message}" for c in checks if c.status in ("warning", "fail")]
+
+
 def make_plan(
     request: PlanRequest,
     llm: LLMClient,
@@ -134,17 +150,18 @@ def make_plan(
     plan = design(llm, budget, request)
     step("checks", "Check the plan")
     checks = _all_checks(llm, budget, plan)
-    findings = [f"{c.name}: {c.message}" for c in checks if c.status in ("warning", "fail")]
-    if findings:
+    if findings := _findings(checks):
         step("repair", "Repair what the checks found")
         try:
-            better = design(llm, budget, request, plan, findings)
+            better = design(llm, budget, _repair_request(request, findings), plan, findings)
             step("checks", "Check the plan again")
             better_checks = _all_checks(llm, budget, better)
         except LLMError as exc:  # also at the daily cap: the first plan is paid for
             logger.warning("repair failed: %s", type(exc).__name__)
         else:
-            if _badness(better_checks) < _badness(checks):
+            # A repair that loses what was refused would skip that request silently.
+            silent = REFUSED in plan.rationale and REFUSED not in better.rationale
+            if not silent and _badness(better_checks) < _badness(checks):
                 plan, checks = better, better_checks
     sink.step_finished("checks")
     return CheckedPlan(plan, checks)
