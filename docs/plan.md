@@ -40,3 +40,5 @@
   models and to arXiv, how long passages of papers are kept, and that feedback is deleted by hand.
 - **29 December 2026, Chris:** the note about ideas or test data and the terms line are one short text
   beside the start button, without the lock. The details are in the privacy notice.
+- **30 December 2026, Chris:** the plan says above its automatic checks that they don't replace an expert's
+  review, because the quality test found that complete plans can still miss a lot.

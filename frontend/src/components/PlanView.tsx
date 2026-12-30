@@ -81,6 +81,9 @@ export function PlanView({ plan, checks }: { plan: Plan; checks: PlanCheck[] }) 
       <div className="grid gap-7 sm:grid-cols-2">
         <div>
           <h3 className="font-semibold">Automatic checks</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The checks look for gaps in the plan. They don't replace an expert's review.
+          </p>
           <ul className="m-0 mt-2 list-none space-y-2.5 p-0 text-sm">
             {checks.map((check) => {
               const { icon: Icon, tone, name } = MARK[check.status]
