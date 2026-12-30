@@ -8,7 +8,7 @@
 **Good ideas deserve a second look.** Reviewer Zero is a web app that helps ML security and
 privacy researchers find problems in an idea, an experiment plan or a test set.
 
-**[Try it live](https://web-production-c9636fdb.up.railway.app)** (no login)
+**[Try it live](https://web-production-c9636fdb.up.railway.app)** (no login) · **[Turing College Showcase](https://showcase.turingcollege.com/project/3fba8355-ed3a-4b1d-ae23-ec6031e578e7)**
 
 ![The check of a published benchmark: text alone predicts who is a member, AUC 0.97](docs/screenshot.png)
 
