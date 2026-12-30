@@ -45,7 +45,7 @@ flowchart TB
       split["Is my test data fair?<br/>text classifier"]
       label["Is this label right?<br/>lookup"]
     end
-    agent["Chat agent<br/>picks a check,<br/>explains results"]
+    agent["Chat agent<br/>names a check for<br/>the page to open,<br/>explains results"]
     plan["How would I test this?<br/>write, check, repair"]
     novelty["Has this been done?<br/>search, read, compare"]
     llm["Model client<br/>spending caps,<br/>allowed providers"]
@@ -59,11 +59,11 @@ flowchart TB
   api --> split & label & agent & plan & novelty
   agent & plan & novelty --> llm --> models
   novelty --> search
-  app --> disk
+  app <--> disk
 ```
 
-- **Each check is a fixed sequence of steps in plain Python.** The chat agent only picks a check and
-  explains results. It can't run checks or change a verdict.
+- **Each check is a fixed sequence of steps in plain Python.** The chat agent only names a check, which
+  the page then opens, and explains results. It can't run checks or change a verdict.
 - **All model calls go through one client.** It enforces the spending caps and only uses providers that
   OpenRouter lists as keeping no data.
 - **Uploaded texts stay on the "No language model" side.** The chat gets only the numbers and the verdict.
