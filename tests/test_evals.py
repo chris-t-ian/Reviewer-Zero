@@ -1,5 +1,6 @@
 """The published evaluation works in a fresh clone, where reference/ is missing."""
 
+import json
 import runpy
 import shutil
 import sys
@@ -57,3 +58,29 @@ def test_replays_without_a_key_stop_before_saving(run, monkeypatch, tmp_path, ca
         runpy.run_path(str(ROOT / f"evals/{script}.py"), run_name="__main__")
     assert "2 runs that had ended with an error are left out" in capsys.readouterr().out
     assert not out.exists()
+
+
+@pytest.fixture
+def judged(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "evals"))
+    import second_judge
+
+    results = ROOT / "docs/results"
+    rows = json.loads((results / "plan_quality.json").read_text("utf-8"))
+    second = json.loads((results / "plan_quality_second_judge.json").read_text("utf-8"))
+    return second_judge, rows, second
+
+
+def test_the_published_agreement_of_the_judges_can_be_computed_again(judged):
+    module, rows, second = judged
+    text = module.compare(rows, second, module.load_cases())
+    assert "81 runs, 1213 answers, agreement 0.82, kappa 0.64" in text  # docs/development.md
+    assert "+0.04 [-0.03, +0.11]" in text
+
+
+def test_only_runs_that_the_second_judge_graded_completely_are_compared(judged):
+    module, rows, second = judged
+    gone = second[0]
+    left = module.with_grades(rows, second[1:])
+    assert len(left) == 80
+    assert (gone["id"], gone["run"]) not in {(r["id"], r["run"]) for r in left}

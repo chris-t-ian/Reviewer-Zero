@@ -26,8 +26,9 @@ new texts is not to be called The Pile).
 ## Planner: quality of the plans (30 December 2026)
 
 `plan_quality.json`: 37 cases, 3 runs each (`evals/run_plan_quality.py`, `evals/plan_cases.yaml`). The app's plans
-handled 45 % of the traps, a very short prompt for the same model 32 %. These numbers are provisional, because the
-grading model has not been compared with a person yet. [How it was developed](../development.md) has the details.
+handled about half of the traps: 45 % according to Claude Haiku, 52 % according to a second judge, Gemini 3.8 Flash
+(`plan_quality_second_judge.json`). A very short prompt for the same model got 32 % and 48 %, so a clear lead of the app
+is not confirmed. No person has checked the grading. [How it was developed](../development.md) has the details.
 
 ## Prior work: final evaluation on new ideas (29 December 2026)
 

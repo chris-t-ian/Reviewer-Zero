@@ -43,7 +43,7 @@ Reviewer Zero helps ML security researchers find weak spots before their reviewe
 
 | Layer | What it shows | How |
 |---|---|---|
-| Automated tests (548) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
+| Automated tests (550) | The code does what it should, including errors, limits and privacy | Run before code is committed and by GitHub on every push, with stand-ins for the models and search services |
 | Statistical test | The split check rarely raises a false alarm | 400 splits that are random by construction |
 | Planted errors | The checks find what they should | A planted leak, five plans with a planted gap, 62 ways to hide text in a paper |
 | Runs with real models | The model steps work on realistic input | 10 ideas for plans, 18 old and 10 new ideas for prior work (3 runs each), 20 requests for routing |
@@ -186,7 +186,8 @@ cases, and tried out only on the 10 older sample ideas.
 | Same model, very short prompt | 0.81 | 0.64 | 0.32 |
 
 - **The app's plans handle more traps than a short prompt:** +0.13, with a 95 % interval from +0.05 to +0.22.
-- **They still miss more than half of the traps.** So "complete" does not mean "good".
+  A second judge did not confirm this, see below.
+- **They still miss about half of the traps.** So "complete" does not mean "good".
 - **The repair round does not help with traps:** -0.02, interval from -0.06 to +0.02. It fixes what the fixed
   checks find, and those checks are the ones it is told about.
 - **Difficult inputs and change requests:** the rules checked by code held in 57 of 57 and 155 of 162 cases. All
@@ -194,7 +195,23 @@ cases, and tried out only on the 10 older sample ideas.
 - **Not a fair comparison:** the three general questions (0.75 against 0.47). The app's prompt asks for one of
   the three things, what the seeds change, and the short prompt does not. Without it, it is 0.66 against 0.62.
 
-The trap numbers depend on the grading model. They are provisional until its answers are compared with Chris's.
+**Second judge.** Gemini 3.8 Flash graded the same stored plans (`evals/second_judge.py`, $0.46). It also got the
+11 known answers right. Both judges gave the same answer to 82 % of 1,213 questions (Cohen's kappa 0.64). Before
+the run, less than 80 % was set as the mark for "unreliable".
+
+| Traps handled, 22 research ideas | The app's plan | Very short prompt | Difference (95 % interval) |
+|---|---|---|---|
+| Claude Haiku 5.5 | 0.45 | 0.32 | +0.13 (+0.05 to +0.22) |
+| Gemini 3.8 Flash | 0.52 | 0.48 | +0.04 (-0.03 to +0.11) |
+
+- **Holds with both:** the app's plans miss about half of the traps, and the repair round does not help with them.
+- **Does not hold with both:** that the app handles more traps than a short prompt. With Gemini, the lead is
+  small and could be chance.
+- **Gemini is more lenient:** of the 220 different answers, it said yes in 171. Nobody knows which of the two is right.
+- One run per case was planned. It cost less than expected, so all three were graded. The first run alone gave
+  81 % agreement and leads of +0.13 (Claude) and +0.08 (Gemini), neither clearly above chance.
+
+No person has checked the grading, so all trap numbers stay provisional.
 
 **Limits.** The grading model, Claude Haiku 5.5, also reviews the claims in the app's plans, so it may share
 blind spots with them. The planner's prompts must not be changed after looking at these results, or the cases become a practice set.
